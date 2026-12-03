@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIELD_ATTRS, GK_ATTRS, POSITIONS, requiredSets, type Attr } from "./positions";
+import { ALL_ATTRS, FIELD_ATTRS, GK_ATTRS, POSITIONS, requiredSets, type Attr } from "./positions";
 import {
   DEFAULT_WEIGHTS,
   effectiveValue,
@@ -9,13 +9,16 @@ import {
   type AttrValues,
 } from "./scoring";
 
-const all = (v: number, attrs: readonly Attr[] = GK_ATTRS): AttrValues =>
+const all = (v: number, attrs: readonly Attr[] = ALL_ATTRS): AttrValues =>
   Object.fromEntries(attrs.map((a) => [a, v]));
 
 describe("weights", () => {
   it.each(POSITIONS)("%s sums to 1", (p) => {
     const sum = Object.values(DEFAULT_WEIGHTS[p]).reduce((s, w) => s + w!, 0);
     expect(sum).toBeCloseTo(1, 10);
+  });
+  it("GK uses only goalkeeping attributes", () => {
+    expect(Object.keys(DEFAULT_WEIGHTS.GK).sort()).toEqual([...GK_ATTRS].sort());
   });
   it("GK skill is the most important GK attribute", () => {
     const gk = DEFAULT_WEIGHTS.GK;
@@ -37,6 +40,7 @@ describe("totalScore", () => {
   });
   it("is undefined while an attribute is missing", () => {
     expect(totalScore(all(3, FIELD_ATTRS), "GK")).toBeUndefined();
+    expect(totalScore(all(3, GK_ATTRS), "CB")).toBeUndefined();
   });
 });
 
@@ -59,10 +63,10 @@ describe("effectiveValue", () => {
 describe("playerScores", () => {
   it("uses the GK set for GK and the FIELD set for the field position", () => {
     const scores = playerScores(["GK", "CB"], {
-      GK: { self: { ...all(1), gkSkill: 5 }, peers: [] },
+      GK: { self: { gkSkill: 5, footSkill: 5, defMgmt: 1 }, peers: [] }, // 1 + 9·(4.0−1)/4 = 7.75
       FIELD: { self: all(3, FIELD_ATTRS), peers: [] },
     });
-    expect(scores[0]).toMatchObject({ position: "GK", total: 5.5, provisional: true });
+    expect(scores[0]).toMatchObject({ position: "GK", total: 7.8, provisional: true });
     expect(scores[1]).toMatchObject({ position: "CB", total: 5.5 });
   });
   it("is provisional below 3 peer ratings", () => {

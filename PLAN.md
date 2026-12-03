@@ -50,7 +50,7 @@ Public without login: the **season leaderboard**, shared **player cards** and sh
 ### 3.1 Positions & attribute sets
 - Positions: `GK, CB, LW/RW, DMF, AMF, ST`. Each player picks **1–2** of them, one primary and one optional secondary.
 - **FIELD attribute set**: skill, speed, physical, stamina, defensive awareness, offensive awareness.
-- **GK attribute set**: the six above plus **gk-skill, foot-skill, defensive-management**.
+- **GK attribute set**: only **gk-skill, foot-skill, defensive-management**. The outfield attributes are not relevant for the goalkeeper role.
 - A player who picks GK and a field position has **two attribute sets** (FIELD and GK), each rated separately. A GK-only player has only the GK set.
 - All attributes use a scale of 1–5. **Social score is not an attribute.** It is never part of the total score and cannot be self-evaluated.
 
@@ -70,15 +70,15 @@ Weights per position (admin-editable; each column sums to 1):
 
 | Attribute | CB | LW/RW | DMF | AMF | ST | GK |
 |---|---|---|---|---|---|---|
-| skill | .10 | .20 | .15 | .25 | .20 | .05 |
-| speed | .15 | .25 | .10 | .15 | .20 | .05 |
-| physical | .20 | .10 | .20 | .10 | .15 | .05 |
+| skill | .10 | .20 | .15 | .25 | .20 | – |
+| speed | .15 | .25 | .10 | .15 | .20 | – |
+| physical | .20 | .10 | .20 | .10 | .15 | – |
 | stamina | .10 | .20 | .20 | .15 | .10 | – |
-| def. awareness | .35 | .05 | .25 | .05 | .05 | .05 |
+| def. awareness | .35 | .05 | .25 | .05 | .05 | – |
 | off. awareness | .10 | .20 | .10 | .30 | .30 | – |
-| **gk-skill** | | | | | | **.50** |
-| foot-skill | | | | | | .10 |
-| def. management | | | | | | .20 |
+| **gk-skill** | | | | | | **.60** |
+| foot-skill | | | | | | .15 |
+| def. management | | | | | | .25 |
 
 ```
 avg5  = Σ weight_a · value_a          (1..5)

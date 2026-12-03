@@ -1,6 +1,6 @@
 import { attrSetFor, attrsOf, type Attr, type AttrSet, type Position } from "./positions";
 
-/** Values 1–5 for the attributes of one set. Missing GK-only attributes are allowed for FIELD. */
+/** Values 1–5 for the attributes of one set. */
 export type AttrValues = Partial<Record<Attr, number>>;
 
 export type Weights = Record<Position, Partial<Record<Attr, number>>>;
@@ -12,7 +12,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   DMF:  { skill: 0.15, speed: 0.10, physical: 0.20, stamina: 0.20, defAware: 0.25, offAware: 0.10 },
   AMF:  { skill: 0.25, speed: 0.15, physical: 0.10, stamina: 0.15, defAware: 0.05, offAware: 0.30 },
   ST:   { skill: 0.20, speed: 0.20, physical: 0.15, stamina: 0.10, defAware: 0.05, offAware: 0.30 },
-  GK:   { gkSkill: 0.50, defMgmt: 0.20, footSkill: 0.10, physical: 0.05, speed: 0.05, skill: 0.05, defAware: 0.05 },
+  GK:   { gkSkill: 0.60, defMgmt: 0.25, footSkill: 0.15 },
 };
 
 export const SELF_WEIGHT = 2;

@@ -101,7 +101,7 @@
     "position1": "Vị trí chính",
     "position2": "Vị trí thứ hai",
     "none": "Không có",
-    "positionsHint": "Nếu chọn GK và một vị trí khác, bạn sẽ đánh giá hai bộ chỉ số: thủ môn và cầu thủ sân.",
+    "positionsHint": "Nếu chọn GK và một vị trí khác, bạn sẽ đánh giá hai bộ chỉ số: thủ môn (kỹ năng thủ môn, chơi chân, chỉ huy hàng thủ) và cầu thủ sân.",
     "save": "Lưu hồ sơ"
   },
   "eval": {

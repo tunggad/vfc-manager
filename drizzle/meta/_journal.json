@@ -15,6 +15,13 @@
       "when": 1796316394289,
       "tag": "0001_profiles_and_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796317429616,
+      "tag": "0002_gk_attributes_only",
+      "breakpoints": true
     }
   ]
 }

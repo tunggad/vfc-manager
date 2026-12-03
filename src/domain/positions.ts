@@ -12,11 +12,13 @@ export const POSITION_LABEL: Record<Position, string> = {
 };
 
 export const FIELD_ATTRS = ["skill", "speed", "physical", "stamina", "defAware", "offAware"] as const;
-export const GK_ONLY_ATTRS = ["gkSkill", "footSkill", "defMgmt"] as const;
-export const GK_ATTRS = [...FIELD_ATTRS, ...GK_ONLY_ATTRS] as const;
+/** Goalkeepers are rated only on goalkeeping attributes. */
+export const GK_ATTRS = ["gkSkill", "footSkill", "defMgmt"] as const;
+export const ALL_ATTRS = [...FIELD_ATTRS, ...GK_ATTRS] as const;
 
 export type FieldAttr = (typeof FIELD_ATTRS)[number];
-export type Attr = (typeof GK_ATTRS)[number];
+export type GkAttr = (typeof GK_ATTRS)[number];
+export type Attr = (typeof ALL_ATTRS)[number];
 
 export const ATTR_SETS = ["FIELD", "GK"] as const;
 export type AttrSet = (typeof ATTR_SETS)[number];
