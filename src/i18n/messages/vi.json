@@ -6,7 +6,8 @@
     "save": "Lưu",
     "cancel": "Hủy",
     "copy": "Sao chép",
-    "copied": "Đã sao chép"
+    "copied": "Đã sao chép",
+    "close": "Đóng"
   },
   "nav": {
     "home": "Trang chủ",
@@ -154,7 +155,10 @@
     "progress": "Bạn đã đánh giá {done}/{total} cầu thủ",
     "rated": "✓ Đã đánh giá",
     "notRated": "Chưa đánh giá",
-    "you": "Bạn"
+    "you": "Bạn",
+    "loading": "Đang tải…",
+    "openFull": "Mở trang cầu thủ để đánh giá",
+    "openMine": "Mở trang của bạn"
   },
   "notFound": {
     "title": "Không tìm thấy trang này.",

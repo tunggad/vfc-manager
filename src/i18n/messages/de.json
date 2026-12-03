@@ -6,7 +6,8 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "copy": "Kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "close": "Schließen"
   },
   "nav": {
     "home": "Start",
@@ -154,7 +155,10 @@
     "progress": "Du hast {done} von {total} Spielern bewertet",
     "rated": "✓ Bewertet",
     "notRated": "Noch nicht bewertet",
-    "you": "Du"
+    "you": "Du",
+    "loading": "Lädt …",
+    "openFull": "Spielerseite öffnen und bewerten",
+    "openMine": "Deine Seite öffnen"
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht.",

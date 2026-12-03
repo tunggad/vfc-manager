@@ -7,11 +7,12 @@ import { RadarChart } from "./RadarChart";
  * One radar per attribute set (outfield / goalkeeper) with the combined values
  * (self-evaluation ×2 + ratings from others), one decimal.
  */
-export function AttributeRadars({ player }: { player: PlayerView }) {
+/** stacked: always one column (for narrow containers such as the player fly-in). */
+export function AttributeRadars({ player, stacked = false }: { player: PlayerView; stacked?: boolean }) {
   const t = useTranslations();
   const sets = requiredSets(player.positions);
   return (
-    <div className={`grid gap-x-10 gap-y-6 ${sets.length > 1 ? "md:grid-cols-2" : ""}`}>
+    <div className={`grid gap-x-10 gap-y-6 ${sets.length > 1 && !stacked ? "md:grid-cols-2" : ""}`}>
       {sets.map((s) => (
         <div key={s} className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
