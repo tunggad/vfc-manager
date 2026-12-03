@@ -4,6 +4,7 @@ import { requiredSets } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
 import { getPlayer, getSelfRatings } from "@/server/players";
 import { PlayerCard } from "@/components/PlayerCard";
+import { AttributeRadars } from "@/components/AttributeRadars";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -35,6 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {player.scores.some((s) => s.total !== undefined) && (
           <p className="text-sm text-slate-500">{t("home.scoreHint")}</p>
         )}
+        {!needsProfile && <AttributeRadars player={player} />}
       </section>
     </div>
   );
