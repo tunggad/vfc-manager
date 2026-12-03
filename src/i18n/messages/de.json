@@ -159,7 +159,6 @@
     "socialLow": "gar nicht",
     "socialHigh": "sehr gern",
     "socialPrivacy": "Dieser Wert wird niemandem angezeigt, auch keinem ADMIN und nicht der bewerteten Person. Er wird nur für die Teammoral bei der Teameinteilung verwendet. Nur du siehst, was du gewählt hast.",
-    "radarSelf": "Angezeigt wird die Selbsteinschätzung. Die kombinierten Werte erscheinen, sobald mindestens {min} andere bewertet haben.",
     "radarCombined": "Kombiniert aus Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder.",
     "noValues": "Noch keine Bewertung."
   }

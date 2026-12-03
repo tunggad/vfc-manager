@@ -159,7 +159,6 @@
     "socialLow": "không muốn",
     "socialHigh": "rất muốn",
     "socialPrivacy": "Điểm này không bao giờ được hiển thị cho ai, kể cả ADMIN và người được đánh giá. Nó chỉ dùng để tính tinh thần đội khi chia đội. Chỉ bạn thấy điểm bạn đã chọn.",
-    "radarSelf": "Đang hiển thị điểm tự đánh giá. Điểm tổng hợp sẽ hiện khi có ít nhất {min} người khác đánh giá.",
     "radarCombined": "Tổng hợp từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác.",
     "noValues": "Chưa có đánh giá."
   }

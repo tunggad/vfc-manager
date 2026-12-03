@@ -16,8 +16,6 @@ export type PlayerView = {
   scores: PositionScore[];
   /** Combined (self + peers) value per attribute, for each set the positions need. */
   attributes: Partial<Record<AttrSet, AttrValues>>;
-  /** The player's own self-evaluation per set (shown until enough others have rated). */
-  selfAttributes: Partial<Record<AttrSet, AttrValues>>;
   /** Number of other members who rated each set. */
   peerCounts: Partial<Record<AttrSet, number>>;
 };
@@ -59,9 +57,6 @@ function toView(m: Member, ratings: Partial<Record<AttrSet, SetRatings>> = {}): 
     scores: playerScores(positions, ratings),
     attributes: Object.fromEntries(
       requiredSets(positions).map((s) => [s, effectiveValues(s, ratings[s]?.self, ratings[s]?.peers ?? [])]),
-    ),
-    selfAttributes: Object.fromEntries(
-      requiredSets(positions).filter((s) => ratings[s]?.self).map((s) => [s, ratings[s]!.self!]),
     ),
     peerCounts: Object.fromEntries(requiredSets(positions).map((s) => [s, ratings[s]?.peers.length ?? 0])),
   };
