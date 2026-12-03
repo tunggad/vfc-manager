@@ -2,8 +2,8 @@ import "server-only";
 import { asc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { members, SELF_KEY, skillRatings, type Member, type SkillRating } from "@/db/schema";
-import { attrsOf, type AttrSet, type Position } from "@/domain/positions";
-import { playerScores, type AttrValues, type PositionScore, type SetRatings } from "@/domain/scoring";
+import { attrsOf, requiredSets, type AttrSet, type Position } from "@/domain/positions";
+import { effectiveValues, playerScores, type AttrValues, type PositionScore, type SetRatings } from "@/domain/scoring";
 
 export type PlayerView = {
   id: number;
@@ -14,6 +14,10 @@ export type PlayerView = {
   role: Member["role"];
   positions: Position[];
   scores: PositionScore[];
+  /** Combined (self + peers) value per attribute, for each set the positions need. */
+  attributes: Partial<Record<AttrSet, AttrValues>>;
+  /** Number of other members who rated each set. */
+  peerCounts: Partial<Record<AttrSet, number>>;
 };
 
 export const positionsOf = (m: Pick<Member, "position1" | "position2">): Position[] =>
@@ -51,6 +55,10 @@ function toView(m: Member, ratings: Partial<Record<AttrSet, SetRatings>> = {}): 
     role: m.role,
     positions,
     scores: playerScores(positions, ratings),
+    attributes: Object.fromEntries(
+      requiredSets(positions).map((s) => [s, effectiveValues(s, ratings[s]?.self, ratings[s]?.peers ?? [])]),
+    ),
+    peerCounts: Object.fromEntries(requiredSets(positions).map((s) => [s, ratings[s]?.peers.length ?? 0])),
   };
 }
 

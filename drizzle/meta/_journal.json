@@ -22,6 +22,13 @@
       "when": 1796317429616,
       "tag": "0002_gk_attributes_only",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796318119792,
+      "tag": "0003_social_ratings",
+      "breakpoints": true
     }
   ]
 }

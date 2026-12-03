@@ -86,3 +86,19 @@ export const skillRatings = sqliteTable(
 
 export const SELF_KEY = "self";
 export type SkillRating = typeof skillRatings.$inferSelect;
+
+/**
+ * How much a member likes playing with another member (1–5).
+ * Never shown to anyone; used only for team morale. rater_key as in skill_ratings.
+ */
+export const socialRatings = sqliteTable(
+  "social_ratings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    rateeId: integer("ratee_id").notNull().references(() => members.id),
+    raterKey: text("rater_key").notNull(),
+    value: integer("value").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(now),
+  },
+  (t) => [uniqueIndex("social_ratings_unique").on(t.rateeId, t.raterKey)],
+);

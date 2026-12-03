@@ -136,10 +136,29 @@
   },
   "players": {
     "title": "Cầu thủ",
-    "noProfile": "Chưa có hồ sơ"
+    "noProfile": "Chưa có hồ sơ",
+    "progress": "Bạn đã đánh giá {done}/{total} cầu thủ",
+    "rated": "✓ Đã đánh giá",
+    "notRated": "Chưa đánh giá",
+    "you": "Bạn"
   },
   "notFound": {
     "title": "Không tìm thấy trang này.",
     "back": "Về trang chủ"
+  },
+  "rate": {
+    "ratedBy": "{count, plural, =0 {chưa có ai đánh giá} other {# người đã đánh giá}}",
+    "skillTitle": "Đánh giá kỹ năng của bạn",
+    "skillIntro": "Ẩn danh: không ai biết bạn đã cho điểm gì. Mỗi người chỉ có một đánh giá cho mỗi cầu thủ, bạn có thể sửa lại bất cứ lúc nào.",
+    "save": "Lưu đánh giá",
+    "update": "Cập nhật đánh giá",
+    "remove": "Xóa đánh giá",
+    "saved": "Đã lưu đánh giá.",
+    "socialTitle": "Bạn có muốn chơi cùng {name}?",
+    "socialIntro": "Bạn thích lối chơi của người này và muốn đá cùng đội đến mức nào?",
+    "socialLow": "không muốn",
+    "socialHigh": "rất muốn",
+    "socialPrivacy": "Điểm này không bao giờ được hiển thị cho ai, kể cả ADMIN và người được đánh giá. Nó chỉ dùng để tính tinh thần đội khi chia đội. Chỉ bạn thấy điểm bạn đã chọn.",
+    "detailsHidden": "Chi tiết từng chỉ số chỉ hiển thị khi có ít nhất {min} người khác đánh giá, để không ai đoán được ai đã cho điểm gì."
   }
 }

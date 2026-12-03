@@ -136,10 +136,29 @@
   },
   "players": {
     "title": "Spieler",
-    "noProfile": "Noch kein Profil"
+    "noProfile": "Noch kein Profil",
+    "progress": "Du hast {done} von {total} Spielern bewertet",
+    "rated": "✓ Bewertet",
+    "notRated": "Noch nicht bewertet",
+    "you": "Du"
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht.",
     "back": "Zur Startseite"
+  },
+  "rate": {
+    "ratedBy": "{count, plural, =0 {noch von niemandem bewertet} one {von # Person bewertet} other {von # Personen bewertet}}",
+    "skillTitle": "Deine Bewertung der Fähigkeiten",
+    "skillIntro": "Anonym: Niemand sieht, welche Werte du vergeben hast. Du hast genau eine Bewertung pro Spieler und kannst sie jederzeit ändern.",
+    "save": "Bewertung speichern",
+    "update": "Bewertung aktualisieren",
+    "remove": "Bewertung löschen",
+    "saved": "Bewertung gespeichert.",
+    "socialTitle": "Spielst du gern mit {name}?",
+    "socialIntro": "Wie sehr magst du die Spielweise dieser Person und möchtest mit ihr in einem Team spielen?",
+    "socialLow": "gar nicht",
+    "socialHigh": "sehr gern",
+    "socialPrivacy": "Dieser Wert wird niemandem angezeigt, auch keinem ADMIN und nicht der bewerteten Person. Er wird nur für die Teammoral bei der Teameinteilung verwendet. Nur du siehst, was du gewählt hast.",
+    "detailsHidden": "Die Einzelwerte werden erst angezeigt, wenn mindestens {min} andere bewertet haben, damit niemand erraten kann, wer was vergeben hat."
   }
 }

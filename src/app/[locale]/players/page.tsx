@@ -1,34 +1,60 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { POSITION_LABEL } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
 import { listPlayers } from "@/server/players";
+import { getMyRatedIds } from "@/server/ratings";
 import { CompactCard } from "@/components/PlayerCard";
 
 export default async function PlayersPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  if (!(await getCurrentMember())) return redirect({ href: "/login", locale });
+  const me = await getCurrentMember();
+  if (!me) return redirect({ href: "/login", locale });
   const t = await getTranslations("players");
   const players = listPlayers();
+  const rated = getMyRatedIds(me.id);
+  const others = players.filter((p) => p.id !== me.id && p.positions.length > 0);
+  const done = others.filter((p) => rated.skill.has(p.id)).length;
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <span className="text-sm text-slate-600">{t("progress", { done, total: others.length })}</span>
+      </div>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {players.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2">
-            <CompactCard player={p} />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">{p.displayName}</p>
-              <p className="text-sm text-slate-600">
-                {p.scores.length === 0
-                  ? t("noProfile")
-                  : p.scores.map((s) => `${POSITION_LABEL[s.position]} ${s.total?.toFixed(1) ?? "–"}`).join(" · ")}
-              </p>
-            </div>
-          </li>
-        ))}
+        {players.map((p) => {
+          const isMe = p.id === me.id;
+          return (
+            <li key={p.id}>
+              <Link
+                href={`/players/${p.id}`}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 hover:border-pitch-600"
+              >
+                <CompactCard player={p} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{p.displayName}</p>
+                  <p className="text-sm text-slate-600">
+                    {p.scores.length === 0
+                      ? t("noProfile")
+                      : p.scores.map((s) => `${POSITION_LABEL[s.position]} ${s.total?.toFixed(1) ?? "–"}`).join(" · ")}
+                  </p>
+                </div>
+                {!isMe && p.positions.length > 0 && (
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
+                      rated.skill.has(p.id) ? "bg-pitch-100 text-pitch-700" : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {rated.skill.has(p.id) ? t("rated") : t("notRated")}
+                  </span>
+                )}
+                {isMe && <span className="shrink-0 text-xs text-slate-500">{t("you")}</span>}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

@@ -107,6 +107,8 @@ If team sizes differ (e.g. 9 vs 8 players), power is compared after scaling to 8
 ### 3.6 Anonymity
 - Rating tables store `rater_key = HMAC(server_secret, rater_id)`, not the raw user ID. The server can still find "your existing rating" so it can update it, and can still work out morale inside a team. Someone browsing the database cannot directly see who rated whom.
 - APIs only return aggregates and never raw ratings of others.
+- Per-attribute values of a player are shown only once at least 3 others have rated that set. Below that, the player could work out a single rater's values from their own self-evaluation.
+- Remaining limit: someone who watches a player's total score before and after one new rating can still estimate that rating. This is accepted, since only totals are visible.
 
 ---
 

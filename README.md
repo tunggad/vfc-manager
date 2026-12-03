@@ -6,6 +6,7 @@ The full plan and the decisions are in [PLAN.md](PLAN.md).
 ## Status
 - **M0 done:** Next.js 15, TypeScript, Tailwind, SQLite + Drizzle, next-intl (`/vi`, `/de`), Vitest.
 - **M1 done:** login, access codes (sign-up and password reset), roles ADMIN/LEAD/STANDARD, admin member management.
+- **M3 done:** anonymous skill ratings of other players (one per rater, can be updated or removed), social ratings (never shown, only for team morale), players list with rating progress.
 - **M2 done:** player profile (number, height, weight, max 2 positions), self-evaluation (FIELD and GK sets), total score per position (`src/domain/scoring.ts`), player card and players list.
 
 ## Develop
@@ -24,3 +25,5 @@ npm run dev                            # open http://localhost:3000/vi/join and 
 | `npm run build && npm start` | Production build |
 
 The database file is `./data/vfc.db` (set `DATABASE_PATH` to change it). `data/` is git-ignored.
+
+**Rating secret:** ratings are stored under `HMAC(secret, member id)` instead of the member id. Set `RATING_SECRET` in production; without it a random secret is created in `data/rating-secret`. **Back it up together with the database**: if it is lost, members can no longer find and update their earlier ratings (their old ratings still count).
