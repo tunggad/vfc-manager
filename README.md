@@ -27,6 +27,8 @@ npm run dev                            # open http://localhost:3000/vi/join and 
 
 The database file is `./data/vfc.db` (set `DATABASE_PATH` to change it). `data/` is git-ignored.
 
+**Test data:** `npm run seed-players -- --count 40 --register` creates 40 random players with profiles, self-evaluations, peer ratings and social ratings (friend groups), and signs them up for the open tournament. Give names instead of (or besides) `--count`, add `--password <pw>` to be able to log in as them, `--seed <n>` for repeatable data. `npm run seed-players -- --purge` deletes everything the script created. `--help` lists all options. It uses `DATABASE_PATH` like the app.
+
 **Time zone:** dates and times are entered and shown in `APP_TIMEZONE` (default `Europe/Berlin`), whatever the server's own time zone is.
 
 **Rating secret:** ratings are stored under `HMAC(secret, member id)` instead of the member id. Set `RATING_SECRET` in production; without it a random secret is created in `data/rating-secret`. **Back it up together with the database**: if it is lost, members can no longer find and update their earlier ratings (their old ratings still count).
