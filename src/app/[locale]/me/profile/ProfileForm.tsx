@@ -17,6 +17,7 @@ type Initial = {
 
 export function ProfileForm({ initial }: { initial: Initial }) {
   const t = useTranslations("profile");
+  const tp = useTranslations("positions");
   const [state, action, pending] = useActionState(saveProfile, {});
   const [pos1, setPos1] = useState<string>(initial.position1 ?? "");
 
@@ -61,6 +62,20 @@ export function ProfileForm({ initial }: { initial: Initial }) {
           </select>
         </label>
       </div>
+      <section aria-labelledby="position-legend" className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+        <h2 id="position-legend" className="mb-2 text-sm font-semibold">{tp("legendTitle")}</h2>
+        <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+          {POSITIONS.map((p) => (
+            <div key={p} className="flex gap-2">
+              <dt className="w-14 shrink-0 font-mono font-semibold text-pitch-700">{POSITION_LABEL[p]}</dt>
+              <dd>
+                <span className="font-medium">{tp(`${p}.name`)}</span>
+                <span className="text-slate-500"> – {tp(`${p}.role`)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <p className="text-sm text-slate-500">{t("positionsHint")}</p>
 
       <button className="btn w-full" disabled={pending}>{t("save")}</button>

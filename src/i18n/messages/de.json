@@ -161,5 +161,32 @@
     "socialPrivacy": "Dieser Wert wird niemandem angezeigt, auch keinem ADMIN und nicht der bewerteten Person. Er wird nur für die Teammoral bei der Teameinteilung verwendet. Nur du siehst, was du gewählt hast.",
     "radarCombined": "Kombiniert aus Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder.",
     "noValues": "Noch keine Bewertung."
+  },
+  "positions": {
+    "legendTitle": "Positionen erklärt",
+    "GK": {
+      "name": "Torwart",
+      "role": "hält Bälle, Reflexe, organisiert die Abwehr"
+    },
+    "CB": {
+      "name": "Innenverteidiger",
+      "role": "verteidigt zentral, Zweikämpfe, sichert hinten ab"
+    },
+    "WING": {
+      "name": "Linker / rechter Flügel",
+      "role": "über die Außenbahn, Dribblings, Flanken"
+    },
+    "DMF": {
+      "name": "Defensives Mittelfeld",
+      "role": "Balleroberung, schützt die Abwehr, verteilt Bälle"
+    },
+    "AMF": {
+      "name": "Offensives Mittelfeld",
+      "role": "Spielmacher, verbindet Mittelfeld und Sturm"
+    },
+    "ST": {
+      "name": "Stürmer",
+      "role": "Laufwege, Abschluss, Tore"
+    }
   }
 }

@@ -161,5 +161,32 @@
     "socialPrivacy": "Điểm này không bao giờ được hiển thị cho ai, kể cả ADMIN và người được đánh giá. Nó chỉ dùng để tính tinh thần đội khi chia đội. Chỉ bạn thấy điểm bạn đã chọn.",
     "radarCombined": "Tổng hợp từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác.",
     "noValues": "Chưa có đánh giá."
+  },
+  "positions": {
+    "legendTitle": "Giải thích vị trí",
+    "GK": {
+      "name": "Thủ môn",
+      "role": "bắt bóng, phản xạ, chỉ huy hàng thủ"
+    },
+    "CB": {
+      "name": "Trung vệ",
+      "role": "phòng ngự trung tâm, tranh chấp, bọc lót phía sau"
+    },
+    "WING": {
+      "name": "Cánh trái / cánh phải",
+      "role": "hoạt động dọc biên, đột phá, tạt bóng"
+    },
+    "DMF": {
+      "name": "Tiền vệ phòng ngự",
+      "role": "đánh chặn, che chắn hàng thủ, phân phối bóng"
+    },
+    "AMF": {
+      "name": "Tiền vệ tấn công",
+      "role": "kiến tạo, kết nối tuyến giữa với tiền đạo"
+    },
+    "ST": {
+      "name": "Tiền đạo",
+      "role": "chạy chỗ, dứt điểm, ghi bàn"
+    }
   }
 }
