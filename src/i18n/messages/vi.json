@@ -11,12 +11,17 @@
   "nav": {
     "home": "Trang chủ",
     "members": "Thành viên",
-    "leaderboard": "Bảng điểm"
+    "leaderboard": "Bảng điểm",
+    "players": "Cầu thủ"
   },
   "home": {
     "welcome": "Xin chào, {name}!",
     "role": "Vai trò của bạn: {role}",
-    "comingSoon": "Hồ sơ cầu thủ, đánh giá, giải đấu hàng tuần và bảng điểm mùa giải sẽ sớm có ở đây."
+    "needsProfile": "Hãy điền hồ sơ: số áo, chiều cao, cân nặng và tối đa 2 vị trí.",
+    "needsEval": "Hãy tự đánh giá các chỉ số để có điểm tổng.",
+    "editProfile": "Sửa hồ sơ",
+    "selfEvaluation": "Tự đánh giá",
+    "scoreHint": "Điểm tổng (1–10) tính từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác. Thẻ có nhãn “tạm tính” cho đến khi có ít nhất 3 đánh giá từ người khác."
   },
   "login": {
     "title": "Đăng nhập",
@@ -73,6 +78,68 @@
     "nameInvalid": "Tên phải có 2–40 ký tự.",
     "notOnSelf": "Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình.",
     "notAllowed": "Không thể thực hiện thao tác này.",
-    "unknown": "Đã xảy ra lỗi."
+    "unknown": "Đã xảy ra lỗi.",
+    "invalid_displayName": "Tên phải có 2–40 ký tự.",
+    "invalid_shirtNumber": "Số áo phải từ 1 đến 99.",
+    "invalid_heightCm": "Chiều cao phải từ 120 đến 230 cm.",
+    "invalid_weightKg": "Cân nặng phải từ 35 đến 180 kg.",
+    "invalid_position1": "Hãy chọn vị trí chính.",
+    "invalid_position2": "Vị trí thứ hai không hợp lệ.",
+    "samePosition": "Vị trí thứ hai phải khác vị trí chính.",
+    "noPositions": "Hãy chọn vị trí trong hồ sơ trước.",
+    "ratingMissing": "Hãy chọn điểm cho tất cả chỉ số."
+  },
+  "card": {
+    "provisional": "tạm tính"
+  },
+  "profile": {
+    "title": "Hồ sơ cầu thủ",
+    "displayName": "Tên hiển thị",
+    "shirtNumber": "Số áo",
+    "heightCm": "Chiều cao (cm)",
+    "weightKg": "Cân nặng (kg)",
+    "position1": "Vị trí chính",
+    "position2": "Vị trí thứ hai",
+    "none": "Không có",
+    "positionsHint": "Nếu chọn GK và một vị trí khác, bạn sẽ đánh giá hai bộ chỉ số: thủ môn và cầu thủ sân.",
+    "save": "Lưu hồ sơ"
+  },
+  "eval": {
+    "title": "Tự đánh giá",
+    "intro": "Đánh giá bản thân từ 1 (yếu nhất) đến 5 (tốt nhất). Hãy trung thực: các thành viên khác cũng sẽ đánh giá bạn và điểm sẽ được điều chỉnh theo.",
+    "set_FIELD": "Chỉ số cầu thủ sân",
+    "set_GK": "Chỉ số thủ môn",
+    "worst": "yếu nhất",
+    "best": "tốt nhất"
+  },
+  "attrs": {
+    "skill": "Kỹ thuật",
+    "speed": "Tốc độ",
+    "physical": "Sức mạnh",
+    "stamina": "Thể lực",
+    "defAware": "Ý thức phòng ngự",
+    "offAware": "Ý thức tấn công",
+    "gkSkill": "Kỹ năng thủ môn",
+    "footSkill": "Kỹ năng chơi chân",
+    "defMgmt": "Chỉ huy hàng thủ"
+  },
+  "attrHints": {
+    "skill": "rê bóng, chuyền, sút",
+    "speed": "nước rút, tăng tốc",
+    "physical": "tranh chấp, giữ bóng",
+    "stamina": "chạy suốt trận",
+    "defAware": "chọn vị trí, cắt bóng, kèm người",
+    "offAware": "chạy chỗ, tạo cơ hội, dứt điểm",
+    "gkSkill": "bắt bóng, phản xạ, 1 đối 1",
+    "footSkill": "phát bóng, chuyền bằng chân",
+    "defMgmt": "chỉ đạo, tổ chức hàng thủ"
+  },
+  "players": {
+    "title": "Cầu thủ",
+    "noProfile": "Chưa có hồ sơ"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang này.",
+    "back": "Về trang chủ"
   }
 }

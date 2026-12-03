@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { ATTR_SETS, POSITIONS } from "@/domain/positions";
 
 export const ROLES = ["ADMIN", "LEAD", "STANDARD"] as const;
 export type Role = (typeof ROLES)[number];
@@ -17,6 +18,13 @@ export const members = sqliteTable("members", {
   username: text("username").unique(),
   passwordHash: text("password_hash"),
   locale: text("locale", { enum: ["vi", "de"] }).notNull().default("vi"),
+  shirtNumber: integer("shirt_number"),
+  heightCm: integer("height_cm"),
+  weightKg: integer("weight_kg"),
+  /** Primary position; null until the member fills in the profile. */
+  position1: text("position1", { enum: POSITIONS }),
+  /** Optional second position (never equal to position1). */
+  position2: text("position2", { enum: POSITIONS }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 
@@ -48,3 +56,32 @@ export const auditLog = sqliteTable("audit_log", {
 });
 
 export type Member = typeof members.$inferSelect;
+
+/**
+ * One rating of one attribute set (FIELD or GK) of a player.
+ * rater_key = "self" for the self-evaluation, otherwise HMAC(secret, rater id),
+ * so the table does not show who rated whom.
+ */
+export const skillRatings = sqliteTable(
+  "skill_ratings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    rateeId: integer("ratee_id").notNull().references(() => members.id),
+    raterKey: text("rater_key").notNull(),
+    attrSet: text("attr_set", { enum: ATTR_SETS }).notNull(),
+    skill: real("skill").notNull(),
+    speed: real("speed").notNull(),
+    physical: real("physical").notNull(),
+    stamina: real("stamina").notNull(),
+    defAware: real("def_aware").notNull(),
+    offAware: real("off_aware").notNull(),
+    gkSkill: real("gk_skill"),
+    footSkill: real("foot_skill"),
+    defMgmt: real("def_mgmt"),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(now),
+  },
+  (t) => [uniqueIndex("skill_ratings_unique").on(t.rateeId, t.raterKey, t.attrSet)],
+);
+
+export const SELF_KEY = "self";
+export type SkillRating = typeof skillRatings.$inferSelect;

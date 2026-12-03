@@ -216,11 +216,11 @@ A seed JSON file with about 100 clubs, about 50 national teams and about 50 famo
 ```
 members            id, display_name, shirt_number, height_cm, weight_kg, avatar_url,
                    card_ref_type(CLUB|NATION|IDOL), card_ref_id, role(ADMIN|LEAD|STANDARD),
-                   locale(vi|de), username, password_hash, status(ACTIVE|INACTIVE),
+                   locale(vi|de), username, password_hash, status(INVITED|ACTIVE|INACTIVE),
+                   position1, position2 (max 2 positions, stored on the member),
                    share_id, created_at
 invite_codes       id, member_id, code_hash, created_by, expires_at, used_at
 sessions           id, member_id, expires_at
-member_positions   member_id, position, priority(1|2)            PK(member_id, priority)
 skill_ratings      id, ratee_id, rater_key ('self' or HMAC), attr_set(FIELD|GK),
                    skill, speed, physical, stamina, def_aware, off_aware,
                    gk_skill?, foot_skill?, def_mgmt?, updated_at

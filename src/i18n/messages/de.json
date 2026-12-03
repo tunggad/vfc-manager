@@ -11,12 +11,17 @@
   "nav": {
     "home": "Start",
     "members": "Mitglieder",
-    "leaderboard": "Punktetabelle"
+    "leaderboard": "Punktetabelle",
+    "players": "Spieler"
   },
   "home": {
     "welcome": "Hallo, {name}!",
     "role": "Deine Rolle: {role}",
-    "comingSoon": "Spielerprofile, Bewertungen, das wöchentliche Turnier und die Saisontabelle kommen bald hierher."
+    "needsProfile": "Bitte fülle dein Profil aus: Rückennummer, Größe, Gewicht und bis zu 2 Positionen.",
+    "needsEval": "Bitte bewerte deine Fähigkeiten selbst, damit du eine Gesamtwertung bekommst.",
+    "editProfile": "Profil bearbeiten",
+    "selfEvaluation": "Selbsteinschätzung",
+    "scoreHint": "Die Gesamtwertung (1–10) ergibt sich aus deiner Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder. Bis mindestens 3 andere dich bewertet haben, trägt die Karte den Hinweis „vorläufig“."
   },
   "login": {
     "title": "Anmelden",
@@ -73,6 +78,68 @@
     "nameInvalid": "Der Name muss 2–40 Zeichen haben.",
     "notOnSelf": "Du kannst deine eigene Rolle oder deinen eigenen Status nicht ändern.",
     "notAllowed": "Diese Aktion ist nicht möglich.",
-    "unknown": "Es ist ein Fehler aufgetreten."
+    "unknown": "Es ist ein Fehler aufgetreten.",
+    "invalid_displayName": "Der Name muss 2–40 Zeichen haben.",
+    "invalid_shirtNumber": "Die Rückennummer muss zwischen 1 und 99 liegen.",
+    "invalid_heightCm": "Die Größe muss zwischen 120 und 230 cm liegen.",
+    "invalid_weightKg": "Das Gewicht muss zwischen 35 und 180 kg liegen.",
+    "invalid_position1": "Bitte wähle eine Hauptposition.",
+    "invalid_position2": "Die zweite Position ist ungültig.",
+    "samePosition": "Die zweite Position muss sich von der Hauptposition unterscheiden.",
+    "noPositions": "Bitte wähle zuerst im Profil deine Positionen.",
+    "ratingMissing": "Bitte gib für alle Werte eine Bewertung ab."
+  },
+  "card": {
+    "provisional": "vorläufig"
+  },
+  "profile": {
+    "title": "Spielerprofil",
+    "displayName": "Anzeigename",
+    "shirtNumber": "Rückennummer",
+    "heightCm": "Größe (cm)",
+    "weightKg": "Gewicht (kg)",
+    "position1": "Hauptposition",
+    "position2": "Zweite Position",
+    "none": "Keine",
+    "positionsHint": "Wenn du GK und eine weitere Position wählst, bewertest du zwei Sets: Torwart und Feldspieler.",
+    "save": "Profil speichern"
+  },
+  "eval": {
+    "title": "Selbsteinschätzung",
+    "intro": "Bewerte dich von 1 (am schwächsten) bis 5 (am besten). Sei ehrlich: Die anderen Mitglieder bewerten dich auch, und die Wertung passt sich daran an.",
+    "set_FIELD": "Feldspieler-Werte",
+    "set_GK": "Torwart-Werte",
+    "worst": "am schwächsten",
+    "best": "am besten"
+  },
+  "attrs": {
+    "skill": "Technik",
+    "speed": "Schnelligkeit",
+    "physical": "Physis",
+    "stamina": "Ausdauer",
+    "defAware": "Defensivverhalten",
+    "offAware": "Offensivverhalten",
+    "gkSkill": "Torwartkönnen",
+    "footSkill": "Spiel mit dem Fuß",
+    "defMgmt": "Abwehrorganisation"
+  },
+  "attrHints": {
+    "skill": "Dribbling, Passen, Schießen",
+    "speed": "Sprint, Antritt",
+    "physical": "Zweikampf, Ball behaupten",
+    "stamina": "das ganze Spiel laufen",
+    "defAware": "Stellungsspiel, Abfangen, Decken",
+    "offAware": "Freilaufen, Chancen schaffen, Abschluss",
+    "gkSkill": "Fangen, Reflexe, 1 gegen 1",
+    "footSkill": "Abstoß, Passspiel mit dem Fuß",
+    "defMgmt": "Kommandos, Abwehr organisieren"
+  },
+  "players": {
+    "title": "Spieler",
+    "noProfile": "Noch kein Profil"
+  },
+  "notFound": {
+    "title": "Diese Seite gibt es nicht.",
+    "back": "Zur Startseite"
   }
 }

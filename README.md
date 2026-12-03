@@ -6,6 +6,7 @@ The full plan and the decisions are in [PLAN.md](PLAN.md).
 ## Status
 - **M0 done:** Next.js 15, TypeScript, Tailwind, SQLite + Drizzle, next-intl (`/vi`, `/de`), Vitest.
 - **M1 done:** login, access codes (sign-up and password reset), roles ADMIN/LEAD/STANDARD, admin member management.
+- **M2 done:** player profile (number, height, weight, max 2 positions), self-evaluation (FIELD and GK sets), total score per position (`src/domain/scoring.ts`), player card and players list.
 
 ## Develop
 ```bash

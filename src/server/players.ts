@@ -1,0 +1,80 @@
+import "server-only";
+import { asc, eq, inArray } from "drizzle-orm";
+import { getDb } from "@/db/client";
+import { members, SELF_KEY, skillRatings, type Member, type SkillRating } from "@/db/schema";
+import { attrsOf, type AttrSet, type Position } from "@/domain/positions";
+import { playerScores, type AttrValues, type PositionScore, type SetRatings } from "@/domain/scoring";
+
+export type PlayerView = {
+  id: number;
+  displayName: string;
+  shirtNumber: number | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  role: Member["role"];
+  positions: Position[];
+  scores: PositionScore[];
+};
+
+export const positionsOf = (m: Pick<Member, "position1" | "position2">): Position[] =>
+  [m.position1, m.position2].filter((p): p is Position => !!p);
+
+export function ratingValues(r: SkillRating): AttrValues {
+  const out: AttrValues = {};
+  for (const a of attrsOf(r.attrSet)) {
+    const v = r[a];
+    if (v !== null && v !== undefined) out[a] = v;
+  }
+  return out;
+}
+
+function groupRatings(rows: SkillRating[]) {
+  const byMember = new Map<number, Partial<Record<AttrSet, SetRatings>>>();
+  for (const r of rows) {
+    const sets = byMember.get(r.rateeId) ?? {};
+    const set = (sets[r.attrSet] ??= { peers: [] });
+    if (r.raterKey === SELF_KEY) set.self = ratingValues(r);
+    else set.peers.push(ratingValues(r));
+    byMember.set(r.rateeId, sets);
+  }
+  return byMember;
+}
+
+function toView(m: Member, ratings: Partial<Record<AttrSet, SetRatings>> = {}): PlayerView {
+  const positions = positionsOf(m);
+  return {
+    id: m.id,
+    displayName: m.displayName,
+    shirtNumber: m.shirtNumber,
+    heightCm: m.heightCm,
+    weightKg: m.weightKg,
+    role: m.role,
+    positions,
+    scores: playerScores(positions, ratings),
+  };
+}
+
+export function getPlayer(memberId: number): PlayerView | null {
+  const db = getDb();
+  const m = db.select().from(members).where(eq(members.id, memberId)).get();
+  if (!m) return null;
+  const rows = db.select().from(skillRatings).where(eq(skillRatings.rateeId, memberId)).all();
+  return toView(m, groupRatings(rows).get(memberId));
+}
+
+/** All active members, with scores. */
+export function listPlayers(): PlayerView[] {
+  const db = getDb();
+  const list = db.select().from(members).where(eq(members.status, "ACTIVE")).orderBy(asc(members.displayName)).all();
+  if (list.length === 0) return [];
+  const rows = db.select().from(skillRatings).where(inArray(skillRatings.rateeId, list.map((m) => m.id))).all();
+  const grouped = groupRatings(rows);
+  return list.map((m) => toView(m, grouped.get(m.id)));
+}
+
+export function getSelfRatings(memberId: number): Partial<Record<AttrSet, AttrValues>> {
+  const rows = getDb().select().from(skillRatings).where(eq(skillRatings.rateeId, memberId)).all();
+  const out: Partial<Record<AttrSet, AttrValues>> = {};
+  for (const r of rows) if (r.raterKey === SELF_KEY) out[r.attrSet] = ratingValues(r);
+  return out;
+}
