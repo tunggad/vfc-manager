@@ -173,6 +173,7 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - Up to the player limit (default 48) a sign-up is IN; after that it goes on the WAITLIST. When a place frees up (withdrawal, removal, higher limit), the earliest waitlisted entry moves up automatically. Withdrawing and signing up again puts you at the end of the queue.
 - Any member can bring a guest (name, position, estimated level 1–10 for balancing) while registration is open, and remove their own guest. Guests use the same queue.
 - After the deadline only admins change the list (add a member, add a guest, remove, move a waitlisted player in even above the limit), until teams are generated.
+- **An admin who removes someone else (member or guest) must give a reason (3–200 characters).** The reason, the admin's name and the time are shown to every member in a "Removed by admin" section of the weekly page, and the removed member sees it in their own status. Removing yourself or your own guest needs no reason. Signing up again clears the reason.
 - An admin cannot end a season while its tournament is not closed; an OPEN tournament can be deleted.
 - Times are entered and shown in the group's time zone (`APP_TIMEZONE`, default Europe/Berlin).
 

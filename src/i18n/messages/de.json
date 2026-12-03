@@ -102,7 +102,8 @@
     "startInPast": "Der Beginn liegt in der Vergangenheit.",
     "registrationClosed": "Die Anmeldung ist geschlossen.",
     "guestInvalid": "Bitte Name (2–40 Zeichen), Position und Niveau des Gasts angeben.",
-    "memberNoPositions": "Dieses Mitglied hat noch keine Position im Profil."
+    "memberNoPositions": "Dieses Mitglied hat noch keine Position im Profil.",
+    "reasonRequired": "Bitte gib einen Grund an (3–200 Zeichen)."
   },
   "card": {
     "provisional": "vorläufig"
@@ -250,7 +251,14 @@
     "adminAddButton": "Anmelden",
     "adminHint": "Admins können die Liste auch nach dem Anmeldeschluss ändern, bis die Teams erstellt sind.",
     "editTournament": "Turnier bearbeiten",
-    "statusWaitShort": "Du stehst auf der Warteliste."
+    "statusWaitShort": "Du stehst auf der Warteliste.",
+    "removeTitle": "{name} von der Liste entfernen",
+    "removeReason": "Grund",
+    "removeReasonHint": "Der Grund ist für alle Mitglieder auf der Turnierseite sichtbar.",
+    "removedTitle": "Von einem Admin entfernt ({count})",
+    "removedReason": "Grund: {reason}",
+    "removedBy": "von {name} · {when}",
+    "youWereRemoved": "Ein Admin hat dich von der Liste entfernt. Grund: {reason}"
   },
   "season": {
     "title": "Saison",

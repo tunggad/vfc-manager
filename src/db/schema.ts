@@ -155,6 +155,10 @@ export const registrations = sqliteTable(
     guestLevel: real("guest_level"),
     invitedBy: integer("invited_by").references(() => members.id),
     status: text("status", { enum: REGISTRATION_STATUSES }).notNull(),
+    /** Set when an admin removed this entry (status OUT); shown to all members. Cleared on re-registration. */
+    removedReason: text("removed_reason"),
+    removedBy: integer("removed_by").references(() => members.id),
+    removedAt: integer("removed_at", { mode: "timestamp_ms" }),
     queuedAt: integer("queued_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },

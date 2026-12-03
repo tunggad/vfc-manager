@@ -7,12 +7,13 @@ import { POSITION_LABEL, POSITIONS } from "@/domain/positions";
 import { adminCanEdit, registrationOpen, waitlistPlace } from "@/domain/registration";
 import { getCurrentMember } from "@/server/auth";
 import { getActiveSeason, getCurrentTournament, getEntries, type Entry } from "@/server/tournaments";
-import { promoteEntry, register, removeEntry, withdraw } from "@/server/actions/tournaments";
+import { promoteEntry, register, withdraw } from "@/server/actions/tournaments";
 import { ActionButton } from "@/components/ActionButton";
 import { PlayerFlyInProvider, PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
 import { PositionBadge } from "@/components/PositionBadge";
 import { GuestForm } from "./GuestForm";
 import { AdminAddMember } from "./AdminAddMember";
+import { RemoveEntryButton } from "./RemoveEntryButton";
 
 
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -40,6 +41,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const queue = entries.map((e) => ({ id: e.id, status: e.status, queuedAt: e.queuedAt }));
   const inList = entries.filter((e) => e.status === "IN");
   const waitList = entries.filter((e) => e.status === "WAITLIST");
+  const removedList = entries.filter((e) => e.removed).sort((a, b) => b.removed!.at - a.removed!.at);
   const mine = entries.find((e) => e.memberId === me.id);
   const open = registrationOpen(tournament);
   const adminEdit = isAdmin && adminCanEdit(tournament);
@@ -96,13 +98,11 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             </ActionButton>
           )}
           {canRemove && (
-            <ActionButton
-              action={removeEntry.bind(null, e.id)}
-              confirm={t("week.removeConfirm", { name: e.name })}
-              className="btn-secondary px-2 py-1 text-xs"
-            >
-              {t("week.remove")}
-            </ActionButton>
+            <RemoveEntryButton
+              entryId={e.id}
+              name={e.name}
+              needsReason={!(e.memberId === me.id || (e.isGuest && e.invitedBy === me.id))}
+            />
           )}
         </div>
       </li>
@@ -144,6 +144,11 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                   ? t("week.statusWait", { place: waitlistPlace(queue, mine.id) ?? 0 })
                   : t("week.statusNone")}
             </p>
+            {mine?.removed && (
+              <p className="mt-1 text-sm text-red-800">
+                {t("week.youWereRemoved", { reason: mine.removed.reason })}
+              </p>
+            )}
             {open ? (
               <div className="mt-2">
                 {mine && mine.status !== "OUT" ? (
@@ -186,6 +191,29 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           <section className="card space-y-2">
             <h2 className="text-lg font-semibold">{t("week.waitlist", { count: waitList.length })}</h2>
             <ol className="divide-y divide-slate-100">{waitList.map(row)}</ol>
+          </section>
+        )}
+
+        {removedList.length > 0 && (
+          <section className="card space-y-2">
+            <h2 className="text-lg font-semibold">{t("week.removedTitle", { count: removedList.length })}</h2>
+            <ul className="divide-y divide-slate-100">
+              {removedList.map((e) => (
+                <li key={e.id} className="py-2">
+                  <p className="font-medium">
+                    {e.memberId ? <PlayerFlyInTrigger id={e.memberId} name={e.name} /> : e.name}
+                    {e.isGuest && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-800">{t("week.guest")}</span>}
+                  </p>
+                  <p className="text-sm text-slate-700">{t("week.removedReason", { reason: e.removed!.reason })}</p>
+                  <p className="text-xs text-slate-500">
+                    {t("week.removedBy", {
+                      name: e.removed!.byName ?? "Admin",
+                      when: format.dateTime(new Date(e.removed!.at), { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }),
+                    })}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

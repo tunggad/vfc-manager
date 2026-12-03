@@ -42,6 +42,8 @@ export type Entry = {
   guestLevel: number | null;
   invitedBy: number | null;
   invitedByName: string | null;
+  /** Set when an admin removed the entry. */
+  removed: { reason: string; byName: string | null; at: number } | null;
 };
 
 /** All registrations of a tournament (including OUT), in queue order. */
@@ -67,6 +69,10 @@ export function getEntries(tournamentId: number): Entry[] {
     guestLevel: r.guestLevel,
     invitedBy: r.invitedBy,
     invitedByName: r.invitedBy ? names.get(r.invitedBy) ?? null : null,
+    removed:
+      r.status === "OUT" && r.removedReason
+        ? { reason: r.removedReason, byName: r.removedBy ? names.get(r.removedBy) ?? null : null, at: r.removedAt?.getTime() ?? 0 }
+        : null,
   }));
 }
 

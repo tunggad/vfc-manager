@@ -53,7 +53,10 @@ function enqueueMember(tx: Tx, tournamentId: number, memberId: number) {
   const t = tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).get()!;
   const status = statusForNew(inCount(tx, tournamentId), t.maxPlayers);
   if (existing) {
-    tx.update(registrations).set({ status, queuedAt: nowDate, updatedAt: nowDate }).where(eq(registrations.id, existing.id)).run();
+    tx.update(registrations)
+      .set({ status, queuedAt: nowDate, updatedAt: nowDate, removedReason: null, removedBy: null, removedAt: null })
+      .where(eq(registrations.id, existing.id))
+      .run();
   } else {
     tx.insert(registrations).values({ tournamentId, memberId, status, queuedAt: nowDate, updatedAt: nowDate }).run();
   }
@@ -245,23 +248,43 @@ export async function addGuest(tournamentId: number, _prev: FormState, form: For
 // ---------------------------------------------------------------------------
 // Admin changes to the list (and members removing the guest they brought)
 
-export async function removeEntry(entryId: number): Promise<FormState> {
+const reasonSchema = z.string().trim().min(3).max(200);
+
+/**
+ * Takes an entry off the list. Members may remove their own guest while registration is open.
+ * Admins may remove anyone until teams are made; removing someone else needs a reason,
+ * which every member can see on the weekly page.
+ */
+export async function removeEntry(entryId: number, reason?: string): Promise<FormState> {
   const me = await requireMember();
   const db = getDb();
   const r = db.select().from(registrations).where(eq(registrations.id, entryId)).get();
-  if (!r) return { error: "notAllowed" };
+  if (!r || r.status === "OUT") return { error: "notAllowed" };
   const t = db.select().from(tournaments).where(eq(tournaments.id, r.tournamentId)).get()!;
+  const ownEntry = r.memberId === me.id || (!r.memberId && r.invitedBy === me.id);
   const isAdmin = me.role === "ADMIN" && adminCanEdit(t);
-  const ownGuest = !r.memberId && r.invitedBy === me.id && registrationOpen(t);
-  if (!isAdmin && !ownGuest) return { error: "notAllowed" };
+  if (!isAdmin && !(ownEntry && !r.memberId && registrationOpen(t))) return { error: "notAllowed" };
+
+  let removedReason: string | null = null;
+  if (!ownEntry) {
+    const parsed = reasonSchema.safeParse(reason ?? "");
+    if (!parsed.success) return { error: "reasonRequired" };
+    removedReason = parsed.data;
+  }
+  const nowDate = new Date();
   db.transaction((tx) => {
-    if (r.memberId) {
-      tx.update(registrations).set({ status: "OUT", updatedAt: new Date() }).where(eq(registrations.id, entryId)).run();
-    } else {
-      tx.delete(registrations).where(eq(registrations.id, entryId)).run();
-    }
+    tx.update(registrations)
+      .set({
+        status: "OUT",
+        updatedAt: nowDate,
+        removedReason,
+        removedBy: removedReason ? me.id : null,
+        removedAt: removedReason ? nowDate : null,
+      })
+      .where(eq(registrations.id, entryId))
+      .run();
     fillFromWaitlist(tx, r.tournamentId);
-    audit(tx, me.id, "registration.remove", { entryId, memberId: r.memberId, guest: r.guestName });
+    audit(tx, me.id, "registration.remove", { entryId, memberId: r.memberId, guest: r.guestName, reason: removedReason });
   });
   refresh();
   return { ok: true };

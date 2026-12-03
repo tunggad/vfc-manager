@@ -36,6 +36,13 @@
       "when": 1796335758892,
       "tag": "0004_seasons_tournaments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796338321063,
+      "tag": "0005_registration_removal_reason",
+      "breakpoints": true
     }
   ]
 }

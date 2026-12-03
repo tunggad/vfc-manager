@@ -102,7 +102,8 @@
     "startInPast": "Giờ bắt đầu đã qua.",
     "registrationClosed": "Đăng ký đã đóng.",
     "guestInvalid": "Hãy nhập tên khách (2–40 ký tự), vị trí và mức độ.",
-    "memberNoPositions": "Thành viên này chưa chọn vị trí trong hồ sơ."
+    "memberNoPositions": "Thành viên này chưa chọn vị trí trong hồ sơ.",
+    "reasonRequired": "Hãy nhập lý do (3–200 ký tự)."
   },
   "card": {
     "provisional": "tạm tính"
@@ -250,7 +251,14 @@
     "adminAddButton": "Đăng ký",
     "adminHint": "Admin có thể sửa danh sách cả sau hạn đăng ký, cho đến khi chia đội.",
     "editTournament": "Sửa giải đấu",
-    "statusWaitShort": "Bạn đang trong danh sách chờ."
+    "statusWaitShort": "Bạn đang trong danh sách chờ.",
+    "removeTitle": "Xóa {name} khỏi danh sách",
+    "removeReason": "Lý do",
+    "removeReasonHint": "Lý do sẽ hiển thị cho tất cả thành viên trên trang giải tuần này.",
+    "removedTitle": "Bị admin xóa khỏi danh sách ({count})",
+    "removedReason": "Lý do: {reason}",
+    "removedBy": "bởi {name} · {when}",
+    "youWereRemoved": "Admin đã xóa bạn khỏi danh sách. Lý do: {reason}"
   },
   "season": {
     "title": "Mùa giải",
