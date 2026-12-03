@@ -29,6 +29,13 @@
       "when": 1796318119792,
       "tag": "0003_social_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796335758892,
+      "tag": "0004_seasons_tournaments",
+      "breakpoints": true
     }
   ]
 }

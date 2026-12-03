@@ -1,0 +1,203 @@
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Link, redirect } from "@/i18n/navigation";
+import { getDb } from "@/db/client";
+import { members } from "@/db/schema";
+import { asc, eq } from "drizzle-orm";
+import { POSITION_LABEL, POSITIONS } from "@/domain/positions";
+import { adminCanEdit, registrationOpen, waitlistPlace } from "@/domain/registration";
+import { getCurrentMember } from "@/server/auth";
+import { getActiveSeason, getCurrentTournament, getEntries, type Entry } from "@/server/tournaments";
+import { promoteEntry, register, removeEntry, withdraw } from "@/server/actions/tournaments";
+import { ActionButton } from "@/components/ActionButton";
+import { GuestForm } from "./GuestForm";
+import { AdminAddMember } from "./AdminAddMember";
+
+
+export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const me = await getCurrentMember();
+  if (!me) return redirect({ href: "/login", locale });
+  const t = await getTranslations();
+  const format = await getFormatter();
+  const isAdmin = me.role === "ADMIN";
+
+  const tournament = getCurrentTournament();
+  if (!tournament) {
+    return (
+      <section className="card space-y-2">
+        <h1 className="text-2xl font-bold">{t("week.title")}</h1>
+        <p className="text-slate-600">{t("week.none")}</p>
+        {isAdmin && <Link href="/admin/season" className="btn-secondary">{t("week.noneAdmin")}</Link>}
+      </section>
+    );
+  }
+
+  const season = getActiveSeason();
+  const entries = getEntries(tournament.id);
+  const queue = entries.map((e) => ({ id: e.id, status: e.status, queuedAt: e.queuedAt }));
+  const inList = entries.filter((e) => e.status === "IN");
+  const waitList = entries.filter((e) => e.status === "WAITLIST");
+  const mine = entries.find((e) => e.memberId === me.id);
+  const open = registrationOpen(tournament);
+  const adminEdit = isAdmin && adminCanEdit(tournament);
+
+  const byPosition = POSITIONS.map((p) => [p, inList.filter((e) => e.positions[0] === p).length] as const);
+  const registeredIds = new Set(entries.filter((e) => e.memberId && e.status !== "OUT").map((e) => e.memberId));
+  const candidates = adminEdit
+    ? getDb()
+        .select({ id: members.id, name: members.displayName })
+        .from(members)
+        .where(eq(members.status, "ACTIVE"))
+        .orderBy(asc(members.displayName))
+        .all()
+        .filter((m) => !registeredIds.has(m.id))
+    : [];
+
+  const when = format.dateTime(tournament.startsAt, { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });
+  const time = format.dateTime(tournament.startsAt, { hour: "2-digit", minute: "2-digit" });
+  const deadline = format.dateTime(tournament.regDeadline, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  const row = (e: Entry, i: number) => {
+    const canRemove = adminEdit || (e.isGuest && e.invitedBy === me.id && open);
+    return (
+      <li key={e.id} className="flex items-center gap-3 py-2">
+        <span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-400">{i + 1}</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">
+            {e.name}
+            {e.shirtNumber !== null && <span className="ml-1 text-sm text-slate-500">#{e.shirtNumber}</span>}
+            {e.memberId === me.id && <span className="ml-1 text-sm text-slate-500">({t("admin.you")})</span>}
+          </p>
+          <p className="text-xs text-slate-500">
+            {e.positions.map((p) => POSITION_LABEL[p]).join(" / ") || "—"}
+            {e.isGuest && (
+              <>
+                <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">{t("week.guest")}</span>
+                {e.invitedByName && <span className="ml-1">{t("week.invitedBy", { name: e.invitedByName })}</span>}
+                {isAdmin && e.guestLevel !== null && <span className="ml-1">· {t("week.levelShort", { level: e.guestLevel })}</span>}
+              </>
+            )}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-1">
+          {adminEdit && e.status === "WAITLIST" && (
+            <ActionButton action={promoteEntry.bind(null, e.id)} className="btn-secondary px-2 py-1 text-xs">
+              {t("week.promote")}
+            </ActionButton>
+          )}
+          {canRemove && (
+            <ActionButton
+              action={removeEntry.bind(null, e.id)}
+              confirm={t("week.removeConfirm", { name: e.name })}
+              className="btn-secondary px-2 py-1 text-xs"
+            >
+              {t("week.remove")}
+            </ActionButton>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      <section className="card space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="text-sm text-slate-500">{season?.name} · {t("week.title")}</p>
+            <h1 className="text-2xl font-bold capitalize">{when}</h1>
+            <p className="text-slate-700">
+              {time}
+              {tournament.location && ` · ${tournament.location}`}
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-sm font-medium ${open ? "bg-pitch-100 text-pitch-700" : "bg-slate-200 text-slate-700"}`}
+          >
+            {open ? t("week.open") : t(`tournamentStatus.${tournament.status}`)}
+          </span>
+        </div>
+        <p className="text-sm text-slate-600">
+          {t("week.deadline", { when: deadline })}
+          {open && <span className="text-slate-500"> ({format.relativeTime(tournament.regDeadline)})</span>}
+        </p>
+        <p className="text-sm text-slate-600">
+          {t("week.counts", { in: inList.length, max: tournament.maxPlayers, wait: waitList.length })}
+        </p>
+
+        <div className="rounded-lg bg-slate-50 p-3">
+          <p className="font-medium">
+            {mine?.status === "IN"
+              ? t("week.statusIn")
+              : mine?.status === "WAITLIST"
+                ? t("week.statusWait", { place: waitlistPlace(queue, mine.id) ?? 0 })
+                : t("week.statusNone")}
+          </p>
+          {open ? (
+            <div className="mt-2">
+              {mine && mine.status !== "OUT" ? (
+                <ActionButton action={withdraw.bind(null, tournament.id)} confirm={t("week.withdrawConfirm")}>
+                  {t("week.withdraw")}
+                </ActionButton>
+              ) : (
+                <ActionButton action={register.bind(null, tournament.id)} className="btn">
+                  {inList.length < tournament.maxPlayers ? t("week.register") : t("week.joinWaitlist")}
+                </ActionButton>
+              )}
+            </div>
+          ) : (
+            <p className="mt-1 text-sm text-slate-500">{t("week.closedHint")}</p>
+          )}
+        </div>
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="text-lg font-semibold">{t("week.participants", { count: inList.length, max: tournament.maxPlayers })}</h2>
+        <p className="flex flex-wrap gap-2 text-xs" aria-label={t("week.positionsIn")}>
+          {byPosition.map(([p, n]) => (
+            <span
+              key={p}
+              className={`rounded-full px-2 py-0.5 ${p === "GK" && n < 4 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}
+            >
+              {POSITION_LABEL[p]} {n}
+            </span>
+          ))}
+        </p>
+        {inList.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("week.empty")}</p>
+        ) : (
+          <ol className="divide-y divide-slate-100">{inList.map(row)}</ol>
+        )}
+      </section>
+
+      {waitList.length > 0 && (
+        <section className="card space-y-2">
+          <h2 className="text-lg font-semibold">{t("week.waitlist", { count: waitList.length })}</h2>
+          <ol className="divide-y divide-slate-100">{waitList.map(row)}</ol>
+        </section>
+      )}
+
+      {(open || adminEdit) && (
+        <section className="card space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">{t("week.addGuestTitle")}</h2>
+            <p className="text-sm text-slate-500">{t("week.addGuestIntro")}</p>
+          </div>
+          <GuestForm tournamentId={tournament.id} />
+        </section>
+      )}
+
+      {adminEdit && (
+        <section className="card space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">{t("week.adminTitle")}</h2>
+            <p className="text-sm text-slate-500">{t("week.adminHint")}</p>
+          </div>
+          <AdminAddMember tournamentId={tournament.id} candidates={candidates} />
+          <Link href="/admin/season" className="btn-secondary">{t("week.editTournament")}</Link>
+        </section>
+      )}
+    </div>
+  );
+}

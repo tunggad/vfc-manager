@@ -167,6 +167,15 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - When all results are entered, an ADMIN **closes** the tournament. This writes ledger rows: every player on the **winner team gets +2** and every player on the **runner-up team gets +1**. Reopening reverses those rows.
 - Registered guests (non-members) can play but get no points.
 
+### Weekly sign-up (built in M4)
+- Only one tournament that is not CLOSED exists at a time. It belongs to the active season.
+- Members sign up or withdraw themselves while the status is OPEN and the deadline has not passed. A profile with a position is required.
+- Up to the player limit (default 48) a sign-up is IN; after that it goes on the WAITLIST. When a place frees up (withdrawal, removal, higher limit), the earliest waitlisted entry moves up automatically. Withdrawing and signing up again puts you at the end of the queue.
+- Any member can bring a guest (name, position, estimated level 1–10 for balancing) while registration is open, and remove their own guest. Guests use the same queue.
+- After the deadline only admins change the list (add a member, add a guest, remove, move a waitlisted player in even above the limit), until teams are generated.
+- An admin cannot end a season while its tournament is not closed; an OPEN tournament can be deleted.
+- Times are entered and shown in the group's time zone (`APP_TIMEZONE`, default Europe/Berlin).
+
 ### Season leaderboard (public)
 `points = Σ ledger rows in the season`. Tie-breakers: more wins (+2 entries) → more runner-up finishes → more tournaments played. The top 3 are highlighted. Only one season can be active at a time. ADMIN starts and ends seasons; past seasons stay viewable.
 

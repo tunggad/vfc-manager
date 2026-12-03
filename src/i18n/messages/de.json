@@ -12,7 +12,9 @@
     "home": "Start",
     "members": "Mitglieder",
     "leaderboard": "Punktetabelle",
-    "players": "Spieler"
+    "players": "Spieler",
+    "week": "Diese Woche",
+    "season": "Saison"
   },
   "home": {
     "welcome": "Hallo, {name}!",
@@ -21,7 +23,9 @@
     "needsEval": "Bitte bewerte deine Fähigkeiten selbst, damit du eine Gesamtwertung bekommst.",
     "editProfile": "Profil bearbeiten",
     "selfEvaluation": "Selbsteinschätzung",
-    "scoreHint": "Die Gesamtwertung (1–10) ergibt sich aus deiner Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder. Bis mindestens 3 andere dich bewertet haben, trägt die Karte den Hinweis „vorläufig“."
+    "scoreHint": "Die Gesamtwertung (1–10) ergibt sich aus deiner Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder. Bis mindestens 3 andere dich bewertet haben, trägt die Karte den Hinweis „vorläufig“.",
+    "weekTitle": "Turnier dieser Woche",
+    "weekOpen": "Zur Liste"
   },
   "login": {
     "title": "Anmelden",
@@ -87,7 +91,17 @@
     "invalid_position2": "Die zweite Position ist ungültig.",
     "samePosition": "Die zweite Position muss sich von der Hauptposition unterscheiden.",
     "noPositions": "Bitte wähle zuerst im Profil deine Positionen.",
-    "ratingMissing": "Bitte gib für alle Werte eine Bewertung ab."
+    "ratingMissing": "Bitte gib für alle Werte eine Bewertung ab.",
+    "seasonInvalid": "Name (2–40 Zeichen) oder Datum ungültig.",
+    "seasonActive": "Es läuft bereits eine Saison.",
+    "tournamentStillOpen": "Es gibt noch ein nicht abgeschlossenes Turnier. Schließe oder lösche es zuerst.",
+    "tournamentInvalid": "Datum, Uhrzeit oder Spielerzahl (8–80) ungültig.",
+    "deadlineAfterStart": "Der Anmeldeschluss muss vor dem Beginn liegen.",
+    "noActiveSeason": "Keine aktive Saison.",
+    "startInPast": "Der Beginn liegt in der Vergangenheit.",
+    "registrationClosed": "Die Anmeldung ist geschlossen.",
+    "guestInvalid": "Bitte Name (2–40 Zeichen), Position und Niveau des Gasts angeben.",
+    "memberNoPositions": "Dieses Mitglied hat noch keine Position im Profil."
   },
   "card": {
     "provisional": "vorläufig"
@@ -188,5 +202,82 @@
       "name": "Stürmer",
       "role": "Laufwege, Abschluss, Tore"
     }
+  },
+  "tournamentStatus": {
+    "OPEN": "Anmeldung offen",
+    "DRAFT": "Teams in Arbeit",
+    "PUBLISHED": "Teams veröffentlicht",
+    "LIVE": "Läuft",
+    "CLOSED": "Abgeschlossen"
+  },
+  "week": {
+    "title": "Turnier dieser Woche",
+    "none": "Noch kein Turnier geplant.",
+    "noneAdmin": "Turnier anlegen",
+    "deadline": "Anmeldeschluss: {when}",
+    "open": "Anmeldung offen",
+    "counts": "{in}/{max} angemeldet · {wait} auf der Warteliste",
+    "statusIn": "Du bist angemeldet.",
+    "statusWait": "Du stehst auf der Warteliste (Platz {place}).",
+    "statusNone": "Du bist nicht angemeldet.",
+    "register": "Anmelden",
+    "joinWaitlist": "Auf die Warteliste",
+    "withdraw": "Abmelden",
+    "withdrawConfirm": "Für dieses Turnier abmelden?",
+    "closedHint": "Der Anmeldeschluss ist vorbei. Wende dich für Änderungen an einen Admin.",
+    "participants": "Teilnehmer ({count}/{max})",
+    "waitlist": "Warteliste ({count})",
+    "empty": "Noch niemand.",
+    "positionsIn": "Spieler nach Hauptposition",
+    "guest": "Gast",
+    "invitedBy": "eingeladen von {name}",
+    "levelShort": "Niveau {level}",
+    "remove": "Entfernen",
+    "removeConfirm": "{name} von der Liste entfernen?",
+    "promote": "Aufnehmen",
+    "addGuestTitle": "Gast mitbringen",
+    "addGuestIntro": "Gäste spielen mit, bekommen aber keine Saisonpunkte. Das Niveau (1–10) ist deine Schätzung, damit die Teams ausgeglichen werden.",
+    "guestName": "Name des Gasts",
+    "guestPosition": "Position",
+    "guestLevel": "Niveau (1–10)",
+    "addGuest": "Gast hinzufügen",
+    "adminTitle": "Verwaltung (Admin)",
+    "adminAdd": "Mitglied anmelden",
+    "adminAddButton": "Anmelden",
+    "adminHint": "Admins können die Liste auch nach dem Anmeldeschluss ändern, bis die Teams erstellt sind.",
+    "editTournament": "Turnier bearbeiten",
+    "statusWaitShort": "Du stehst auf der Warteliste."
+  },
+  "season": {
+    "title": "Saison",
+    "none": "Keine aktive Saison.",
+    "start": "Saison starten",
+    "name": "Name der Saison",
+    "defaultName": "Saison {year}",
+    "startDate": "Startdatum",
+    "active": "Läuft seit {date}",
+    "end": "Saison beenden",
+    "endConfirm": "Saison „{name}“ heute beenden? Das lässt sich nicht rückgängig machen.",
+    "past": "Frühere Saisons",
+    "range": "{from} – {to}",
+    "tournaments": "Turniere dieser Saison",
+    "noTournaments": "Noch keine Turniere.",
+    "newTournament": "Wochenturnier anlegen",
+    "editTournament": "Aktuelles Turnier",
+    "date": "Spieltag",
+    "startTime": "Beginn",
+    "deadlineDate": "Anmeldeschluss – Datum",
+    "deadlineTime": "Anmeldeschluss – Uhrzeit",
+    "location": "Ort",
+    "maxPlayers": "Max. Spieler",
+    "maxHint": "Wer sich nach Erreichen des Limits anmeldet, kommt auf die Warteliste und rückt automatisch nach, wenn jemand absagt (6 Teams × 8 = 48).",
+    "timeZoneHint": "Zeiten in der Zeitzone {tz}.",
+    "create": "Turnier anlegen",
+    "save": "Änderungen speichern",
+    "saved": "Gespeichert.",
+    "delete": "Turnier löschen",
+    "deleteConfirm": "Dieses Turnier mit allen Anmeldungen löschen?",
+    "players": "{count} Spieler",
+    "openWeek": "Zur Anmeldeseite →"
   }
 }

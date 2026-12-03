@@ -12,7 +12,9 @@
     "home": "Trang chủ",
     "members": "Thành viên",
     "leaderboard": "Bảng điểm",
-    "players": "Cầu thủ"
+    "players": "Cầu thủ",
+    "week": "Tuần này",
+    "season": "Mùa giải"
   },
   "home": {
     "welcome": "Xin chào, {name}!",
@@ -21,7 +23,9 @@
     "needsEval": "Hãy tự đánh giá các chỉ số để có điểm tổng.",
     "editProfile": "Sửa hồ sơ",
     "selfEvaluation": "Tự đánh giá",
-    "scoreHint": "Điểm tổng (1–10) tính từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác. Thẻ có nhãn “tạm tính” cho đến khi có ít nhất 3 đánh giá từ người khác."
+    "scoreHint": "Điểm tổng (1–10) tính từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác. Thẻ có nhãn “tạm tính” cho đến khi có ít nhất 3 đánh giá từ người khác.",
+    "weekTitle": "Giải tuần này",
+    "weekOpen": "Xem danh sách"
   },
   "login": {
     "title": "Đăng nhập",
@@ -87,7 +91,17 @@
     "invalid_position2": "Vị trí thứ hai không hợp lệ.",
     "samePosition": "Vị trí thứ hai phải khác vị trí chính.",
     "noPositions": "Hãy chọn vị trí trong hồ sơ trước.",
-    "ratingMissing": "Hãy chọn điểm cho tất cả chỉ số."
+    "ratingMissing": "Hãy chọn điểm cho tất cả chỉ số.",
+    "seasonInvalid": "Tên (2–40 ký tự) hoặc ngày không hợp lệ.",
+    "seasonActive": "Đang có một mùa giải diễn ra.",
+    "tournamentStillOpen": "Còn một giải đấu chưa kết thúc. Hãy kết thúc hoặc xóa nó trước.",
+    "tournamentInvalid": "Ngày, giờ hoặc số người (8–80) không hợp lệ.",
+    "deadlineAfterStart": "Hạn đăng ký phải trước giờ bắt đầu.",
+    "noActiveSeason": "Chưa có mùa giải đang diễn ra.",
+    "startInPast": "Giờ bắt đầu đã qua.",
+    "registrationClosed": "Đăng ký đã đóng.",
+    "guestInvalid": "Hãy nhập tên khách (2–40 ký tự), vị trí và mức độ.",
+    "memberNoPositions": "Thành viên này chưa chọn vị trí trong hồ sơ."
   },
   "card": {
     "provisional": "tạm tính"
@@ -188,5 +202,82 @@
       "name": "Tiền đạo",
       "role": "chạy chỗ, dứt điểm, ghi bàn"
     }
+  },
+  "tournamentStatus": {
+    "OPEN": "Mở đăng ký",
+    "DRAFT": "Đang chia đội",
+    "PUBLISHED": "Đã chia đội",
+    "LIVE": "Đang thi đấu",
+    "CLOSED": "Đã kết thúc"
+  },
+  "week": {
+    "title": "Giải tuần này",
+    "none": "Chưa có giải đấu nào được lên lịch.",
+    "noneAdmin": "Tạo giải đấu",
+    "deadline": "Hạn đăng ký: {when}",
+    "open": "Đang mở đăng ký",
+    "counts": "{in}/{max} đã đăng ký · {wait} đang chờ",
+    "statusIn": "Bạn đã đăng ký.",
+    "statusWait": "Bạn đang trong danh sách chờ (vị trí {place}).",
+    "statusNone": "Bạn chưa đăng ký.",
+    "register": "Đăng ký",
+    "joinWaitlist": "Vào danh sách chờ",
+    "withdraw": "Hủy đăng ký",
+    "withdrawConfirm": "Hủy đăng ký cho giải này?",
+    "closedHint": "Đã hết hạn đăng ký. Liên hệ admin nếu cần thay đổi.",
+    "participants": "Danh sách tham gia ({count}/{max})",
+    "waitlist": "Danh sách chờ ({count})",
+    "empty": "Chưa có ai.",
+    "positionsIn": "Số người theo vị trí chính",
+    "guest": "Khách",
+    "invitedBy": "mời bởi {name}",
+    "levelShort": "mức {level}",
+    "remove": "Xóa",
+    "removeConfirm": "Xóa {name} khỏi danh sách?",
+    "promote": "Cho vào",
+    "addGuestTitle": "Đưa khách đi cùng",
+    "addGuestIntro": "Khách chơi cùng nhưng không được tính điểm mùa giải. Mức độ (1–10) là ước tính của bạn để chia đội cho cân bằng.",
+    "guestName": "Tên khách",
+    "guestPosition": "Vị trí",
+    "guestLevel": "Mức độ (1–10)",
+    "addGuest": "Thêm khách",
+    "adminTitle": "Quản lý (admin)",
+    "adminAdd": "Đăng ký cho thành viên",
+    "adminAddButton": "Đăng ký",
+    "adminHint": "Admin có thể sửa danh sách cả sau hạn đăng ký, cho đến khi chia đội.",
+    "editTournament": "Sửa giải đấu",
+    "statusWaitShort": "Bạn đang trong danh sách chờ."
+  },
+  "season": {
+    "title": "Mùa giải",
+    "none": "Chưa có mùa giải đang diễn ra.",
+    "start": "Bắt đầu mùa giải",
+    "name": "Tên mùa giải",
+    "defaultName": "Mùa {year}",
+    "startDate": "Ngày bắt đầu",
+    "active": "Đang diễn ra từ {date}",
+    "end": "Kết thúc mùa giải",
+    "endConfirm": "Kết thúc mùa giải “{name}” hôm nay? Không thể mở lại.",
+    "past": "Các mùa trước",
+    "range": "{from} – {to}",
+    "tournaments": "Các giải đấu trong mùa",
+    "noTournaments": "Chưa có giải đấu.",
+    "newTournament": "Tạo giải đấu tuần",
+    "editTournament": "Giải đấu hiện tại",
+    "date": "Ngày thi đấu",
+    "startTime": "Giờ bắt đầu",
+    "deadlineDate": "Hạn đăng ký – ngày",
+    "deadlineTime": "Hạn đăng ký – giờ",
+    "location": "Địa điểm",
+    "maxPlayers": "Số người tối đa",
+    "maxHint": "Ai đăng ký khi đã đủ người sẽ vào danh sách chờ và tự động được đôn lên khi có người hủy (6 đội × 8 = 48).",
+    "timeZoneHint": "Giờ theo múi giờ {tz}.",
+    "create": "Tạo giải",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu.",
+    "delete": "Xóa giải đấu",
+    "deleteConfirm": "Xóa giải đấu này cùng toàn bộ danh sách đăng ký?",
+    "players": "{count} người",
+    "openWeek": "Xem trang đăng ký →"
   }
 }

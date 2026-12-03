@@ -1,8 +1,9 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { requiredSets } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
 import { getPlayer, getSelfRatings } from "@/server/players";
+import { getCurrentTournament, getMyEntry } from "@/server/tournaments";
 import { PlayerCard } from "@/components/PlayerCard";
 import { AttributeRadars } from "@/components/AttributeRadars";
 
@@ -16,6 +17,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const self = getSelfRatings(me.id);
   const needsProfile = player.positions.length === 0;
   const needsEval = !needsProfile && requiredSets(player.positions).some((s) => !self[s]);
+  const format = await getFormatter();
+  const tournament = getCurrentTournament();
+  const myEntry = tournament ? getMyEntry(tournament.id, me.id) : null;
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
@@ -33,6 +37,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href="/me/evaluation" className={needsEval ? "btn" : "btn-secondary"}>{t("home.selfEvaluation")}</Link>
           )}
         </div>
+        {tournament && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pitch-100 bg-pitch-50 p-3">
+            <div>
+              <p className="font-semibold">
+                {t("home.weekTitle")}:{" "}
+                {format.dateTime(tournament.startsAt, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
+              </p>
+              <p className="text-sm text-slate-600">
+                {myEntry?.status === "IN" ? t("week.statusIn") : myEntry?.status === "WAITLIST" ? t("week.statusWaitShort") : t("week.statusNone")}
+              </p>
+            </div>
+            <Link href="/week" className={myEntry && myEntry.status !== "OUT" ? "btn-secondary" : "btn"}>{t("home.weekOpen")}</Link>
+          </div>
+        )}
         {player.scores.some((s) => s.total !== undefined) && (
           <p className="text-sm text-slate-500">{t("home.scoreHint")}</p>
         )}

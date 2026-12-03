@@ -17,9 +17,13 @@ export async function Header() {
         {me && (
           <nav className="flex gap-3 text-sm">
             <Link href="/" className="hover:underline">{t("nav.home")}</Link>
+            <Link href="/week" className="hover:underline">{t("nav.week")}</Link>
             <Link href="/players" className="hover:underline">{t("nav.players")}</Link>
             {me.role === "ADMIN" && (
-              <Link href="/admin/members" className="hover:underline">{t("nav.members")}</Link>
+              <>
+                <Link href="/admin/members" className="hover:underline">{t("nav.members")}</Link>
+                <Link href="/admin/season" className="hover:underline">{t("nav.season")}</Link>
+              </>
             )}
           </nav>
         )}

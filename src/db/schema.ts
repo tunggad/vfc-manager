@@ -102,3 +102,64 @@ export const socialRatings = sqliteTable(
   },
   (t) => [uniqueIndex("social_ratings_unique").on(t.rateeId, t.raterKey)],
 );
+
+// ---------------------------------------------------------------------------
+// Seasons, weekly tournaments and registrations (M4)
+
+export const SEASON_STATUSES = ["ACTIVE", "CLOSED"] as const;
+export const TOURNAMENT_STATUSES = ["OPEN", "DRAFT", "PUBLISHED", "LIVE", "CLOSED"] as const;
+export type TournamentStatus = (typeof TOURNAMENT_STATUSES)[number];
+export const REGISTRATION_STATUSES = ["IN", "WAITLIST", "OUT"] as const;
+export type RegistrationStatus = (typeof REGISTRATION_STATUSES)[number];
+
+/** At most one season is ACTIVE at a time. Dates are local calendar dates (YYYY-MM-DD). */
+export const seasons = sqliteTable("seasons", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  status: text("status", { enum: SEASON_STATUSES }).notNull().default("ACTIVE"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
+});
+
+/** One weekly round-robin. At most one tournament that is not CLOSED at a time. */
+export const tournaments = sqliteTable("tournaments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  seasonId: integer("season_id").notNull().references(() => seasons.id),
+  startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
+  regDeadline: integer("reg_deadline", { mode: "timestamp" }).notNull(),
+  location: text("location"),
+  maxPlayers: integer("max_players").notNull().default(48),
+  status: text("status", { enum: TOURNAMENT_STATUSES }).notNull().default("OPEN"),
+  numTeams: integer("num_teams"),
+  settings: text("settings", { mode: "json" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
+});
+
+export type Tournament = typeof tournaments.$inferSelect;
+
+/**
+ * A member or a guest signed up for a tournament.
+ * Guests have member_id = null and a name, position and estimated level (1–10).
+ * queued_at decides the order of the waitlist; re-registering after withdrawing
+ * puts you at the end again.
+ */
+export const registrations = sqliteTable(
+  "registrations",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+    memberId: integer("member_id").references(() => members.id),
+    guestName: text("guest_name"),
+    guestPosition: text("guest_position", { enum: POSITIONS }),
+    guestLevel: real("guest_level"),
+    invitedBy: integer("invited_by").references(() => members.id),
+    status: text("status", { enum: REGISTRATION_STATUSES }).notNull(),
+    queuedAt: integer("queued_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  // SQLite treats NULLs as distinct, so any number of guests is allowed.
+  (t) => [uniqueIndex("registrations_member_unique").on(t.tournamentId, t.memberId)],
+);
+
+export type Registration = typeof registrations.$inferSelect;
