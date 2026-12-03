@@ -10,6 +10,7 @@ import { getActiveSeason, getCurrentTournament, getEntries, type Entry } from "@
 import { promoteEntry, register, removeEntry, withdraw } from "@/server/actions/tournaments";
 import { ActionButton } from "@/components/ActionButton";
 import { PlayerFlyInProvider, PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
+import { PositionBadge } from "@/components/PositionBadge";
 import { GuestForm } from "./GuestForm";
 import { AdminAddMember } from "./AdminAddMember";
 
@@ -71,7 +72,14 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             {e.memberId === me.id && <span className="ml-1 text-sm text-slate-500">({t("admin.you")})</span>}
           </p>
           <p className="text-xs text-slate-500">
-            {e.positions.map((p) => POSITION_LABEL[p]).join(" / ") || "—"}
+            {e.positions.length === 0
+              ? "—"
+              : e.positions.map((p, i) => (
+                  <span key={p}>
+                    {i > 0 && " / "}
+                    <PositionBadge position={p} />
+                  </span>
+                ))}
             {e.isGuest && (
               <>
                 <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">{t("week.guest")}</span>
@@ -158,12 +166,13 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           <h2 className="text-lg font-semibold">{t("week.participants", { count: inList.length, max: tournament.maxPlayers })}</h2>
           <p className="flex flex-wrap gap-2 text-xs" aria-label={t("week.positionsIn")}>
             {byPosition.map(([p, n]) => (
-              <span
+              <PositionBadge
                 key={p}
-                className={`rounded-full px-2 py-0.5 ${p === "GK" && n < 4 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}
+                position={p}
+                className={`rounded-full px-2 py-0.5 decoration-transparent ${p === "GK" && n < 4 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
               >
                 {POSITION_LABEL[p]} {n}
-              </span>
+              </PositionBadge>
             ))}
           </p>
           {inList.length === 0 ? (
