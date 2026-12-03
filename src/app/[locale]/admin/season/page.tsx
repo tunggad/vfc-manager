@@ -11,6 +11,12 @@ import { deleteTournament, endSeason } from "@/server/actions/tournaments";
 import { ActionButton } from "@/components/ActionButton";
 import { StartSeasonForm, TournamentForm, type TournamentDefaults } from "./SeasonForms";
 
+/** "18:00" + 2 hours → "20:00" (capped at 23:59), default end time. */
+function plusTwoHours(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  return h! + 2 > 23 ? "23:59" : `${String(h! + 2).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 function playersIn(tournamentId: number) {
   return getDb()
     .select({ n: count() })
@@ -42,6 +48,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ locale:
     defaults = {
       date: s.date,
       startTime: s.time,
+      endTime: current.endsAt ? utcToZoned(current.endsAt, APP_TZ).time : plusTwoHours(s.time),
       deadlineDate: d.date,
       deadlineTime: d.time,
       location: current.location ?? "",
@@ -56,10 +63,11 @@ export default async function SeasonPage({ params }: { params: Promise<{ locale:
       let date = addDays(s.date, 7);
       while (date <= today) date = addDays(date, 7);
       const gap = Math.round((Date.parse(s.date) - Date.parse(d.date)) / 86400000);
-      defaults = { date, startTime: s.time, deadlineDate: addDays(date, -gap), deadlineTime: d.time, location: last.location ?? "", maxPlayers: last.maxPlayers };
+      const endTime = last.endsAt ? utcToZoned(last.endsAt, APP_TZ).time : plusTwoHours(s.time);
+      defaults = { date, startTime: s.time, endTime, deadlineDate: addDays(date, -gap), deadlineTime: d.time, location: last.location ?? "", maxPlayers: last.maxPlayers };
     } else {
       const date = addDays(today, 7);
-      defaults = { date, startTime: "18:00", deadlineDate: addDays(date, -1), deadlineTime: "20:00", location: "", maxPlayers: 48 };
+      defaults = { date, startTime: "18:00", endTime: "20:00", deadlineDate: addDays(date, -1), deadlineTime: "20:00", location: "", maxPlayers: 48 };
     }
   }
 
@@ -119,7 +127,9 @@ export default async function SeasonPage({ params }: { params: Promise<{ locale:
                 {seasonTournaments.map((x) => (
                   <li key={x.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                     <span>
-                      {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })}{" "}
+                      {format.dateTime(x.startsAt, { hour: "2-digit", minute: "2-digit" })}
+                      {x.endsAt && `–${format.dateTime(x.endsAt, { hour: "2-digit", minute: "2-digit" })}`}
                       {x.location && <span className="text-slate-500"> · {x.location}</span>}
                     </span>
                     <span className="text-slate-600">

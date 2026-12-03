@@ -103,7 +103,8 @@
     "registrationClosed": "Đăng ký đã đóng.",
     "guestInvalid": "Hãy nhập tên khách (2–40 ký tự), vị trí và mức độ.",
     "memberNoPositions": "Thành viên này chưa chọn vị trí trong hồ sơ.",
-    "reasonRequired": "Hãy nhập lý do (3–200 ký tự)."
+    "reasonRequired": "Hãy nhập lý do (3–200 ký tự).",
+    "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu."
   },
   "card": {
     "provisional": "tạm tính"
@@ -290,6 +291,7 @@
     "delete": "Xóa giải đấu",
     "deleteConfirm": "Xóa giải đấu này cùng toàn bộ danh sách đăng ký?",
     "players": "{count} người",
-    "openWeek": "Xem trang đăng ký →"
+    "openWeek": "Xem trang đăng ký →",
+    "endTime": "Giờ kết thúc"
   }
 }

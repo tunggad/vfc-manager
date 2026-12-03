@@ -5,13 +5,15 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { login } from "@/server/actions/auth";
 import { FormError } from "@/components/FormError";
+import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
 export function LoginForm() {
   const t = useTranslations("login");
   const [state, action, pending] = useActionState(login, {});
+  const onSubmit = useSubmitWithoutReset(action);
 
   return (
-    <form action={action} className="card mx-auto max-w-sm space-y-4">
+    <form onSubmit={onSubmit} className="card mx-auto max-w-sm space-y-4">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <FormError code={state.error} />
       <label className="block space-y-1">

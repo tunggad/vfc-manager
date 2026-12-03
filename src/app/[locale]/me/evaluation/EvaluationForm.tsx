@@ -7,19 +7,21 @@ import { totalScore, type AttrValues } from "@/domain/scoring";
 import { saveSelfEvaluation } from "@/server/actions/profile";
 import { FormError } from "@/components/FormError";
 import { RatingScale } from "@/components/RatingScale";
+import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
 type Props = { positions: Position[]; sets: AttrSet[]; initial: Partial<Record<AttrSet, AttrValues>> };
 
 export function EvaluationForm({ positions, sets, initial }: Props) {
   const t = useTranslations();
   const [state, action, pending] = useActionState(saveSelfEvaluation, {});
+  const onSubmit = useSubmitWithoutReset(action);
   const [values, setValues] = useState(initial);
 
   const set = (s: AttrSet, a: string, v: number) =>
     setValues((prev) => ({ ...prev, [s]: { ...prev[s], [a]: v } }));
 
   return (
-    <form action={action} className="mx-auto max-w-2xl space-y-4">
+    <form onSubmit={onSubmit} className="mx-auto max-w-2xl space-y-4">
       <div className="card space-y-2">
         <h1 className="text-2xl font-bold">{t("eval.title")}</h1>
         <p className="text-sm text-slate-600">{t("eval.intro")}</p>

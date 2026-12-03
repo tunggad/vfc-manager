@@ -42,7 +42,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div>
               <p className="font-semibold">
                 {t("home.weekTitle")}:{" "}
-                {format.dateTime(tournament.startsAt, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
+                {format.dateTime(tournament.startsAt, { weekday: "short", day: "numeric", month: "numeric" })},{" "}
+                {format.dateTime(tournament.startsAt, { hour: "2-digit", minute: "2-digit" })}
+                {tournament.endsAt && `–${format.dateTime(tournament.endsAt, { hour: "2-digit", minute: "2-digit" })}`}
               </p>
               <p className="text-sm text-slate-600">
                 {myEntry?.status === "IN" ? t("week.statusIn") : myEntry?.status === "WAITLIST" ? t("week.statusWaitShort") : t("week.statusNone")}

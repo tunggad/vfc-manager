@@ -5,17 +5,19 @@ import { useTranslations } from "next-intl";
 import { POSITION_LABEL, POSITIONS } from "@/domain/positions";
 import { addGuest } from "@/server/actions/tournaments";
 import { FormError } from "@/components/FormError";
+import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
 export function GuestForm({ tournamentId }: { tournamentId: number }) {
   const t = useTranslations("week");
   const [state, action, pending] = useActionState(addGuest.bind(null, tournamentId), {});
+  const onSubmit = useSubmitWithoutReset(action);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) form.current?.reset();
   }, [state]);
 
   return (
-    <form ref={form} action={action} className="space-y-3">
+    <form ref={form} onSubmit={onSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <label className="block space-y-1">
           <span className="text-sm font-medium">{t("guestName")}</span>

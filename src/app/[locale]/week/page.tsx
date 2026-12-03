@@ -59,7 +59,10 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
     : [];
 
   const when = format.dateTime(tournament.startsAt, { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });
-  const time = format.dateTime(tournament.startsAt, { hour: "2-digit", minute: "2-digit" });
+  const hm = { hour: "2-digit", minute: "2-digit" } as const;
+  const time = tournament.endsAt
+    ? `${format.dateTime(tournament.startsAt, hm)}–${format.dateTime(tournament.endsAt, hm)}`
+    : format.dateTime(tournament.startsAt, hm);
   const deadline = format.dateTime(tournament.regDeadline, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const row = (e: Entry, i: number) => {

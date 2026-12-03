@@ -111,6 +111,7 @@ export async function endSeason(seasonId: number, endDate: string): Promise<Form
 const tournamentSchema = z.object({
   date: z.string(),
   startTime: z.string(),
+  endTime: z.string(),
   deadlineDate: z.string(),
   deadlineTime: z.string(),
   location: z.string().trim().max(80).optional(),
@@ -121,6 +122,7 @@ function parseTournament(form: FormData) {
   const parsed = tournamentSchema.safeParse({
     date: form.get("date"),
     startTime: form.get("startTime"),
+    endTime: form.get("endTime"),
     deadlineDate: form.get("deadlineDate"),
     deadlineTime: form.get("deadlineTime"),
     location: form.get("location") || undefined,
@@ -129,9 +131,11 @@ function parseTournament(form: FormData) {
   if (!parsed.success) return { error: "tournamentInvalid" as const };
   const startsAt = zonedToUtc(parsed.data.date, parsed.data.startTime, APP_TZ);
   const regDeadline = zonedToUtc(parsed.data.deadlineDate, parsed.data.deadlineTime, APP_TZ);
-  if (!startsAt || !regDeadline) return { error: "tournamentInvalid" as const };
+  const endsAt = zonedToUtc(parsed.data.date, parsed.data.endTime, APP_TZ);
+  if (!startsAt || !endsAt || !regDeadline) return { error: "tournamentInvalid" as const };
+  if (endsAt <= startsAt) return { error: "endBeforeStart" as const };
   if (regDeadline > startsAt) return { error: "deadlineAfterStart" as const };
-  return { values: { startsAt, regDeadline, location: parsed.data.location ?? null, maxPlayers: parsed.data.maxPlayers } };
+  return { values: { startsAt, endsAt, regDeadline, location: parsed.data.location ?? null, maxPlayers: parsed.data.maxPlayers } };
 }
 
 export async function createTournament(_prev: FormState, form: FormData): Promise<FormState> {

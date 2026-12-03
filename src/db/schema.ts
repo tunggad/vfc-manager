@@ -127,6 +127,8 @@ export const tournaments = sqliteTable("tournaments", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   seasonId: integer("season_id").notNull().references(() => seasons.id),
   startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
+  /** When playing ends (same day). Null for tournaments created before this field existed. */
+  endsAt: integer("ends_at", { mode: "timestamp" }),
   regDeadline: integer("reg_deadline", { mode: "timestamp" }).notNull(),
   location: text("location"),
   maxPlayers: integer("max_players").notNull().default(48),

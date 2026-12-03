@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { POSITION_LABEL, POSITIONS, type Position } from "@/domain/positions";
 import { saveProfile } from "@/server/actions/profile";
 import { FormError } from "@/components/FormError";
+import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
 type Initial = {
   displayName: string;
@@ -19,10 +20,11 @@ export function ProfileForm({ initial }: { initial: Initial }) {
   const t = useTranslations("profile");
   const tp = useTranslations("positions");
   const [state, action, pending] = useActionState(saveProfile, {});
+  const onSubmit = useSubmitWithoutReset(action);
   const [pos1, setPos1] = useState<string>(initial.position1 ?? "");
 
   return (
-    <form action={action} className="card mx-auto max-w-lg space-y-4">
+    <form onSubmit={onSubmit} className="card mx-auto max-w-lg space-y-4">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <FormError code={state.error} />
 

@@ -103,7 +103,8 @@
     "registrationClosed": "Die Anmeldung ist geschlossen.",
     "guestInvalid": "Bitte Name (2–40 Zeichen), Position und Niveau des Gasts angeben.",
     "memberNoPositions": "Dieses Mitglied hat noch keine Position im Profil.",
-    "reasonRequired": "Bitte gib einen Grund an (3–200 Zeichen)."
+    "reasonRequired": "Bitte gib einen Grund an (3–200 Zeichen).",
+    "endBeforeStart": "Das Ende muss nach dem Beginn liegen."
   },
   "card": {
     "provisional": "vorläufig"
@@ -290,6 +291,7 @@
     "delete": "Turnier löschen",
     "deleteConfirm": "Dieses Turnier mit allen Anmeldungen löschen?",
     "players": "{count} Spieler",
-    "openWeek": "Zur Anmeldeseite →"
+    "openWeek": "Zur Anmeldeseite →",
+    "endTime": "Ende"
   }
 }

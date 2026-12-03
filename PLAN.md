@@ -175,7 +175,7 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - After the deadline only admins change the list (add a member, add a guest, remove, move a waitlisted player in even above the limit), until teams are generated.
 - **An admin who removes someone else (member or guest) must give a reason (3–200 characters).** The reason, the admin's name and the time are shown to every member in a "Removed by admin" section of the weekly page, and the removed member sees it in their own status. Removing yourself or your own guest needs no reason. Signing up again clears the reason.
 - An admin cannot end a season while its tournament is not closed; an OPEN tournament can be deleted.
-- Times are entered and shown in the group's time zone (`APP_TIMEZONE`, default Europe/Berlin).
+- A tournament has a start and an end time on the same day (end after start). Times are entered and shown in the group's time zone (`APP_TIMEZONE`, default Europe/Berlin).
 
 ### Season leaderboard (public)
 `points = Σ ledger rows in the season`. Tie-breakers: more wins (+2 entries) → more runner-up finishes → more tournaments played. The top 3 are highlighted. Only one season can be active at a time. ADMIN starts and ends seasons; past seasons stay viewable.

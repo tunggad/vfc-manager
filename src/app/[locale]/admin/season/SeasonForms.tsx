@@ -4,12 +4,14 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { createTournament, startSeason, updateTournament, type FormState } from "@/server/actions/tournaments";
 import { FormError } from "@/components/FormError";
+import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
 export function StartSeasonForm({ defaultName, today }: { defaultName: string; today: string }) {
   const t = useTranslations("season");
   const [state, action, pending] = useActionState(startSeason, {});
+  const onSubmit = useSubmitWithoutReset(action);
   return (
-    <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <label className="block flex-1 space-y-1">
         <span className="text-sm font-medium">{t("name")}</span>
         <input name="name" required minLength={2} maxLength={40} defaultValue={defaultName} className="input" />
@@ -27,6 +29,7 @@ export function StartSeasonForm({ defaultName, today }: { defaultName: string; t
 export type TournamentDefaults = {
   date: string;
   startTime: string;
+  endTime: string;
   deadlineDate: string;
   deadlineTime: string;
   location: string;
@@ -40,17 +43,21 @@ export function TournamentForm({ tournamentId, defaults, tz }: { tournamentId?: 
     tournamentId ? updateTournament.bind(null, tournamentId) : createTournament,
     {},
   );
-  const field = (name: keyof TournamentDefaults, type: string, extra: Record<string, unknown> = {}) => (
-    <label className="block space-y-1">
+  const onSubmit = useSubmitWithoutReset(action);
+  const field = (name: keyof TournamentDefaults, type: string, extra: Record<string, unknown> = {}, cls = "") => (
+    <label className={`block space-y-1 ${cls}`}>
       <span className="text-sm font-medium">{t(name)}</span>
       <input name={name} type={type} defaultValue={defaults[name]} className="input" {...extra} />
     </label>
   );
   return (
-    <form action={action} className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        {field("date", "date", { required: true })}
+    <form onSubmit={onSubmit} className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {field("date", "date", { required: true }, "col-span-2 sm:col-span-1")}
         {field("startTime", "time", { required: true })}
+        {field("endTime", "time", { required: true })}
+      </div>
+      <div className="grid grid-cols-2 gap-3">
         {field("deadlineDate", "date", { required: true })}
         {field("deadlineTime", "time", { required: true })}
       </div>
