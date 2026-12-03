@@ -1,0 +1,78 @@
+{
+  "common": {
+    "appName": "VFC Manager",
+    "logout": "Đăng xuất",
+    "language": "Ngôn ngữ",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "members": "Thành viên",
+    "leaderboard": "Bảng điểm"
+  },
+  "home": {
+    "welcome": "Xin chào, {name}!",
+    "role": "Vai trò của bạn: {role}",
+    "comingSoon": "Hồ sơ cầu thủ, đánh giá, giải đấu hàng tuần và bảng điểm mùa giải sẽ sớm có ở đây."
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "haveCode": "Bạn có mã truy cập? Kích hoạt tài khoản hoặc đặt lại mật khẩu"
+  },
+  "join": {
+    "title": "Kích hoạt tài khoản",
+    "intro": "Nhập mã truy cập bạn nhận được từ ADMIN. Nếu bạn đã có tài khoản, mã này sẽ đặt lại mật khẩu và tên đăng nhập không đổi.",
+    "code": "Mã truy cập",
+    "username": "Tên đăng nhập (3–24 ký tự: a–z, 0–9, . _ -)",
+    "password": "Mật khẩu (ít nhất 8 ký tự)",
+    "passwordConfirm": "Nhập lại mật khẩu",
+    "submit": "Kích hoạt",
+    "backToLogin": "Quay lại đăng nhập"
+  },
+  "admin": {
+    "membersTitle": "Quản lý thành viên",
+    "addMember": "Thêm thành viên",
+    "displayName": "Tên hiển thị",
+    "role": "Vai trò",
+    "status": "Trạng thái",
+    "username": "Tên đăng nhập",
+    "actions": "Thao tác",
+    "add": "Thêm",
+    "newCode": "Tạo mã truy cập",
+    "deactivate": "Khóa",
+    "activate": "Mở khóa",
+    "codeFor": "Mã truy cập cho {name}",
+    "codeHint": "Gửi mã này cho thành viên. Mã chỉ hiển thị một lần và hết hạn vào {date}. Thành viên mở trang “Kích hoạt tài khoản” để dùng mã.",
+    "you": "bạn",
+    "count": "{count} thành viên"
+  },
+  "roles": {
+    "ADMIN": "ADMIN",
+    "LEAD": "LEAD",
+    "STANDARD": "STANDARD"
+  },
+  "statuses": {
+    "INVITED": "Đã mời",
+    "ACTIVE": "Hoạt động",
+    "INACTIVE": "Đã khóa"
+  },
+  "errors": {
+    "invalidLogin": "Tên đăng nhập hoặc mật khẩu không đúng.",
+    "tooManyAttempts": "Quá nhiều lần thử. Vui lòng thử lại sau 15 phút.",
+    "invalidCode": "Mã truy cập không hợp lệ, đã được dùng hoặc đã hết hạn.",
+    "passwordTooShort": "Mật khẩu phải có ít nhất 8 ký tự.",
+    "passwordMismatch": "Hai mật khẩu không khớp.",
+    "usernameInvalid": "Tên đăng nhập phải có 3–24 ký tự: a–z, 0–9, . _ -",
+    "usernameTaken": "Tên đăng nhập này đã có người dùng.",
+    "nameInvalid": "Tên phải có 2–40 ký tự.",
+    "notOnSelf": "Bạn không thể thay đổi vai trò hoặc trạng thái của chính mình.",
+    "notAllowed": "Không thể thực hiện thao tác này.",
+    "unknown": "Đã xảy ra lỗi."
+  }
+}

@@ -1,0 +1,321 @@
+# VFC Manager — Build Plan
+
+Web app for the VFC amateur football group. It covers member profiles and eFootball-style player cards, skill and social ratings, balanced team generation for the weekly round-robin, fixtures and results, formations, and the season points table.
+Languages: **Vietnamese (vi)** and **German (de)**. Works on phones and desktop screens.
+
+---
+
+## 1. Tech stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | **Next.js 15 (App Router) + React 19 + TypeScript** | One codebase for UI and API (server actions/route handlers). Built-in OG-image generation for shareable cards. |
+| Database | **SQLite (better-sqlite3) + Drizzle ORM** | A simple database: one file on your server. Typed schema and migrations. Can move to Postgres later without rewriting the queries. |
+| Validation | **Zod** | One schema shared by forms and server. |
+| UI | **Tailwind CSS + shadcn/ui** | Fast to build responsive, mobile-first screens. |
+| Drag & drop | **dnd-kit** | Supports touch, so it works for the formation editor on phones. |
+| i18n | **next-intl** | `/vi/...` and `/de/...` routes; language saved per user. |
+| Auth | Own session cookies + **argon2** password hashes + admin invite codes | Small closed group, so no third-party auth is needed. |
+| Images | Avatar crop: **react-easy-crop**. Background removal in the browser: **MediaPipe Selfie Segmentation** (Apache-2.0). Storage: a folder on the server (`/data/uploads`). | Free, private, and no AGPL licence (`@imgly/background-removal` is AGPL, so it is avoided). |
+| Share images | **@vercel/og (satori)** server-side PNG, plus **html-to-image** for client-side download, plus the **Web Share API** | Link previews in Zalo, WhatsApp and Facebook, and "Share" on mobile. |
+| Tests | **Vitest** (domain logic) + **Playwright** (main flows) | |
+| Hosting | **Own server:** Docker Compose with the Next.js app (standalone build) + **Caddy** (automatic HTTPS). The SQLite file and uploads live in a `/data` volume. **Litestream** streams the database to off-site backup storage; uploads get a nightly rsync/restic backup. | Decided: own server. |
+
+All football logic (scoring, morale, balancing, scheduling, standings, formation) goes in a **pure TypeScript `domain/` folder** with no database or UI code. It is unit-tested on its own.
+
+---
+
+## 2. Roles & permissions
+
+| Action | STANDARD | LEAD | ADMIN |
+|---|:-:|:-:|:-:|
+| Edit own profile, self-evaluation and avatar/card | ✓ | ✓ | ✓ |
+| Rate skills and social score of other players (anonymous) | ✓ | ✓ | ✓ |
+| Register or withdraw for the weekly tournament | ✓ | ✓ | ✓ |
+| View teams, formations, fixtures, results | ✓ | ✓ | ✓ |
+| Edit formation of **own team** (any LEAD on that team that week) | | ✓ | ✓ |
+| Generate, adjust and publish teams | | | ✓ |
+| Enter match results; close or reopen a tournament | | | ✓ |
+| Start/end a season; add members; create invite codes; grant roles | | | ✓ |
+| Edit scoring weights and settings | | | ✓ |
+
+Public without login: the **season leaderboard**, shared **player cards** and shared **formations**.
+
+**Decided:** LEAD is a permanent role. A weekly team can have one or several LEAD players, and **every LEAD on a team can edit that team's formation** that week. The balancer tries to give each team at least one LEAD (a soft goal, see Section 4). If a team ends up with no LEAD, only admins can edit its formation. Formation saves use a version number, so if two LEADs edit at the same time, the second save is told to reload instead of silently overwriting.
+
+---
+
+## 3. Domain rules & formulas
+
+### 3.1 Positions & attribute sets
+- Positions: `GK, CB, LW/RW, DMF, AMF, ST`. Each player picks **1–2** of them, one primary and one optional secondary.
+- **FIELD attribute set**: skill, speed, physical, stamina, defensive awareness, offensive awareness.
+- **GK attribute set**: the six above plus **gk-skill, foot-skill, defensive-management**.
+- A player who picks GK and a field position has **two attribute sets** (FIELD and GK), each rated separately. A GK-only player has only the GK set.
+- All attributes use a scale of 1–5. **Social score is not an attribute.** It is never part of the total score and cannot be self-evaluated.
+
+### 3.2 Effective attribute value (self + peers)
+For each player, set and attribute:
+
+```
+value = (W_self · self + Σ peer_i) / (W_self + n_peers)
+```
+- `W_self` = 2 (decided): the self-evaluation counts like two peer ratings.
+- When `n_peers ≥ 5`, the single highest and lowest peer rating are dropped (trimmed mean). This reduces trolling and friends inflating each other.
+- With fewer than 3 peer ratings the card shows a **"provisional"** badge.
+- **Decided:** ADMIN ratings count exactly like any other peer rating. No starting scores are imported from the old jury; everyone starts from their self-evaluation.
+
+### 3.3 Total score (1–10) per position
+Weights per position (admin-editable; each column sums to 1):
+
+| Attribute | CB | LW/RW | DMF | AMF | ST | GK |
+|---|---|---|---|---|---|---|
+| skill | .10 | .20 | .15 | .25 | .20 | .05 |
+| speed | .15 | .25 | .10 | .15 | .20 | .05 |
+| physical | .20 | .10 | .20 | .10 | .15 | .05 |
+| stamina | .10 | .20 | .20 | .15 | .10 | – |
+| def. awareness | .35 | .05 | .25 | .05 | .05 | .05 |
+| off. awareness | .10 | .20 | .10 | .30 | .30 | – |
+| **gk-skill** | | | | | | **.50** |
+| foot-skill | | | | | | .10 |
+| def. management | | | | | | .20 |
+
+```
+avg5  = Σ weight_a · value_a          (1..5)
+total = round(1 + 9 · (avg5 − 1) / 4, 1)   (1.0..10.0)
+```
+The card shows the **primary position score** in large type and the secondary position score in small type. The balancer uses the score of the position the player is actually given that week.
+(An "equal weights" option is available if the group prefers a simple average.)
+
+### 3.4 Social score
+- Each player can give any other player **one** social rating (1–5) and update it later. Received ratings are not shown with the rater's name.
+- A player's social score = average of the ratings received, or **3** if there are none.
+- **Visibility (decided): nobody sees any social score** — not the player, not admins, not on cards, not in any API. Social ratings are used **only** to calculate team morale.
+- A member only sees which value *they themselves* gave someone, so they can change it.
+- Team morale is a blend of many pairs (56 for a team of 8), so it does not reveal any single rating. It is shown to admins in the team generator as part of each team's power. Members see only the team power. Teams with fewer than 4 players show no morale value, so single ratings cannot be worked out.
+
+### 3.5 Team morale & team power
+Only ratings **between members of the same team** count:
+```
+M        = mean over all ordered pairs (i→j), i≠j in team, of s(i→j)   (missing rating = 3)
+morale10 = 1 + 9 · (M − 1) / 4                                            (1..10)
+Power    = 3/4 · Σ total_i  +  1/4 · n · morale10
+```
+Morale is multiplied by `n` so both parts are on the same scale. The formula is the same as `n · (0.75·avgTotal + 0.25·morale10)`.
+If team sizes differ (e.g. 9 vs 8 players), power is compared after scaling to 8 players: `Power · 8 / n`.
+
+### 3.6 Anonymity
+- Rating tables store `rater_key = HMAC(server_secret, rater_id)`, not the raw user ID. The server can still find "your existing rating" so it can update it, and can still work out morale inside a team. Someone browsing the database cannot directly see who rated whom.
+- APIs only return aggregates and never raw ratings of others.
+
+---
+
+## 4. Team balancing algorithm
+
+**Input:** confirmed participants, number of teams `k` (4–6), current scores and social ratings.
+
+**Suggested k** (admin can override): 30–37 players → 4 teams, 38–45 → 5, 46–54 → 6. Team sizes differ by at most 1. The app warns if a team would have fewer than 7 players.
+
+Position groups used for balancing: `GK | DEF (CB) | WIDE (LW/RW) | MID (DMF, AMF) | ATT (ST)`.
+
+```
+1. Goalkeepers
+   - GK pool = players with GK as a position, sorted by GK score.
+   - Assign the top k by snake order (1→k, k→1) so every team has one GK.
+   - Extra GK-capable players with a field position go into the field pool.
+     GK-only extras become a 2nd GK / sub.
+   - If there are fewer GKs than teams, those teams are flagged as "rotating GK".
+
+2. Initial field draft
+   - Sort field players by score (primary position), then snake-draft them.
+   - Respect group quotas: each team gets ≈ count_group / k of each group.
+
+3. Optimisation (local search / simulated annealing, ~5,000 iterations)
+   Moves: swap two players between teams | move one player (if sizes allow)
+          | switch a player to their secondary position
+   Cost = α · stddev(Power_t)                       // strength + morale balance
+        + β · Σ_group Σ_t |count_{g,t} − mean_g|      // position spread
+        + γ · (teams without a GK)
+        + δ · (pairs who were also teammates last week) // optional variety
+        + ε · (teams without a LEAD)                    // soft goal
+   Defaults: α=1, β=2, γ=10, δ=0.2, ε=3 (admin-editable)
+
+4. Run 20 restarts with different seeds and return the **3 best distinct proposals**,
+   each with Power, avgTotal, morale and the position spread for every team.
+```
+- Admin chooses one proposal, can swap players by hand (the numbers update live), sets team colors, then **publishes**.
+- Optional constraints: "pin player to team", and "keep A and B apart / together".
+- Runs in < 100 ms for 50 players, so it can run on the server or in the browser. Results are reproducible with the same seed.
+- **Score snapshot:** at publish time, each player's score, position and morale are saved on the team record, so later rating changes do not rewrite history.
+
+Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k of them; default order is the order listed.
+
+---
+
+## 5. Round-robin schedule
+
+- **Circle method** creates all pairings: 4 teams → 6 matches, 5 → 10 (one team rests each round), 6 → 15.
+- **Order for one pitch:** a small backtracking search orders the matches so no team plays twice in a row where possible and rest is shared fairly. Example for 4 teams: `A–B, C–D, A–C, B–D, A–D, B–C`.
+- Settings per tournament: match length, break, start time, number of pitches (1 or 2), single or double round robin. Times are calculated automatically.
+
+### Standings & closing
+- Win 3 / draw 1 / loss 0 (configurable).
+- Tie-breakers: points → goal difference → goals scored → head-to-head.
+- **If 1st or 2nd place is still tied (decided): an ADMIN decides and must write a note** (e.g. "won on penalties 3–2"). The app will not close the tournament until that decision and note are saved. The note is shown with the final table and kept in the audit log.
+- When all results are entered, an ADMIN **closes** the tournament. This writes ledger rows: every player on the **winner team gets +2** and every player on the **runner-up team gets +1**. Reopening reverses those rows.
+- Registered guests (non-members) can play but get no points.
+
+### Season leaderboard (public)
+`points = Σ ledger rows in the season`. Tie-breakers: more wins (+2 entries) → more runner-up finishes → more tournaments played. The top 3 are highlighted. Only one season can be active at a time. ADMIN starts and ends seasons; past seasons stay viewable.
+
+---
+
+## 6. Player cards
+
+### Full card (eFootball style, 5:7 ratio)
+- **Top left:** large total score and position badges (primary large, secondary small, each with its own score).
+- **Centre:** avatar photo with the background removed, placed over a **jersey drawn in SVG** in the colors and pattern of the chosen club, national team or idol (plain, stripes, hoops, halves, sash).
+- **Bottom:** name, shirt number, and the name of the chosen club/team/idol.
+- **Frame tier by score:** < 5 bronze · 5–6.9 silver · 7–8.4 gold · ≥ 8.5 "legend" (dark holographic).
+- "Provisional" ribbon while the player has fewer than 3 peer ratings.
+
+### Compact card (for the pitch)
+Avatar, total score, name, number. About 64–80 px wide on phones.
+
+### Avatar pipeline
+Upload → crop (react-easy-crop) → background removal in the browser (MediaPipe) → 512 px PNG → storage. The photo never goes to an external service.
+
+### Club / team / idol catalog
+A seed JSON file with about 100 clubs, about 50 national teams and about 50 famous players (e.g. Vietnam, Germany, Hà Nội FC, Bayern, BVB, Real, Barça…). Each entry has a **name, primary/secondary colors, jersey pattern** and, for idols, their typical number.
+**Legal note:** official crests, kits and photos of real footballers are trademarked or protected. The default design uses **names and colors only**, which is fine for a private group. Do not put official logos on cards that are shared publicly.
+
+### Optional AI rendering (phase 8, only if you want it)
+- An image-generation model renders a stylised portrait: the member's face wearing a jersey in the chosen colors.
+- **Claude models do not generate images**, so this needs an image-capable API such as OpenAI `gpt-image-1` or Google Gemini image models. Cost is a few cents per card.
+- Results are cached, and each member gets a limited number of regenerations per month (admin setting).
+- The SVG card in Section 6 stays as the fallback. The API key is stored only on the server.
+
+### Sharing
+- Public URL `/{locale}/p/{shortId}` shows the card, with an OG image so the link preview in chat apps is the card itself.
+- A "Share" button uses the Web Share API on mobile; "Download PNG" uses html-to-image.
+
+---
+
+## 7. Formation
+
+- 8v8 templates: **3-3-1, 3-2-2, 2-3-2, 3-1-2-1**, plus "custom".
+- **Auto-proposal:** choose the template that best fits the team's position groups, then place players in slots by best position match (a small Hungarian/greedy assignment). Extra players go on the **bench**.
+- The pitch is drawn as SVG, with compact cards placed at **normalised coordinates (x, y in 0–1)**, so it looks the same on any screen.
+- The **captain (LEAD) or ADMIN** drags and drops players (dnd-kit, touch supported), including swaps with the bench, then saves and shares.
+- Everyone can see every team's formation and lineup. A share link and OG image work the same way as for cards.
+
+---
+
+## 8. Data model (Drizzle / SQLite)
+
+```
+members            id, display_name, shirt_number, height_cm, weight_kg, avatar_url,
+                   card_ref_type(CLUB|NATION|IDOL), card_ref_id, role(ADMIN|LEAD|STANDARD),
+                   locale(vi|de), username, password_hash, status(ACTIVE|INACTIVE),
+                   share_id, created_at
+invite_codes       id, member_id, code_hash, created_by, expires_at, used_at
+sessions           id, member_id, expires_at
+member_positions   member_id, position, priority(1|2)            PK(member_id, priority)
+skill_ratings      id, ratee_id, rater_key ('self' or HMAC), attr_set(FIELD|GK),
+                   skill, speed, physical, stamina, def_aware, off_aware,
+                   gk_skill?, foot_skill?, def_mgmt?, updated_at
+                   UNIQUE(ratee_id, rater_key, attr_set)
+social_ratings     ratee_id, rater_key, value(1-5), updated_at   UNIQUE(ratee_id, rater_key)
+score_cache        member_id, position, total, n_peers, computed_at  (recomputed on rating change)
+catalog_items      id, type(CLUB|NATION|IDOL), name, color1, color2, pattern, number?
+seasons            id, name, start_date, end_date?, status(ACTIVE|CLOSED)
+tournaments        id, season_id, date, reg_deadline, status(OPEN|DRAFT|PUBLISHED|LIVE|CLOSED),
+                   num_teams, settings_json (match length, pitches, points rules…)
+registrations      tournament_id, member_id|guest_name, status(IN|WAITLIST|OUT), created_at
+teams              id, tournament_id, color, formation_template, formation_version,
+                   power, avg_total, morale (snapshot), final_rank, rank_note?
+team_players       team_id, member_id, assigned_position, score_snapshot,
+                   x, y, is_bench
+matches            id, tournament_id, round, order_no, pitch, start_time,
+                   home_team_id, away_team_id, home_goals?, away_goals?, entered_by
+points_ledger      id, season_id, tournament_id, member_id, points(+2|+1|reversal), reason
+settings           key, value_json   (weights, W_self, balancer α β γ δ…)
+audit_log          id, actor_id, action, payload_json, at
+```
+
+---
+
+## 9. Screens (mobile-first; bottom navigation on phones, sidebar on desktop)
+
+| Area | Screens |
+|---|---|
+| Public | Season leaderboard · shared card · shared formation · login · redeem invite code |
+| Me | My card · edit profile (positions, number, height, weight) · self-evaluation (one tab per attribute set) · avatar & card style · language |
+| Players | Player list (search and filter by position) · player detail → "Rate skills", "Rate social" |
+| This week | Register / withdraw · participant list · teams & colors · formations · fixtures with times · live standings |
+| Admin | Members & roles · invite codes · seasons · create tournament · team generator (3 proposals, manual swaps, publish) · result entry · close or reopen · settings (weights) |
+
+---
+
+## 10. Project structure
+
+```
+vfc-manager/
+  src/
+    app/[locale]/(public)/leaderboard, p/[shareId], f/[teamId], login, join
+    app/[locale]/(app)/me, players, week, admin/...
+    app/api/og/card/[shareId]/route.tsx      // PNG share images
+    app/api/og/formation/[teamId]/route.tsx
+    domain/        scoring.ts  morale.ts  balancer.ts  schedule.ts
+                   standings.ts  formation.ts  ledger.ts     (+ *.test.ts)
+    db/            schema.ts  client.ts  seed/ (catalog.json, demo data)
+    server/        auth.ts  permissions.ts  actions/*.ts
+    components/    PlayerCard  CompactCard  Pitch  RatingSliders  TeamPanel ...
+    i18n/          messages/vi.json  messages/de.json  request.ts
+  drizzle/         migrations
+  e2e/             playwright specs
+```
+
+---
+
+## 11. Milestones
+
+| # | Scope | Result |
+|---|---|---|
+| **M0** | Repo, Next.js, Tailwind/shadcn, Drizzle + SQLite, next-intl (vi/de), lint/test/CI | Empty app in both languages |
+| **M1** | Auth, invite codes, members, roles, admin member management | Members can log in |
+| **M2** | Profile, positions (max 2), self-evaluation for FIELD/GK sets, `domain/scoring`, basic CSS card | Each member has a card with a total score |
+| **M3** | Anonymous peer skill ratings, social ratings, score cache, provisional badge | Scores reflect the group's opinion |
+| **M4** | Seasons, weekly tournament, registration with deadline, guests, waitlist | Weekly sign-up runs in the app |
+| **M5** | `domain/balancer` and `morale`, admin generator UI (3 proposals, swaps, colors, publish) | Balanced teams |
+| **M6** | `domain/schedule` and `standings`, result entry, close/reopen, points ledger, public leaderboard | **MVP: a full weekly cycle** |
+| **M7** | Formation auto-proposal, drag-and-drop editor, save, share | Lineups on the pitch |
+| **M8** | Card polish: avatar crop and background removal, catalog with SVG jerseys, tiers, OG images, share/download; optional AI portraits | eFootball-style cards |
+| **M9** | Responsive QA on phones, PWA manifest (install to home screen), GDPR basics (consent, delete/export my data), backups, deploy | Production |
+
+M0–M6 is the core and lets the group run a real week. M7–M9 make it look good and make it easy to share.
+
+**Testing focus:** unit tests for every function in `domain/` (score ranges, morale with missing ratings, balancer on fixed seeds with 30/40/48 players and few GKs, schedules for 4/5/6 teams with no back-to-back matches, tie-breakers, ledger reversal). Playwright covers: invite → profile → rating → registration → teams → results → close → leaderboard.
+
+---
+
+## 12. Privacy (members live in Germany → GDPR)
+Face photos, height and weight are personal data. Each member gives consent at sign-up, and can delete their own avatar and profile and export their data. Shared card links can be turned off in the profile. Ratings are stored only in HMAC-keyed form (Section 3.6).
+
+---
+
+## 13. Decisions
+
+| # | Topic | Decision |
+|---|---|---|
+| 1 | LEAD role | Permanent role. A team can have several LEADs; every LEAD on the team can edit its formation. |
+| 2 | Self vs peer weight | Self-evaluation counts ×2. ADMIN ratings are normal peer ratings. |
+| 3 | Old jury scores | Not imported. Everyone starts from their self-evaluation. |
+| 4 | Ties for 1st/2nd | Admin decides and must add a note. |
+| 5 | Social score | Hidden from everyone; used only for team morale. |
+| 6 | Hosting | Own server (Docker Compose + Caddy + SQLite + Litestream). |
+
+### Still open (defaults in brackets)
+- **Login:** username + password after redeeming an invite code? *(yes)*
+- **Card artwork:** generic colors/patterns only, or the optional AI portraits (needs an OpenAI/Google image API key, not a Claude key)? *(generic first)*
+- **Match points:** win 3 / draw 1 / loss 0? *(yes)*

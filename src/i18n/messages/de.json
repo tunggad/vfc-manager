@@ -1,0 +1,78 @@
+{
+  "common": {
+    "appName": "VFC Manager",
+    "logout": "Abmelden",
+    "language": "Sprache",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "copy": "Kopieren",
+    "copied": "Kopiert"
+  },
+  "nav": {
+    "home": "Start",
+    "members": "Mitglieder",
+    "leaderboard": "Punktetabelle"
+  },
+  "home": {
+    "welcome": "Hallo, {name}!",
+    "role": "Deine Rolle: {role}",
+    "comingSoon": "Spielerprofile, Bewertungen, das wöchentliche Turnier und die Saisontabelle kommen bald hierher."
+  },
+  "login": {
+    "title": "Anmelden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "haveCode": "Du hast einen Zugangscode? Konto aktivieren oder Passwort zurücksetzen"
+  },
+  "join": {
+    "title": "Konto aktivieren",
+    "intro": "Gib den Zugangscode ein, den du von einem ADMIN bekommen hast. Wenn du schon ein Konto hast, setzt der Code dein Passwort zurück; der Benutzername bleibt gleich.",
+    "code": "Zugangscode",
+    "username": "Benutzername (3–24 Zeichen: a–z, 0–9, . _ -)",
+    "password": "Passwort (mindestens 8 Zeichen)",
+    "passwordConfirm": "Passwort wiederholen",
+    "submit": "Aktivieren",
+    "backToLogin": "Zurück zur Anmeldung"
+  },
+  "admin": {
+    "membersTitle": "Mitgliederverwaltung",
+    "addMember": "Mitglied hinzufügen",
+    "displayName": "Anzeigename",
+    "role": "Rolle",
+    "status": "Status",
+    "username": "Benutzername",
+    "actions": "Aktionen",
+    "add": "Hinzufügen",
+    "newCode": "Zugangscode erstellen",
+    "deactivate": "Sperren",
+    "activate": "Entsperren",
+    "codeFor": "Zugangscode für {name}",
+    "codeHint": "Schicke diesen Code an das Mitglied. Er wird nur einmal angezeigt und läuft am {date} ab. Das Mitglied löst ihn auf der Seite „Konto aktivieren“ ein.",
+    "you": "du",
+    "count": "{count} Mitglieder"
+  },
+  "roles": {
+    "ADMIN": "ADMIN",
+    "LEAD": "LEAD",
+    "STANDARD": "STANDARD"
+  },
+  "statuses": {
+    "INVITED": "Eingeladen",
+    "ACTIVE": "Aktiv",
+    "INACTIVE": "Gesperrt"
+  },
+  "errors": {
+    "invalidLogin": "Benutzername oder Passwort ist falsch.",
+    "tooManyAttempts": "Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.",
+    "invalidCode": "Der Zugangscode ist ungültig, schon benutzt oder abgelaufen.",
+    "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen haben.",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "usernameInvalid": "Der Benutzername muss 3–24 Zeichen haben: a–z, 0–9, . _ -",
+    "usernameTaken": "Dieser Benutzername ist schon vergeben.",
+    "nameInvalid": "Der Name muss 2–40 Zeichen haben.",
+    "notOnSelf": "Du kannst deine eigene Rolle oder deinen eigenen Status nicht ändern.",
+    "notAllowed": "Diese Aktion ist nicht möglich.",
+    "unknown": "Es ist ein Fehler aufgetreten."
+  }
+}
