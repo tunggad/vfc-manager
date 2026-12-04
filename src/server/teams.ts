@@ -5,6 +5,7 @@ import { teamPlayers, teams, tournaments, type TeamColor, type Tournament } from
 import { pairKey, type BalancePlayer, type TeamStats } from "@/domain/balancer";
 import { attrSetFor, type Position } from "@/domain/positions";
 import { playerLines, type Lines } from "@/domain/strength";
+import { groupLabels, togetherPairs } from "@/domain/together";
 import { getPlayersByIds } from "./players";
 import { getEntries } from "./tournaments";
 
@@ -21,6 +22,8 @@ export type BuilderPlayer = {
   isGuest: boolean;
   /** Defensive/offensive strength per position (1–10). */
   lines: Partial<Record<Position, Lines>>;
+  /** "Play together" group: id, label (A, B…) and color slot. */
+  group: { id: number; label: string; color: number } | null;
 };
 
 /** Team stats safe to show to admins: morale only for teams of 4+, rounded. */
@@ -36,8 +39,13 @@ export function publicStats(s: TeamStats): PublicStats {
 }
 
 /** Confirmed (IN) players of a tournament, as balancer input and as display data. */
-export function builderPlayers(tournamentId: number): { players: BuilderPlayer[]; input: BalancePlayer[] } {
+export function builderPlayers(tournamentId: number): {
+  players: BuilderPlayer[];
+  input: BalancePlayer[];
+  together: Set<string>;
+} {
   const entries = getEntries(tournamentId).filter((e) => e.status === "IN");
+  const labels = groupLabels(entries);
   const views = getPlayersByIds(entries.flatMap((e) => (e.memberId ? [e.memberId] : [])));
   const players: BuilderPlayer[] = entries.map((e) => {
     const v = e.memberId ? views.get(e.memberId) : undefined;
@@ -60,12 +68,13 @@ export function builderPlayers(tournamentId: number): { players: BuilderPlayer[]
       isLead: v?.role === "LEAD",
       isGuest: e.isGuest,
       lines,
+      group: e.group !== null && labels.has(e.group) ? { id: e.group, ...labels.get(e.group)! } : null,
     };
   });
   const input = players
     .filter((p) => p.positions.length > 0)
     .map(({ id, memberId, positions, scores, isLead, lines }) => ({ id, memberId, positions, scores, isLead, lines }));
-  return { players, input };
+  return { players, input, together: togetherPairs(entries) };
 }
 
 /** Member pairs who played in the same team in the latest earlier tournament with teams. */

@@ -27,6 +27,7 @@ import { FormError } from "@/components/FormError";
 import { COLORS, COLOR_STYLE } from "@/components/teamColors";
 import { TeamMetrics } from "@/components/TeamMetrics";
 import { PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
+import { GroupChip } from "@/components/groupColors";
 
 export type InitialTeam = { color: TeamColor; players: Assignment[] };
 type Team = InitialTeam;
@@ -262,6 +263,12 @@ export function TeamBuilder({
   };
   const avgDef = avgOf(stats?.stats.map((x) => x.defense) ?? []);
   const avgOff = avgOf(stats?.stats.map((x) => x.offense) ?? []);
+  // "Play together" groups whose players ended up in different teams.
+  const splitGroups = [...new Set(players.flatMap((p) => (p.group ? [p.group.id] : [])))]
+    .filter((g) => new Set(players.filter((p) => p.group?.id === g).map((p) => teamOf(p.id))).size > 1)
+    .map((g) => players.find((p) => p.group?.id === g)!.group!.label)
+    .sort();
+  const hasGroups = players.some((p) => p.group);
   const avgPower = avgOf(stats?.stats.map((x) => x.powerPer8) ?? []);
   const metricLabels = {
     power: t("power"),
@@ -335,6 +342,11 @@ export function TeamBuilder({
               <span>
                 {t("defense")} Δ <strong className="tabular-nums">{fmt(rangeOf(stats.stats.map((x) => x.defense)))}</strong> · {t("offense")} Δ{" "}
                 <strong className="tabular-nums">{fmt(rangeOf(stats.stats.map((x) => x.offense)))}</strong>
+              </span>
+            )}
+            {hasGroups && (
+              <span className={splitGroups.length ? "font-medium text-amber-800" : "text-slate-500"}>
+                {splitGroups.length ? `⚠ ${t("groupsSplit", { groups: splitGroups.join(", ") })}` : t("groupsKept")}
               </span>
             )}
             {!enoughLeads && <span className="text-slate-500">{t("fewLeads", { leads: leadCount, teams: teams.length })}</span>}
@@ -575,6 +587,7 @@ function PlayerRow({
         {p.shirtNumber !== null && <span className="text-xs text-slate-400">#{p.shirtNumber}</span>}
         {p.isLead && <span className="rounded bg-pitch-100 px-1 text-[10px] font-semibold text-pitch-700">LEAD</span>}
         {p.isGuest && <span className="rounded bg-sky-100 px-1 text-[10px] text-sky-800">{tw("guest")}</span>}
+        {p.group && <GroupChip label={p.group.label} color={p.group.color} className="shrink-0 text-[10px]" title={t("groupTitle")} />}
       </button>
       <button
         type="button"

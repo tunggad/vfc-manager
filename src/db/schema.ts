@@ -161,6 +161,11 @@ export const registrations = sqliteTable(
     removedReason: text("removed_reason"),
     removedBy: integer("removed_by").references(() => members.id),
     removedAt: integer("removed_at", { mode: "timestamp_ms" }),
+    /**
+     * "Play together" wish: entries with the same value want to be in one team. The value is
+     * the id of one entry of the group. Cleared when the entry leaves the list.
+     */
+    togetherGroup: integer("together_group"),
     queuedAt: integer("queued_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },

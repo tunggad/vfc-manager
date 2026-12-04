@@ -29,7 +29,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
     );
   }
 
-  const { players, input } = builderPlayers(tournament.id);
+  const { players, input, together } = builderPlayers(tournament.id);
   const known = new Set(input.map((p) => p.id));
 
   // Saved teams, matched against the current list: players who left are dropped,
@@ -48,7 +48,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
   if (initialTeams.length) {
     const plan: TeamPlan[] = initialTeams.map((team) => team.players);
     const memberIds = input.flatMap((p) => (p.memberId ? [p.memberId] : []));
-    const ev = evaluate(input, plan, { social: socialLookupFor(memberIds), lastWeekPairs: lastWeekPairs(tournament) });
+    const ev = evaluate(input, plan, { social: socialLookupFor(memberIds), lastWeekPairs: lastWeekPairs(tournament), togetherPairs: together });
     initialStats = { stats: ev.stats.map(publicStats), cost: ev.cost };
   }
 

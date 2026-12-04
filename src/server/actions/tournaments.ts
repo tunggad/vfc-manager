@@ -8,6 +8,7 @@ import { auditLog, members, registrations, seasons, tournaments } from "@/db/sch
 import { POSITIONS } from "@/domain/positions";
 import { adminCanEdit, promotions, registrationOpen, statusForNew } from "@/domain/registration";
 import { zonedToUtc } from "@/domain/time";
+import { leaveGroup as leaveGroupIds, mergeGroups } from "@/domain/together";
 import { requireMember } from "../auth";
 import { APP_TZ, getActiveSeason, getCurrentTournament } from "../tournaments";
 
@@ -33,6 +34,19 @@ function fillFromWaitlist(tx: Tx, tournamentId: number) {
   }
 }
 
+/** Takes an entry out of its "play together" group (a group of one is dissolved). Same transaction. */
+function clearGroup(tx: Tx, entryId: number) {
+  const r = tx.select().from(registrations).where(eq(registrations.id, entryId)).get();
+  if (!r || r.togetherGroup === null) return;
+  const rows = tx
+    .select({ id: registrations.id, group: registrations.togetherGroup })
+    .from(registrations)
+    .where(and(eq(registrations.tournamentId, r.tournamentId), eq(registrations.togetherGroup, r.togetherGroup)))
+    .all();
+  const ids = leaveGroupIds(rows, entryId);
+  if (ids.length) tx.update(registrations).set({ togetherGroup: null }).where(inArray(registrations.id, ids)).run();
+}
+
 function inCount(tx: Tx, tournamentId: number) {
   return tx
     .select({ id: registrations.id })
@@ -54,7 +68,7 @@ function enqueueMember(tx: Tx, tournamentId: number, memberId: number) {
   const status = statusForNew(inCount(tx, tournamentId), t.maxPlayers);
   if (existing) {
     tx.update(registrations)
-      .set({ status, queuedAt: nowDate, updatedAt: nowDate, removedReason: null, removedBy: null, removedAt: null })
+      .set({ status, queuedAt: nowDate, updatedAt: nowDate, removedReason: null, removedBy: null, removedAt: null, togetherGroup: null })
       .where(eq(registrations.id, existing.id))
       .run();
   } else {
@@ -206,7 +220,13 @@ export async function withdraw(tournamentId: number): Promise<FormState> {
   const db = getDb();
   const t = db.select().from(tournaments).where(eq(tournaments.id, tournamentId)).get();
   if (!t || !registrationOpen(t)) return { error: "registrationClosed" };
+  const mine = db
+    .select({ id: registrations.id })
+    .from(registrations)
+    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.memberId, me.id)))
+    .get();
   db.transaction((tx) => {
+    if (mine) clearGroup(tx, mine.id);
     tx.update(registrations)
       .set({ status: "OUT", updatedAt: new Date() })
       .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.memberId, me.id)))
@@ -277,6 +297,7 @@ export async function removeEntry(entryId: number, reason?: string): Promise<For
   }
   const nowDate = new Date();
   db.transaction((tx) => {
+    clearGroup(tx, entryId);
     tx.update(registrations)
       .set({
         status: "OUT",
@@ -321,6 +342,60 @@ export async function adminAddMember(tournamentId: number, memberId: number): Pr
   db.transaction((tx) => {
     const status = enqueueMember(tx, tournamentId, memberId);
     audit(tx, me.id, "registration.adminAdd", { tournamentId, memberId, status });
+  });
+  refresh();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// "Play together" wishes
+
+/**
+ * Who may change the group of an entry: admins while the list can be edited (status OPEN, also
+ * after the deadline); members while registration is open, for themselves and the guests they brought.
+ */
+function canChangeGroup(me: { id: number; role: string }, t: { status: string; regDeadline: Date }, r: { memberId: number | null; invitedBy: number | null }) {
+  if (me.role === "ADMIN" && adminCanEdit(t)) return true;
+  const own = r.memberId === me.id || (!r.memberId && r.invitedBy === me.id);
+  return own && registrationOpen(t);
+}
+
+/** Puts `targetId` (with its group) in one group with `anchorId` (with its group). */
+export async function groupAdd(anchorId: number, targetId: number): Promise<FormState> {
+  const me = await requireMember();
+  const db = getDb();
+  const anchor = db.select().from(registrations).where(eq(registrations.id, anchorId)).get();
+  const target = db.select().from(registrations).where(eq(registrations.id, targetId)).get();
+  if (!anchor || !target || anchor.tournamentId !== target.tournamentId) return { error: "notAllowed" };
+  if (anchor.status === "OUT" || target.status === "OUT") return { error: "notAllowed" };
+  const t = db.select().from(tournaments).where(eq(tournaments.id, anchor.tournamentId)).get()!;
+  if (!canChangeGroup(me, t, anchor)) return { error: "notAllowed" };
+  const rows = db
+    .select({ id: registrations.id, group: registrations.togetherGroup })
+    .from(registrations)
+    .where(and(eq(registrations.tournamentId, t.id), ne(registrations.status, "OUT")))
+    .all();
+  const merged = mergeGroups(rows, anchorId, targetId);
+  if ("error" in merged) return { error: merged.error };
+  db.transaction((tx) => {
+    tx.update(registrations).set({ togetherGroup: merged.group }).where(inArray(registrations.id, merged.ids)).run();
+    audit(tx, me.id, "registration.together", { tournamentId: t.id, ids: merged.ids });
+  });
+  refresh();
+  return { ok: true };
+}
+
+/** Takes an entry out of its group. */
+export async function groupRemove(entryId: number): Promise<FormState> {
+  const me = await requireMember();
+  const db = getDb();
+  const r = db.select().from(registrations).where(eq(registrations.id, entryId)).get();
+  if (!r || r.togetherGroup === null) return { error: "notAllowed" };
+  const t = db.select().from(tournaments).where(eq(tournaments.id, r.tournamentId)).get()!;
+  if (!canChangeGroup(me, t, r)) return { error: "notAllowed" };
+  db.transaction((tx) => {
+    clearGroup(tx, entryId);
+    audit(tx, me.id, "registration.apart", { tournamentId: t.id, entryId });
   });
   refresh();
   return { ok: true };

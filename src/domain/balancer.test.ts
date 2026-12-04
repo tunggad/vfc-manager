@@ -173,6 +173,35 @@ describe("balance", () => {
     expect(together.size).toBeGreaterThanOrEqual(3);
   });
 
+  it("keeps play-together groups in one team and counts them as rating each other 5", () => {
+    const players = squad(40, 5, 21);
+    const groups = [[6, 11, 16], [7, 22], [30, 31, 32, 33]];
+    const pairs = new Set<string>();
+    for (const g of groups) for (const a of g) for (const b of g) if (a < b) pairs.add(pairKey(a, b));
+    const [best] = balance(players, 5, { seed: 8, togetherPairs: pairs });
+    const teamOf = new Map(best.teams.flatMap((t, i) => t.map((a) => [a.playerId, i] as const)));
+    for (const g of groups) expect(new Set(g.map((id) => teamOf.get(id))).size).toBe(1);
+    const p8 = best.stats.map((s) => s.powerPer8);
+    expect(Math.max(...p8) - Math.min(...p8)).toBeLessThan(1.5);
+    // morale: a team of 8 with one together pair (both directions 5 instead of 3) is above neutral
+    const one: BalancePlayer[] = [1, 2, 3, 4].map((id) => ({ id, memberId: null, positions: ["ST"], scores: { ST: 6 }, isLead: false }));
+    const ev = evaluate(one, [one.map((p) => ({ playerId: p.id, position: "ST" as const }))], { togetherPairs: new Set(["1-2"]) });
+    // 12 ordered pairs, 2 of them 5 → mean 3 + 4/12 → 1 + 9·(2+1/3)/4
+    expect(ev.stats[0].morale).toBeCloseTo(1 + (9 * (2 + 1 / 3)) / 4);
+  });
+
+  it("keeps a group with two goalkeepers together when there is a spare keeper", () => {
+    // 6 GK-capable players for 5 teams. Without a spare, a team without GK (γ) costs more than splitting.
+    const players = squad(40, 6, 23);
+    // player 1 is GK-only, player 2 is GK/CB: both would be keepers without the wish
+    const pairs = new Set([pairKey(1, 2), pairKey(1, 20), pairKey(2, 20)]);
+    for (const seed of [1, 2, 3]) {
+      const [best] = balance(players, 5, { seed, togetherPairs: pairs });
+      const teamOf = new Map(best.teams.flatMap((t, i) => t.map((a) => [a.playerId, i] as const)));
+      expect(new Set([1, 2, 20].map((id) => teamOf.get(id))).size).toBe(1);
+    }
+  });
+
   it("runs fast enough for 50 players", () => {
     const players = squad(50, 6);
     const t = performance.now();

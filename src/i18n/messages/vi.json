@@ -109,7 +109,9 @@
     "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu.",
     "teamsTooFew": "Không đủ người cho số đội này (ít nhất 2 người mỗi đội).",
     "teamsIncomplete": "Mỗi người phải nằm trong đúng một đội và không đội nào trống.",
-    "teamColorsTwice": "Mỗi đội cần một màu áo khác nhau."
+    "teamColorsTwice": "Mỗi đội cần một màu áo khác nhau.",
+    "groupSame": "Hai người này đã ở cùng nhóm.",
+    "groupTooBig": "Nhóm chỉ được tối đa 4 người."
   },
   "card": {
     "provisional": "tạm tính"
@@ -269,7 +271,22 @@
     "yourTeam": "Bạn ở đội {team}",
     "teamPower": "Sức mạnh {value}",
     "makeTeams": "Chia đội",
-    "teamsDraft": "Admin đang chia đội. Các đội sẽ hiển thị ở đây khi được công bố."
+    "teamsDraft": "Admin đang chia đội. Các đội sẽ hiển thị ở đây khi được công bố.",
+    "togetherTitle": "Muốn chơi cùng đội với",
+    "togetherNone": "Bạn chưa chọn ai.",
+    "togetherAdd": "Chọn người…",
+    "togetherAddButton": "Thêm",
+    "togetherLeave": "Rời nhóm",
+    "togetherFull": "Nhóm đã đủ {max} người.",
+    "togetherHint": "Tối đa {max} người mỗi nhóm. Trong giải này, các bạn được tính là cho nhau điểm xã hội cao nhất, và khi chia đội hệ thống cố gắng xếp cả nhóm vào cùng một đội (không đảm bảo nếu làm lệch sức mạnh quá nhiều). Mọi người đều thấy nhóm.",
+    "togetherWith": "Muốn chơi cùng: {names}",
+    "groupsTitle": "Nhóm muốn chơi cùng đội",
+    "removeFromGroup": "Bỏ {name} khỏi nhóm",
+    "adminTogetherTitle": "Nhóm chơi cùng (admin có thể ghép hoặc tách bất kỳ ai)",
+    "adminTogetherPlayer": "Cầu thủ…",
+    "adminTogetherOther": "Người chơi cùng…",
+    "adminTogetherWith": "chơi cùng",
+    "adminTogetherJoin": "Ghép"
   },
   "season": {
     "title": "Mùa giải",
@@ -378,6 +395,9 @@
     "offenseShort": "Công",
     "moraleShort": "Tinh thần",
     "openProfile": "Xem hồ sơ của {name}",
-    "swapsWith": "đội đó đổi sang {color}"
+    "swapsWith": "đội đó đổi sang {color}",
+    "groupsSplit": "Nhóm chơi cùng bị tách: {groups}",
+    "groupsKept": "Các nhóm chơi cùng đều cùng đội.",
+    "groupTitle": "Nhóm muốn chơi cùng đội"
   }
 }

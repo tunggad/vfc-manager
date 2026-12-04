@@ -17,6 +17,9 @@ import { RemoveEntryButton } from "./RemoveEntryButton";
 import { getTeams } from "@/server/teams";
 import { COLOR_STYLE } from "@/components/teamColors";
 import { TeamMetrics } from "@/components/TeamMetrics";
+import { GroupChip, groupStyle } from "@/components/groupColors";
+import { GROUP_MAX, groupLabels } from "@/domain/together";
+import { AdminTogether, TogetherPicker } from "./Together";
 
 
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -46,6 +49,11 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const waitList = entries.filter((e) => e.status === "WAITLIST");
   const removedList = entries.filter((e) => e.removed).sort((a, b) => b.removed!.at - a.removed!.at);
   const mine = entries.find((e) => e.memberId === me.id);
+  // "Play together" groups among the players still on the list.
+  const listed = entries.filter((e) => e.status !== "OUT");
+  const labels = groupLabels(listed);
+  const groupOf = (e: Entry) => (e.group !== null ? labels.get(e.group) ?? null : null);
+  const groups = [...labels.entries()].map(([id, l]) => ({ id, ...l, members: listed.filter((e) => e.group === id) }));
   const open = registrationOpen(tournament);
   const adminEdit = isAdmin && adminCanEdit(tournament);
   const published = tournament.status === "PUBLISHED";
@@ -86,13 +94,23 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const row = (e: Entry, i: number) => {
     const canRemove = adminEdit || (e.isGuest && e.invitedBy === me.id && open);
     return (
-      <li key={e.id} className="flex items-center gap-3 py-2">
+      <li key={e.id} className={`flex items-center gap-3 border-l-4 py-2 pl-1 ${groupOf(e) ? groupStyle(groupOf(e)!.color).border : "border-l-transparent"}`}>
         <span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-400">{i + 1}</span>
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-baseline font-medium">
             {e.memberId ? <PlayerFlyInTrigger id={e.memberId} name={e.name} /> : <span className="truncate">{e.name}</span>}
             {e.shirtNumber !== null && <span className="ml-1 text-sm text-slate-500">#{e.shirtNumber}</span>}
             {e.memberId === me.id && <span className="ml-1 text-sm text-slate-500">({t("admin.you")})</span>}
+            {groupOf(e) && (
+              <GroupChip
+                label={groupOf(e)!.label}
+                color={groupOf(e)!.color}
+                className="ml-1.5 shrink-0 self-center"
+                title={t("week.togetherWith", {
+                  names: listed.filter((x) => x.group === e.group && x.id !== e.id).map((x) => x.name).join(", "),
+                })}
+              />
+            )}
           </p>
           <p className="text-xs text-slate-500">
             {e.positions.length === 0
@@ -175,6 +193,20 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               <p className="mt-1 text-sm text-red-800">
                 {t("week.youWereRemoved", { reason: mine.removed.reason })}
               </p>
+            )}
+            {mine && mine.status !== "OUT" && (open || adminEdit || mine.group !== null) && (
+              <TogetherPicker
+                myEntryId={mine.id}
+                group={groupOf(mine)}
+                members={listed
+                  .filter((x) => mine.group !== null && x.group === mine.group && x.id !== mine.id)
+                  .map((x) => ({ id: x.id, name: x.name, removable: x.isGuest && x.invitedBy === me.id }))}
+                candidates={listed
+                  .filter((x) => x.id !== mine.id && (mine.group === null || x.group !== mine.group))
+                  .map((x) => ({ id: x.id, name: x.name, group: groupOf(x) }))}
+                canEdit={open || adminEdit}
+                max={GROUP_MAX}
+              />
             )}
             {open ? (
               <div className="mt-2">
@@ -259,6 +291,19 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               </PositionBadge>
             ))}
           </p>
+          {groups.length > 0 && (
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-slate-500">{t("week.groupsTitle")}</p>
+              <ul className="flex flex-wrap gap-1.5 text-sm">
+                {groups.map((g) => (
+                  <li key={g.id} className={`inline-flex items-center gap-1.5 rounded-lg border-l-4 bg-slate-50 py-0.5 pr-2 pl-1.5 ${groupStyle(g.color).border}`}>
+                    <GroupChip label={g.label} color={g.color} />
+                    <span>{g.members.map((m) => m.name).join(", ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {inList.length === 0 ? (
             <p className="text-sm text-slate-500">{t("week.empty")}</p>
           ) : (
@@ -319,6 +364,10 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               <p className="text-sm text-slate-500">{t("week.adminHint")}</p>
             </div>
             <AdminAddMember tournamentId={tournament.id} candidates={candidates} />
+            <AdminTogether
+              players={listed.map((x) => ({ id: x.id, name: x.name, group: groupOf(x) }))}
+              groups={groups.map((g) => ({ ...g, members: g.members.map((m) => ({ id: m.id, name: m.name })) }))}
+            />
             <div className="flex flex-wrap gap-2">
               <Link href="/admin/teams" className="btn">{t("week.makeTeams")}</Link>
               <Link href="/admin/season" className="btn-secondary">{t("week.editTournament")}</Link>

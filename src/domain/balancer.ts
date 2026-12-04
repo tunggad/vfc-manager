@@ -10,6 +10,7 @@
  * Cost = α·stddev(power per 8) + β·position spread + γ·teams without GK
  *      + δ·pairs who were teammates last week + ε·teams without a LEAD
  *      + ζ·players on their secondary position
+ *      + η·"play together" pairs split over different teams
  */
 import type { Position } from "./positions";
 import { MORALE_WEIGHT, SCORE_WEIGHT, DEFAULT_SOCIAL } from "./team";
@@ -37,8 +38,16 @@ export type BalancePlayer = {
 export type Assignment = { playerId: number; position: Position };
 export type TeamPlan = Assignment[];
 
-export type BalanceWeights = { alpha: number; beta: number; gamma: number; delta: number; epsilon: number; zeta: number };
-export const DEFAULT_BALANCE_WEIGHTS: BalanceWeights = { alpha: 1, beta: 2, gamma: 10, delta: 0.2, epsilon: 3, zeta: 0.3 };
+export type BalanceWeights = {
+  alpha: number;
+  beta: number;
+  gamma: number;
+  delta: number;
+  epsilon: number;
+  zeta: number;
+  eta: number;
+};
+export const DEFAULT_BALANCE_WEIGHTS: BalanceWeights = { alpha: 1, beta: 2, gamma: 10, delta: 0.2, epsilon: 3, zeta: 0.3, eta: 1 };
 
 export type BalanceOptions = {
   seed?: number;
@@ -50,6 +59,11 @@ export type BalanceOptions = {
   social?: (raterMemberId: number, rateeMemberId: number) => number | undefined;
   /** Member-id pairs ("a-b" with a<b) who were teammates last week. */
   lastWeekPairs?: Set<string>;
+  /**
+   * Player-id pairs ("a-b" with a<b) who asked to play together. They count as rating each
+   * other 5 (social), and splitting them costs η per pair.
+   */
+  togetherPairs?: Set<string>;
 };
 
 export type TeamStats = {
@@ -111,6 +125,8 @@ class Model {
   readonly n: number;
   readonly social: Float64Array; // n×n, s(i→j); default 3
   readonly lastWeek: Uint8Array; // n×n
+  readonly together: Uint8Array; // n×n
+  readonly togetherTotal: number; // number of together pairs (a<b)
   readonly index = new Map<number, number>();
   constructor(
     readonly players: BalancePlayer[],
@@ -121,9 +137,17 @@ class Model {
     players.forEach((p, i) => this.index.set(p.id, i));
     this.social = new Float64Array(n * n).fill(DEFAULT_SOCIAL);
     this.lastWeek = new Uint8Array(n * n);
+    this.together = new Uint8Array(n * n);
+    let togetherTotal = 0;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
         if (i === j) continue;
+        if (opts.togetherPairs?.has(pairKey(players[i].id, players[j].id))) {
+          this.together[i * n + j] = 1;
+          this.social[i * n + j] = 5;
+          if (i < j) togetherTotal++;
+          continue;
+        }
         const a = players[i].memberId;
         const b = players[j].memberId;
         if (a === null || b === null) continue;
@@ -131,15 +155,17 @@ class Model {
         if (s !== undefined) this.social[i * n + j] = s;
         if (opts.lastWeekPairs?.has(pairKey(a, b))) this.lastWeek[i * n + j] = 1;
       }
+    this.togetherTotal = togetherTotal;
   }
 
-  stats(team: { idx: number; pos: Position }[]): TeamStats & { lastWeek: number } {
+  stats(team: { idx: number; pos: Position }[]): TeamStats & { lastWeek: number; together: number } {
     const n = this.n;
     let sum = 0;
     let leads = 0;
     let social = 0;
     let pairs = 0;
     let lastWeek = 0;
+    let together = 0;
     let offPrimary = 0;
     let def = 0;
     let off = 0;
@@ -157,7 +183,10 @@ class Model {
         if (a.idx !== b.idx) {
           social += this.social[a.idx * n + b.idx];
           pairs++;
-          if (a.idx < b.idx) lastWeek += this.lastWeek[a.idx * n + b.idx];
+          if (a.idx < b.idx) {
+            lastWeek += this.lastWeek[a.idx * n + b.idx];
+            together += this.together[a.idx * n + b.idx];
+          }
         }
     }
     const size = team.length;
@@ -175,6 +204,7 @@ class Model {
       defense: size ? (def * 8) / size : 0,
       offense: size ? (off * 8) / size : 0,
       lastWeek,
+      together,
     };
   }
 
@@ -191,8 +221,9 @@ class Model {
     const lastWeek = all.reduce((s, t) => s + t.lastWeek, 0);
     const noLead = all.filter((t) => t.leads === 0).length;
     const off = all.reduce((s, t) => s + t.offPrimary, 0);
-    const { alpha, beta, gamma, delta, epsilon, zeta } = this.w;
-    return alpha * sd + beta * spread + gamma * noGk + delta * lastWeek + epsilon * noLead + zeta * off;
+    const split = this.togetherTotal - all.reduce((s, t) => s + t.together, 0);
+    const { alpha, beta, gamma, delta, epsilon, zeta, eta } = this.w;
+    return alpha * sd + beta * spread + gamma * noGk + delta * lastWeek + epsilon * noLead + zeta * off + eta * split;
   }
 }
 
@@ -210,7 +241,7 @@ export function evaluate(players: BalancePlayer[], teams: TeamPlan[], opts: Bala
   );
   const stats = internal.map((t) => model.stats(t));
   const cost = teams.length ? model.cost(stats, groupTotalsOf(internal)) : 0;
-  return { cost, stats: stats.map(({ lastWeek, ...s }) => (void lastWeek, s as TeamStats)) };
+  return { cost, stats: stats.map(({ lastWeek, together, ...s }) => (void lastWeek, void together, s as TeamStats)) };
 }
 
 // ---------------------------------------------------------------------------
@@ -218,12 +249,41 @@ export function evaluate(players: BalancePlayer[], teams: TeamPlan[], opts: Bala
 
 type Slot = { idx: number; pos: Position };
 
+/** Connected "play together" groups as a group number per player index (-1 = none). */
+function togetherGroups(model: Model): Int32Array {
+  const n = model.n;
+  const g = new Int32Array(n).fill(-1);
+  let next = 0;
+  for (let i = 0; i < n; i++) {
+    if (g[i] !== -1) continue;
+    let has = false;
+    for (let j = 0; j < n; j++) if (model.together[i * n + j]) has = true;
+    if (!has) continue;
+    // flood fill
+    const stack = [i];
+    g[i] = next;
+    while (stack.length) {
+      const a = stack.pop()!;
+      for (let b = 0; b < n; b++)
+        if (model.together[a * n + b] && g[b] === -1) {
+          g[b] = next;
+          stack.push(b);
+        }
+    }
+    next++;
+  }
+  return g;
+}
+
 function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
   const teams: Slot[][] = Array.from({ length: k }, () => []);
   const players = model.players;
   const jitter = () => (rnd() - 0.5) * 0.8;
+  const group = togetherGroups(model);
+  const teamSum = (t: Slot[]) => t.reduce((s, a) => s + scoreAt(players[a.idx], a.pos), 0);
 
   // 1. Goalkeepers, best first, one per team (snake by GK score).
+  //    At most one keeper per "play together" group, so the group can stay in one team.
   const gkCapable = players
     .map((p, idx) => ({ p, idx }))
     .filter(({ p }) => p.positions.includes("GK"))
@@ -231,7 +291,20 @@ function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
   const taken = new Set<number>();
   // GK-only players first, so dual-role players stay available for the field.
   const ordered = [...gkCapable.filter(({ p }) => p.positions.length === 1), ...gkCapable.filter(({ p }) => p.positions.length > 1)];
-  const keepers = ordered.slice(0, k).sort((a, b) => scoreAt(b.p, "GK") - scoreAt(a.p, "GK"));
+  const chosen: typeof ordered = [];
+  const skipped: typeof ordered = [];
+  const groupsWithKeeper = new Set<number>();
+  for (const c of ordered) {
+    if (chosen.length >= k) break;
+    const g = group[c.idx];
+    if (g !== -1 && groupsWithKeeper.has(g)) skipped.push(c);
+    else {
+      chosen.push(c);
+      if (g !== -1) groupsWithKeeper.add(g);
+    }
+  }
+  chosen.push(...skipped.slice(0, k - chosen.length));
+  const keepers = chosen.sort((a, b) => scoreAt(b.p, "GK") - scoreAt(a.p, "GK"));
   keepers.forEach(({ idx }, i) => {
     const round = Math.floor(i / k);
     const t = round % 2 === 0 ? i % k : k - 1 - (i % k);
@@ -239,11 +312,30 @@ function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
     taken.add(idx);
   });
 
-  // 2. Field players by group of their primary field position, strongest first.
+  const posFor = (idx: number): Position => players[idx].positions.find((x) => x !== "GK") ?? "GK";
+
+  // 2. "Play together" groups go in one team: the team of their keeper, else the smallest/weakest team.
+  const groupIds = [...new Set([...group].filter((g) => g !== -1))];
+  for (const g of groupIds) {
+    const membersIdx = [...group.keys()].filter((i) => group[i] === g && !taken.has(i));
+    if (membersIdx.length === 0) continue;
+    const placed = teams.findIndex((t) => t.some((a) => group[a.idx] === g));
+    const target =
+      placed >= 0
+        ? placed
+        : teams
+            .map((t, i) => ({ i, size: t.length, sum: teamSum(t) + jitter() }))
+            .sort((a, b) => a.size - b.size || a.sum - b.sum)[0].i;
+    for (const idx of membersIdx) {
+      teams[target].push({ idx, pos: posFor(idx) });
+      taken.add(idx);
+    }
+  }
+
+  // 3. Field players by group of their primary field position, strongest first.
   const rest = players
     .map((p, idx) => {
-      const field = p.positions.find((x) => x !== "GK");
-      const pos: Position = taken.has(idx) ? "GK" : field ?? "GK";
+      const pos = posFor(idx);
       return { idx, pos, score: scoreAt(p, pos) + jitter() };
     })
     .filter(({ idx }) => !taken.has(idx));
@@ -254,7 +346,7 @@ function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
     for (const r of pool) {
       // Smallest team first; among those, the weakest (sum of scores), direction alternates.
       const candidates = teams
-        .map((t, i) => ({ i, size: t.length, sum: t.reduce((s, a) => s + scoreAt(players[a.idx], a.pos), 0) }))
+        .map((t, i) => ({ i, size: t.length, sum: teamSum(t) }))
         .sort((a, b) => a.size - b.size || (forward ? a.sum - b.sum : b.sum - a.sum) || a.i - b.i);
       teams[candidates[0].i].push({ idx: r.idx, pos: r.pos });
       forward = !forward;

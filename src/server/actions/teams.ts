@@ -20,10 +20,10 @@ const canBuild = (status: string) => status === "OPEN" || status === "DRAFT" || 
 function load(tournamentId: number) {
   const t = getTournament(tournamentId);
   if (!t || !canBuild(t.status)) return null;
-  const { input } = builderPlayers(tournamentId);
+  const { input, together } = builderPlayers(tournamentId);
   const memberIds = input.flatMap((p) => (p.memberId ? [p.memberId] : []));
   // Social ratings stay on the server; only team-level morale leaves it.
-  return { t, input, social: socialLookupFor(memberIds), lastWeek: lastWeekPairs(t) };
+  return { t, input, social: socialLookupFor(memberIds), lastWeek: lastWeekPairs(t), together };
 }
 
 const planSchema = z
@@ -48,6 +48,7 @@ export async function generateTeams(
     seed: Math.trunc(seed) >>> 0,
     social: ctx.social,
     lastWeekPairs: ctx.lastWeek,
+    togetherPairs: ctx.together,
   });
   return {
     ok: true,
@@ -74,7 +75,7 @@ export async function evaluateTeams(tournamentId: number, plan: TeamPlan[]): Pro
   if (!parsed.success) return { error: "notAllowed" };
   const ctx = load(tournamentId);
   if (!ctx || !checkPlan(parsed.data, ctx.input, false)) return { error: "notAllowed" };
-  const ev = evaluate(ctx.input, parsed.data, { social: ctx.social, lastWeekPairs: ctx.lastWeek });
+  const ev = evaluate(ctx.input, parsed.data, { social: ctx.social, lastWeekPairs: ctx.lastWeek, togetherPairs: ctx.together });
   return { ok: true, stats: ev.stats.map(publicStats), cost: ev.cost };
 }
 
@@ -100,7 +101,7 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
   if (new Set(parsed.data.teams.map((t) => t.color)).size !== plan.length) return { error: "teamColorsTwice" };
   if (plan.some((t) => t.length === 0)) return { error: "teamsIncomplete" };
 
-  const ev = evaluate(ctx.input, plan, { social: ctx.social, lastWeekPairs: ctx.lastWeek });
+  const ev = evaluate(ctx.input, plan, { social: ctx.social, lastWeekPairs: ctx.lastWeek, togetherPairs: ctx.together });
   const byId = new Map(ctx.input.map((p) => [p.id, p]));
   if (!parsed.data.publish && ctx.t.status === "PUBLISHED") return { error: "notAllowed" };
   const status = parsed.data.publish ? "PUBLISHED" : ctx.t.status;

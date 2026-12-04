@@ -109,7 +109,9 @@
     "endBeforeStart": "Das Ende muss nach dem Beginn liegen.",
     "teamsTooFew": "Nicht genug Spieler für so viele Teams (mindestens 2 pro Team).",
     "teamsIncomplete": "Jeder Spieler muss in genau einem Team sein, und kein Team darf leer sein.",
-    "teamColorsTwice": "Jedes Team braucht eine eigene Trikotfarbe."
+    "teamColorsTwice": "Jedes Team braucht eine eigene Trikotfarbe.",
+    "groupSame": "Die beiden sind schon in derselben Gruppe.",
+    "groupTooBig": "Eine Gruppe hat höchstens 4 Spieler."
   },
   "card": {
     "provisional": "vorläufig"
@@ -269,7 +271,22 @@
     "yourTeam": "Du spielst im Team {team}",
     "teamPower": "Stärke {value}",
     "makeTeams": "Teams einteilen",
-    "teamsDraft": "Der Admin teilt gerade die Teams ein. Sie erscheinen hier, sobald sie veröffentlicht sind."
+    "teamsDraft": "Der Admin teilt gerade die Teams ein. Sie erscheinen hier, sobald sie veröffentlicht sind.",
+    "togetherTitle": "Möchte zusammen spielen mit",
+    "togetherNone": "Du hast noch niemanden gewählt.",
+    "togetherAdd": "Spieler wählen…",
+    "togetherAddButton": "Hinzufügen",
+    "togetherLeave": "Gruppe verlassen",
+    "togetherFull": "Die Gruppe ist mit {max} Spielern voll.",
+    "togetherHint": "Höchstens {max} Spieler pro Gruppe. In diesem Turnier gilt, dass ihr euch gegenseitig die beste Sozialbewertung gebt, und die Einteilung versucht, die ganze Gruppe in ein Team zu setzen (nicht garantiert, wenn das die Stärke zu sehr verschiebt). Alle sehen die Gruppen.",
+    "togetherWith": "Möchte zusammen spielen mit: {names}",
+    "groupsTitle": "Gruppen, die zusammen spielen möchten",
+    "removeFromGroup": "{name} aus der Gruppe nehmen",
+    "adminTogetherTitle": "Zusammen-spielen-Gruppen (Admins können jeden verbinden oder trennen)",
+    "adminTogetherPlayer": "Spieler…",
+    "adminTogetherOther": "Spielt zusammen mit…",
+    "adminTogetherWith": "zusammen mit",
+    "adminTogetherJoin": "Verbinden"
   },
   "season": {
     "title": "Saison",
@@ -378,6 +395,9 @@
     "offenseShort": "Angriff",
     "moraleShort": "Geist",
     "openProfile": "Profil von {name} ansehen",
-    "swapsWith": "das andere Team wird {color}"
+    "swapsWith": "das andere Team wird {color}",
+    "groupsSplit": "Getrennte Gruppen: {groups}",
+    "groupsKept": "Alle Gruppen sind jeweils in einem Team.",
+    "groupTitle": "Möchte zusammen spielen"
   }
 }
