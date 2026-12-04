@@ -390,28 +390,36 @@ export function TeamBuilder({
                   overClassName={draggedTeam !== idx ? "ring-4 ring-pitch-600/60" : ""}
                 >
                   <div className={`flex items-center justify-between gap-2 px-3 py-2 ${style.strip} ${style.text}`}>
-                    <h2 className="font-semibold">{t("teamName", { color: tc(team.color) })}</h2>
+                    {/* The visible name sets the width; a transparent native select on top opens the color list. */}
+                    <h2 className="relative min-w-0 rounded-md px-1 -ml-1 font-semibold hover:bg-black/10 has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-current">
+                      <span aria-hidden className="pointer-events-none whitespace-nowrap">
+                        {t("teamName", { color: tc(team.color) })} <span className="text-xs">▾</span>
+                      </span>
+                      <select
+                        value={team.color}
+                        onChange={(e) => setColor(idx, e.target.value as TeamColor)}
+                        aria-label={t("color")}
+                        title={t("color")}
+                        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+                      >
+                        {COLORS.map((c) => {
+                          const owner = teams.findIndex((other) => other.color === c);
+                          return (
+                            <option key={c} value={c}>
+                              {t("teamName", { color: tc(c) })}
+                              {owner >= 0 && owner !== idx ? ` ⇄ ${t("swapsWith", { color: tc(team.color) })}` : ""}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </h2>
                     {s && (
-                      <span className="text-xs opacity-90">
+                      <span className="whitespace-nowrap text-xs opacity-90">
                         {t("playersN", { count: s.size })} · Ø {fmt(s.avgTotal)}
                       </span>
                     )}
                   </div>
                   <div className="space-y-2 p-3">
-                    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={t("color")}>
-                      {COLORS.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          role="radio"
-                          aria-checked={team.color === c}
-                          aria-label={tc(c)}
-                          title={tc(c)}
-                          onClick={() => setColor(idx, c)}
-                          className={`h-5 w-5 rounded-full border-2 ${COLOR_STYLE[c].swatch} ${team.color === c ? "ring-2 ring-pitch-600 ring-offset-1" : ""}`}
-                        />
-                      ))}
-                    </div>
                     {s && (
                       <TeamMetrics
                         power={{ value: s.powerPer8, avg: avgPower }}

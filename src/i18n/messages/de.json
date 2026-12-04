@@ -377,6 +377,7 @@
     "defenseShort": "Abwehr",
     "offenseShort": "Angriff",
     "moraleShort": "Geist",
-    "openProfile": "Profil von {name} ansehen"
+    "openProfile": "Profil von {name} ansehen",
+    "swapsWith": "das andere Team wird {color}"
   }
 }

@@ -377,6 +377,7 @@
     "defenseShort": "Thủ",
     "offenseShort": "Công",
     "moraleShort": "Tinh thần",
-    "openProfile": "Xem hồ sơ của {name}"
+    "openProfile": "Xem hồ sơ của {name}",
+    "swapsWith": "đội đó đổi sang {color}"
   }
 }
