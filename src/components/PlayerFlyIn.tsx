@@ -122,6 +122,9 @@ function Fact({ label, value }: { label: string; value: number | null }) {
   );
 }
 
+/** Opens the fly-in from any element; null outside a PlayerFlyInProvider (e.g. public pages). */
+export const usePlayerFlyIn = () => useContext(FlyInContext);
+
 /** A player's name that opens the fly-in. */
 export function PlayerFlyInTrigger({
   id,

@@ -7,6 +7,7 @@ import { FormationBoard } from "@/components/FormationBoard";
 import { ShareButton } from "@/components/ShareButton";
 import { COLOR_STYLE } from "@/components/teamColors";
 import { TeamDot } from "@/components/TeamDot";
+import { PlayerFlyInProvider } from "@/components/PlayerFlyIn";
 
 /** A team's formation: everyone can see it; the team's LEADs and admins can edit it. */
 export default async function TeamPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -61,7 +62,10 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
                   when: f.updatedAt ? format.dateTime(f.updatedAt, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "",
                 })}
           </p>
-          <FormationBoard teamId={f.teamId} players={f.players} lineup={f.lineup} version={f.version} isProposal={f.isProposal} canEdit={canEdit} />
+          <PlayerFlyInProvider meId={me.id}>
+            <FormationBoard teamId={f.teamId} players={f.players} lineup={f.lineup} version={f.version} isProposal={f.isProposal} canEdit={canEdit} />
+          </PlayerFlyInProvider>
+          <p className="text-xs text-slate-500">{t("formation.viewHint")}</p>
           {!canEdit && mine && f.status !== "CLOSED" && <p className="text-xs text-slate-500">{t("formation.whoEdits")}</p>}
         </div>
       </section>

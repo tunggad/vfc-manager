@@ -510,8 +510,8 @@
     "template": "System",
     "custom": "Frei",
     "auto": "Automatischer Vorschlag",
-    "hint": "Spieler auf Positionen ziehen, auf die Bank oder zurück, oder auf einen anderen Spieler ziehen, um zu tauschen. Oder Spieler antippen und dann das Ziel antippen.",
-    "hintCustom": "Freies System: Spieler an jede Stelle des Platzes ziehen (oder Spieler und dann den Platz antippen). Höchstens 8 auf dem Platz.",
+    "hint": "Spieler auf Positionen ziehen, auf die Bank oder zurück, oder auf einen anderen Spieler ziehen, um zu tauschen. Oder ⇄ am Spieler antippen und dann das Ziel. Karte antippen öffnet das Profil.",
+    "hintCustom": "Freies System: Spieler an jede Stelle des Platzes ziehen (oder ⇄ und dann den Platz antippen). Höchstens 8 auf dem Platz. Karte antippen öffnet das Profil.",
     "notFull": "Erst {n} Spieler auf dem Platz.",
     "bench": "Bank ({count})",
     "benchEmpty": "Niemand auf der Bank.",
@@ -521,6 +521,8 @@
     "edit": "Aufstellung ändern",
     "reset": "Zurück zum Vorschlag",
     "resetConfirm": "Gespeicherte Aufstellung löschen und den automatischen Vorschlag verwenden?",
-    "open": "Aufstellung"
+    "open": "Aufstellung",
+    "pick": "Zum Verschieben auswählen",
+    "viewHint": "Spielerkarte antippen öffnet das Profil."
   }
 }

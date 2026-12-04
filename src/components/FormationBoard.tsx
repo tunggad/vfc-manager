@@ -35,8 +35,10 @@ import {
 import { saveFormation } from "@/server/actions/formations";
 import { CompactCard, EmptySlot, Pitch, PitchSpot, type CompactPlayer } from "./Pitch";
 import { FormError } from "./FormError";
+import { usePlayerFlyIn } from "./PlayerFlyIn";
 
 export type BoardPlayer = LineupPlayer & {
+  memberId: number | null;
   name: string;
   shortName: string;
   shirtNumber: number | null;
@@ -176,12 +178,16 @@ export function FormationBoard({ teamId, players, lineup: saved, version, isProp
               <EditableCard
                 id={sp.id}
                 dropId={sp.slot !== undefined ? `slot:${sp.slot}` : `p:${sp.id}`}
+                memberId={byId.get(sp.id)!.memberId}
                 selected={selected === sp.id}
-                onTap={() => (selected === null ? setSelected(sp.id) : selected === sp.id ? setSelected(null) : apply(selected, { kind: "player", id: sp.id }))}
+                picking={selected !== null && selected !== sp.id}
+                onPick={() => setSelected(selected === sp.id ? null : sp.id)}
+                onTarget={() => selected !== null && apply(selected, { kind: "player", id: sp.id })}
+                pickLabel={t("pick")}
                 p={card(sp.id, sp.slot)}
               />
             ) : (
-              <CompactCard p={card(sp.id, sp.slot)} warn={card(sp.id, sp.slot).warn} />
+              <ViewCard p={card(sp.id, sp.slot)} memberId={byId.get(sp.id)!.memberId} warn={card(sp.id, sp.slot).warn} />
             )}
           </PitchSpot>
         ))}
@@ -194,13 +200,17 @@ export function FormationBoard({ teamId, players, lineup: saved, version, isProp
               key={id}
               id={id}
               dropId={`p:${id}`}
+              memberId={byId.get(id)!.memberId}
               selected={selected === id}
+              picking={selected !== null && selected !== id}
               dimmed={dragging === id}
-              onTap={() => (selected === null ? setSelected(id) : selected === id ? setSelected(null) : apply(selected, { kind: "player", id }))}
+              onPick={() => setSelected(selected === id ? null : id)}
+              onTarget={() => selected !== null && apply(selected, { kind: "player", id })}
+              pickLabel={t("pick")}
               p={card(id)}
             />
           ) : (
-            <CompactCard key={id} p={card(id)} />
+            <ViewCard key={id} p={card(id)} memberId={byId.get(id)!.memberId} />
           ),
         )}
       </BenchArea>
@@ -342,38 +352,81 @@ function SlotDrop({ id, onTap, children }: { id: string; onTap: () => void; chil
   );
 }
 
+/** Read-only card: opens the player's profile (members only, when a profile layer is available). */
+function ViewCard({ p, memberId, warn }: { p: CompactPlayer; memberId: number | null; warn?: string }) {
+  const flyIn = usePlayerFlyIn();
+  if (!flyIn || memberId === null) return <CompactCard p={p} warn={warn} />;
+  return (
+    <button type="button" onClick={() => flyIn.open(memberId, p.name)} aria-label={p.name} className="block rounded-lg transition hover:scale-105">
+      <CompactCard p={p} warn={warn} />
+    </button>
+  );
+}
+
+/**
+ * Card in edit mode: drag it anywhere; tap it to open the profile, or tap ⇄ to pick it for a
+ * move and then tap the target. While a player is picked, tapping a card moves there.
+ */
 function EditableCard({
   id,
   dropId,
   p,
+  memberId,
   selected,
+  picking,
   dimmed,
-  onTap,
+  onPick,
+  onTarget,
+  pickLabel,
 }: {
   id: number;
   dropId: string;
   p: CompactPlayer & { warn?: string };
+  memberId: number | null;
   selected: boolean;
+  /** Some player is picked for a tap move. */
+  picking: boolean;
   dimmed?: boolean;
-  onTap: () => void;
+  onPick: () => void;
+  onTarget: () => void;
+  pickLabel: string;
 }) {
   const drag = useDraggable({ id: `d:${id}` });
   const drop = useDroppable({ id: dropId });
+  const flyIn = usePlayerFlyIn();
   return (
-    <button
-      type="button"
+    <div
       ref={(el) => {
         drag.setNodeRef(el);
         drop.setNodeRef(el);
       }}
       {...drag.attributes}
       {...drag.listeners}
-      onClick={onTap}
-      aria-pressed={selected}
-      aria-label={p.name}
-      className={`block touch-none rounded-lg ${dimmed ? "opacity-30" : ""} ${drop.isOver ? "scale-110 ring-2 ring-yellow-300" : ""}`}
+      className={`relative touch-none rounded-lg ${dimmed ? "opacity-30" : ""} ${drop.isOver ? "scale-110 ring-2 ring-yellow-300" : ""}`}
     >
-      <CompactCard p={p} warn={p.warn} highlight={selected} />
-    </button>
+      <button
+        type="button"
+        className="block rounded-lg"
+        aria-label={p.name}
+        onClick={() => {
+          if (picking) onTarget();
+          else if (flyIn && memberId !== null) flyIn.open(memberId, p.name);
+          else onPick();
+        }}
+      >
+        <CompactCard p={p} warn={p.warn} highlight={selected} />
+      </button>
+      <button
+        type="button"
+        onClick={onPick}
+        aria-pressed={selected}
+        aria-label={`${pickLabel}: ${p.name}`}
+        className={`absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold shadow ring-1 ${
+          selected ? "bg-yellow-300 text-slate-900 ring-yellow-500" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-100"
+        }`}
+      >
+        ⇄
+      </button>
+    </div>
   );
 }
