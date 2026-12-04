@@ -385,6 +385,7 @@ export function TeamBuilder({
 
           <p className="text-sm text-slate-500">{t("dragHint")}</p>
           <p className="text-sm text-slate-500">{t("linesHint")}</p>
+          {hasGroups && <p className="text-sm text-slate-500">{t("groupsIntro")}</p>}
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {teams.map((team, idx) => {
               const s = stats?.stats[idx];

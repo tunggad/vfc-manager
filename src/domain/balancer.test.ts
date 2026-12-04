@@ -75,9 +75,10 @@ describe("evaluate", () => {
       social: () => 5,
     });
     expect(stats[0].avgTotal).toBe(5);
-    expect(stats[0].morale).toBe(10);
+    expect(stats[0].morale).toBe(6.625); // 2 ratings of 5 + 6 neutral
     // ¾·(4+6) + ¼·2·10
-    expect(stats[0].power).toBeCloseTo(12.5);
+    // ¾·(4+6) + ¼·2·6.625
+    expect(stats[0].power).toBeCloseTo(10.8125);
     expect(stats[0].groups.GK).toBe(1);
     expect(stats[0].groups.DEF).toBe(1);
     expect(stats[0].leads).toBe(1);
@@ -158,8 +159,9 @@ describe("balance", () => {
     const social = (a: number, b: number) => (bad(a) && bad(b) ? 1 : undefined);
     const [best] = balance(players, 4, { seed: 4, social });
     for (const t of best.teams) expect(t.filter((a) => bad(a.playerId)).length).toBeLessThanOrEqual(3);
-    const morale = best.stats.map((s) => s.morale!);
-    expect(Math.max(...morale) - Math.min(...morale)).toBeLessThan(0.8);
+    // Low team spirit is made up for by stronger players, so strength stays even.
+    const p8 = best.stats.map((s) => s.powerPer8);
+    expect(Math.max(...p8) - Math.min(...p8)).toBeLessThan(1);
   });
 
   it("avoids last week's teammates when δ is high", () => {
@@ -183,16 +185,16 @@ describe("balance", () => {
     for (const g of groups) expect(new Set(g.map((id) => teamOf.get(id))).size).toBe(1);
     const p8 = best.stats.map((s) => s.powerPer8);
     expect(Math.max(...p8) - Math.min(...p8)).toBeLessThan(1.5);
-    // morale: a team of 8 with one together pair (both directions 5 instead of 3) is above neutral
+    // morale: a together pair counts as two given ratings of 5
     const one: BalancePlayer[] = [1, 2, 3, 4].map((id) => ({ id, memberId: null, positions: ["ST"], scores: { ST: 6 }, isLead: false }));
     const ev = evaluate(one, [one.map((p) => ({ playerId: p.id, position: "ST" as const }))], { togetherPairs: new Set(["1-2"]) });
-    // 12 ordered pairs, 2 of them 5 → mean 3 + 4/12 → 1 + 9·(2+1/3)/4
-    expect(ev.stats[0].morale).toBeCloseTo(1 + (9 * (2 + 1 / 3)) / 4);
+    // M = (10 + 18) / (2 + 6) = 3.5
+    expect(ev.stats[0].morale).toBeCloseTo(6.625);
   });
 
-  it("keeps a group with two goalkeepers together when there is a spare keeper", () => {
-    // 6 GK-capable players for 5 teams. Without a spare, a team without GK (γ) costs more than splitting.
-    const players = squad(40, 6, 23);
+  it("keeps a group with two goalkeepers together, even if a team then has no goalkeeper", () => {
+    // exactly 5 GK-capable players for 5 teams
+    const players = squad(40, 5, 23);
     // player 1 is GK-only, player 2 is GK/CB: both would be keepers without the wish
     const pairs = new Set([pairKey(1, 2), pairKey(1, 20), pairKey(2, 20)]);
     for (const seed of [1, 2, 3]) {

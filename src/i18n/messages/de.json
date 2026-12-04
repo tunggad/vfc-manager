@@ -278,7 +278,7 @@
     "togetherAddButton": "Hinzufügen",
     "togetherLeave": "Gruppe verlassen",
     "togetherFull": "Die Gruppe ist mit {max} Spielern voll.",
-    "togetherHint": "Höchstens {max} Spieler pro Gruppe. In diesem Turnier gilt, dass ihr euch gegenseitig die beste Sozialbewertung gebt, und die Einteilung versucht, die ganze Gruppe in ein Team zu setzen (nicht garantiert, wenn das die Stärke zu sehr verschiebt). Alle sehen die Gruppen.",
+    "togetherHint": "Höchstens {max} Spieler pro Gruppe. In diesem Turnier gilt, dass ihr euch gegenseitig die beste Sozialbewertung gebt, und bei der Einteilung kommt die ganze Gruppe immer ins selbe Team. Der Admin entscheidet zuletzt und kann eine Gruppe bei Bedarf trennen. Alle sehen die Gruppen.",
     "togetherWith": "Möchte zusammen spielen mit: {names}",
     "groupsTitle": "Gruppen, die zusammen spielen möchten",
     "removeFromGroup": "{name} aus der Gruppe nehmen",
@@ -396,8 +396,9 @@
     "moraleShort": "Geist",
     "openProfile": "Profil von {name} ansehen",
     "swapsWith": "das andere Team wird {color}",
-    "groupsSplit": "Getrennte Gruppen: {groups}",
+    "groupsSplit": "Getrennte Gruppen: {groups}. Erlaubt, der Admin entscheidet.",
     "groupsKept": "Alle Gruppen sind jeweils in einem Team.",
-    "groupTitle": "Möchte zusammen spielen"
+    "groupTitle": "Möchte zusammen spielen",
+    "groupsIntro": "Gruppen, die zusammen spielen möchten (🔗), kommen immer ins selbe Team, auch wenn dadurch einem Team ein Torwart fehlt. Der Admin kann sie bei Bedarf per Drag & Drop trennen."
   }
 }

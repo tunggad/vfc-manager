@@ -278,7 +278,7 @@
     "togetherAddButton": "Thêm",
     "togetherLeave": "Rời nhóm",
     "togetherFull": "Nhóm đã đủ {max} người.",
-    "togetherHint": "Tối đa {max} người mỗi nhóm. Trong giải này, các bạn được tính là cho nhau điểm xã hội cao nhất, và khi chia đội hệ thống cố gắng xếp cả nhóm vào cùng một đội (không đảm bảo nếu làm lệch sức mạnh quá nhiều). Mọi người đều thấy nhóm.",
+    "togetherHint": "Tối đa {max} người mỗi nhóm. Trong giải này, các bạn được tính là cho nhau điểm xã hội cao nhất, và khi chia đội cả nhóm luôn được xếp vào cùng một đội. Admin có quyền quyết định cuối cùng và có thể tách nhóm khi cần. Mọi người đều thấy nhóm.",
     "togetherWith": "Muốn chơi cùng: {names}",
     "groupsTitle": "Nhóm muốn chơi cùng đội",
     "removeFromGroup": "Bỏ {name} khỏi nhóm",
@@ -396,8 +396,9 @@
     "moraleShort": "Tinh thần",
     "openProfile": "Xem hồ sơ của {name}",
     "swapsWith": "đội đó đổi sang {color}",
-    "groupsSplit": "Nhóm chơi cùng bị tách: {groups}",
+    "groupsSplit": "Nhóm chơi cùng đang bị tách: {groups}. Được phép, admin quyết định cuối cùng.",
     "groupsKept": "Các nhóm chơi cùng đều cùng đội.",
-    "groupTitle": "Nhóm muốn chơi cùng đội"
+    "groupTitle": "Nhóm muốn chơi cùng đội",
+    "groupsIntro": "Các nhóm muốn chơi cùng (🔗) luôn được xếp cùng đội, kể cả khi một đội vì thế thiếu thủ môn. Admin có thể tách bằng cách kéo thả nếu cần."
   }
 }

@@ -10,10 +10,11 @@
  * Cost = α·stddev(power per 8) + β·position spread + γ·teams without GK
  *      + δ·pairs who were teammates last week + ε·teams without a LEAD
  *      + ζ·players on their secondary position
- *      + η·"play together" pairs split over different teams
+ *      + η·"play together" pairs split over different teams (η is huge: groups stay together;
+ *        only the admin can split them by hand in the team builder)
  */
 import type { Position } from "./positions";
-import { MORALE_WEIGHT, SCORE_WEIGHT, DEFAULT_SOCIAL } from "./team";
+import { MORALE_WEIGHT, SCORE_WEIGHT, moraleFrom } from "./team";
 import type { Lines } from "./strength";
 
 export const GROUPS = ["GK", "DEF", "WIDE", "MID", "ATT"] as const;
@@ -47,7 +48,7 @@ export type BalanceWeights = {
   zeta: number;
   eta: number;
 };
-export const DEFAULT_BALANCE_WEIGHTS: BalanceWeights = { alpha: 1, beta: 2, gamma: 10, delta: 0.2, epsilon: 3, zeta: 0.3, eta: 1 };
+export const DEFAULT_BALANCE_WEIGHTS: BalanceWeights = { alpha: 1, beta: 2, gamma: 10, delta: 0.2, epsilon: 3, zeta: 0.3, eta: 1000 };
 
 export type BalanceOptions = {
   seed?: number;
@@ -61,7 +62,8 @@ export type BalanceOptions = {
   lastWeekPairs?: Set<string>;
   /**
    * Player-id pairs ("a-b" with a<b) who asked to play together. They count as rating each
-   * other 5 (social), and splitting them costs η per pair.
+   * other 5 (social), and splitting them costs η per pair (more than anything else, so the
+   * balancer never splits a group).
    */
   togetherPairs?: Set<string>;
 };
@@ -123,7 +125,8 @@ export function mulberry32(seed: number) {
 /** Pre-computed lookups for fast evaluation (index-based). */
 class Model {
   readonly n: number;
-  readonly social: Float64Array; // n×n, s(i→j); default 3
+  readonly social: Float64Array; // n×n, s(i→j) when given, else 0
+  readonly given: Uint8Array; // n×n, 1 when s(i→j) exists
   readonly lastWeek: Uint8Array; // n×n
   readonly together: Uint8Array; // n×n
   readonly togetherTotal: number; // number of together pairs (a<b)
@@ -135,7 +138,8 @@ class Model {
   ) {
     const n = (this.n = players.length);
     players.forEach((p, i) => this.index.set(p.id, i));
-    this.social = new Float64Array(n * n).fill(DEFAULT_SOCIAL);
+    this.social = new Float64Array(n * n);
+    this.given = new Uint8Array(n * n);
     this.lastWeek = new Uint8Array(n * n);
     this.together = new Uint8Array(n * n);
     let togetherTotal = 0;
@@ -145,6 +149,7 @@ class Model {
         if (opts.togetherPairs?.has(pairKey(players[i].id, players[j].id))) {
           this.together[i * n + j] = 1;
           this.social[i * n + j] = 5;
+          this.given[i * n + j] = 1;
           if (i < j) togetherTotal++;
           continue;
         }
@@ -152,7 +157,10 @@ class Model {
         const b = players[j].memberId;
         if (a === null || b === null) continue;
         const s = opts.social?.(a, b);
-        if (s !== undefined) this.social[i * n + j] = s;
+        if (s !== undefined) {
+          this.social[i * n + j] = s;
+          this.given[i * n + j] = 1;
+        }
         if (opts.lastWeekPairs?.has(pairKey(a, b))) this.lastWeek[i * n + j] = 1;
       }
     this.togetherTotal = togetherTotal;
@@ -163,6 +171,7 @@ class Model {
     let sum = 0;
     let leads = 0;
     let social = 0;
+    let given = 0;
     let pairs = 0;
     let lastWeek = 0;
     let together = 0;
@@ -182,6 +191,7 @@ class Model {
       for (const b of team)
         if (a.idx !== b.idx) {
           social += this.social[a.idx * n + b.idx];
+          given += this.given[a.idx * n + b.idx];
           pairs++;
           if (a.idx < b.idx) {
             lastWeek += this.lastWeek[a.idx * n + b.idx];
@@ -190,7 +200,7 @@ class Model {
         }
     }
     const size = team.length;
-    const morale = pairs ? 1 + (9 * (social / pairs - 1)) / 4 : undefined;
+    const morale = pairs ? moraleFrom(social, given) : undefined;
     const power = SCORE_WEIGHT * sum + MORALE_WEIGHT * size * (morale ?? 5.5);
     return {
       size,
@@ -283,7 +293,8 @@ function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
   const teamSum = (t: Slot[]) => t.reduce((s, a) => s + scoreAt(players[a.idx], a.pos), 0);
 
   // 1. Goalkeepers, best first, one per team (snake by GK score).
-  //    At most one keeper per "play together" group, so the group can stay in one team.
+  //    At most one keeper per "play together" group: a group always stays in one team, even if
+  //    that leaves another team without a goalkeeper.
   const gkCapable = players
     .map((p, idx) => ({ p, idx }))
     .filter(({ p }) => p.positions.includes("GK"))
@@ -292,18 +303,14 @@ function initialSplit(model: Model, k: number, rnd: () => number): Slot[][] {
   // GK-only players first, so dual-role players stay available for the field.
   const ordered = [...gkCapable.filter(({ p }) => p.positions.length === 1), ...gkCapable.filter(({ p }) => p.positions.length > 1)];
   const chosen: typeof ordered = [];
-  const skipped: typeof ordered = [];
   const groupsWithKeeper = new Set<number>();
   for (const c of ordered) {
     if (chosen.length >= k) break;
     const g = group[c.idx];
-    if (g !== -1 && groupsWithKeeper.has(g)) skipped.push(c);
-    else {
-      chosen.push(c);
-      if (g !== -1) groupsWithKeeper.add(g);
-    }
+    if (g !== -1 && groupsWithKeeper.has(g)) continue;
+    chosen.push(c);
+    if (g !== -1) groupsWithKeeper.add(g);
   }
-  chosen.push(...skipped.slice(0, k - chosen.length));
   const keepers = chosen.sort((a, b) => scoreAt(b.p, "GK") - scoreAt(a.p, "GK"));
   keepers.forEach(({ idx }, i) => {
     const round = Math.floor(i / k);
