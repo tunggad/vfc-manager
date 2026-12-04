@@ -366,6 +366,13 @@
     "fewLeads": "Nur {leads} LEAD für {teams} Teams.",
     "dragHint": "Spieler auf einen Spieler eines anderen Teams ziehen, um zu tauschen, oder auf ein Team, um ihn zu verschieben. Auf dem Handy: gedrückt halten und ziehen. Antippen von zwei Spielern tauscht ebenfalls.",
     "dropToUnassign": "Hier ablegen, um den Spieler aus dem Team zu nehmen.",
-    "dragHandle": "{name} ziehen"
+    "dragHandle": "{name} ziehen",
+    "defense": "Abwehr",
+    "offense": "Angriff",
+    "moraleGood": "gut",
+    "moraleOk": "normal",
+    "moraleLow": "niedrig",
+    "moraleNone": "unter 4 Spieler",
+    "linesHint": "Abwehr / Angriff: Summe der Abwehr- bzw. Angriffswerte der Spieler (je 1–10, auf 8 Spieler umgerechnet). Kleine grüne/rote Zahl: über/unter dem Schnitt der Teams."
   }
 }

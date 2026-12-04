@@ -115,6 +115,8 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
           color: team.color,
           power: s.power,
           avgTotal: s.avgTotal,
+          defense: s.defense,
+          offense: s.offense,
           morale: s.size >= MORALE_MIN_TEAM && s.morale !== undefined ? s.morale : null,
         })
         .returning({ id: teams.id })

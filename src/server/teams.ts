@@ -3,7 +3,8 @@ import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
 import { pairKey, type BalancePlayer, type TeamStats } from "@/domain/balancer";
-import type { Position } from "@/domain/positions";
+import { attrSetFor, type Position } from "@/domain/positions";
+import { playerLines, type Lines } from "@/domain/strength";
 import { getPlayersByIds } from "./players";
 import { getEntries } from "./tournaments";
 
@@ -18,6 +19,8 @@ export type BuilderPlayer = {
   scores: Partial<Record<Position, number>>;
   isLead: boolean;
   isGuest: boolean;
+  /** Defensive/offensive strength per position (1–10). */
+  lines: Partial<Record<Position, Lines>>;
 };
 
 /** Team stats safe to show to admins: morale only for teams of 4+, rounded. */
@@ -41,6 +44,12 @@ export function builderPlayers(tournamentId: number): { players: BuilderPlayer[]
     const scores: Partial<Record<Position, number>> = {};
     if (v) for (const s of v.scores) if (s.total !== undefined) scores[s.position] = s.total;
     if (e.isGuest && e.positions[0]) scores[e.positions[0]] = e.guestLevel ?? 5;
+    // Guests have no attributes: their level counts for both.
+    const lines: Partial<Record<Position, Lines>> = {};
+    for (const pos of e.positions) {
+      const l = v ? playerLines(v.attributes[attrSetFor(pos)], pos) : undefined;
+      if (l) lines[pos] = l;
+    }
     return {
       id: e.id,
       memberId: e.memberId,
@@ -50,11 +59,12 @@ export function builderPlayers(tournamentId: number): { players: BuilderPlayer[]
       scores,
       isLead: v?.role === "LEAD",
       isGuest: e.isGuest,
+      lines,
     };
   });
   const input = players
     .filter((p) => p.positions.length > 0)
-    .map(({ id, memberId, positions, scores, isLead }) => ({ id, memberId, positions, scores, isLead }));
+    .map(({ id, memberId, positions, scores, isLead, lines }) => ({ id, memberId, positions, scores, isLead, lines }));
   return { players, input };
 }
 
@@ -89,6 +99,9 @@ export type SavedTeam = {
   power: number;
   avgTotal: number;
   morale: number | null;
+  /** Null for teams saved before these were recorded. */
+  defense: number | null;
+  offense: number | null;
   players: {
     registrationId: number;
     memberId: number | null;
@@ -119,6 +132,8 @@ export function getTeams(tournamentId: number): SavedTeam[] {
     power: t.power,
     avgTotal: t.avgTotal,
     morale: t.morale,
+    defense: t.defense,
+    offense: t.offense,
     players: rows
       .filter((r) => r.teamId === t.id)
       .map((r) => {

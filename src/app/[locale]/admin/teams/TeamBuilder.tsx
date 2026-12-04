@@ -25,6 +25,7 @@ import type { BuilderPlayer, PublicStats } from "@/server/teams";
 import { ActionButton } from "@/components/ActionButton";
 import { FormError } from "@/components/FormError";
 import { COLORS, COLOR_STYLE } from "@/components/teamColors";
+import { LineMeter, MoraleBadge } from "@/components/TeamMetrics";
 
 export type InitialTeam = { color: TeamColor; players: Assignment[] };
 type Team = InitialTeam;
@@ -35,6 +36,8 @@ const spreadOf = (stats: PublicStats[]) => {
   return p.length ? Math.max(...p) - Math.min(...p) : 0;
 };
 const fmt = (n: number) => n.toFixed(1);
+const rangeOf = (xs: number[]) => (xs.length ? Math.max(...xs) - Math.min(...xs) : 0);
+const avgOf = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 export function TeamBuilder({
   tournamentId,
@@ -256,6 +259,9 @@ export function TeamBuilder({
       />
     );
   };
+  const avgDef = avgOf(stats?.stats.map((x) => x.defense) ?? []);
+  const avgOff = avgOf(stats?.stats.map((x) => x.offense) ?? []);
+  const moraleLabels = { title: t("morale"), good: t("moraleGood"), ok: t("moraleOk"), low: t("moraleLow"), none: t("moraleNone") };
   const draggedPlayer = dragging === null ? undefined : byId.get(dragging);
   const draggedTeam = dragging === null ? -2 : teamOf(dragging);
 
@@ -316,6 +322,12 @@ export function TeamBuilder({
                 {t("spread")}: <strong className="tabular-nums">{fmt(spreadOf(stats.stats))}</strong>
               </span>
             )}
+            {stats && (
+              <span>
+                {t("defense")} Δ <strong className="tabular-nums">{fmt(rangeOf(stats.stats.map((x) => x.defense)))}</strong> · {t("offense")} Δ{" "}
+                <strong className="tabular-nums">{fmt(rangeOf(stats.stats.map((x) => x.offense)))}</strong>
+              </span>
+            )}
             {!enoughLeads && <span className="text-slate-500">{t("fewLeads", { leads: leadCount, teams: teams.length })}</span>}
             <span className="text-slate-500" aria-live="polite">
               {evaluating ? t("calculating") : selected !== null ? t("selectHint") : dirty ? t("unsaved") : notice ?? ""}
@@ -349,6 +361,7 @@ export function TeamBuilder({
           )}
 
           <p className="text-sm text-slate-500">{t("dragHint")}</p>
+          <p className="text-sm text-slate-500">{t("linesHint")}</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {teams.map((team, idx) => {
               const s = stats?.stats[idx];
@@ -389,9 +402,17 @@ export function TeamBuilder({
                       ))}
                     </div>
                     {s && (
+                      <div className="space-y-1.5">
+                        <MoraleBadge value={s.morale} labels={moraleLabels} />
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <LineMeter label={t("defense")} value={s.defense} avg={avgDef} />
+                          <LineMeter label={t("offense")} value={s.offense} avg={avgOff} />
+                        </div>
+                      </div>
+                    )}
+                    {s && (
                       <p className="text-xs text-slate-600">
                         {t("playersN", { count: s.size })} · Ø {fmt(s.avgTotal)}
-                        {s.morale !== null && ` · ${t("morale")} ${fmt(s.morale)}`}
                       </p>
                     )}
                     {s && (

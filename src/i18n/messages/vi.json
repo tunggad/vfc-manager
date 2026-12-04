@@ -366,6 +366,13 @@
     "fewLeads": "Chỉ có {leads} LEAD cho {teams} đội.",
     "dragHint": "Kéo một cầu thủ thả lên người ở đội khác để đổi chỗ, hoặc thả vào đội để chuyển sang. Trên điện thoại: nhấn giữ rồi kéo. Cũng có thể bấm chọn người thứ nhất rồi người thứ hai.",
     "dropToUnassign": "Thả vào đây để bỏ cầu thủ ra khỏi đội.",
-    "dragHandle": "Kéo {name}"
+    "dragHandle": "Kéo {name}",
+    "defense": "Phòng ngự",
+    "offense": "Tấn công",
+    "moraleGood": "tốt",
+    "moraleOk": "bình thường",
+    "moraleLow": "thấp",
+    "moraleNone": "dưới 4 người",
+    "linesHint": "Phòng ngự / tấn công: tổng điểm phòng ngự hoặc tấn công của các cầu thủ (mỗi người 1–10, quy về 8 người). Số nhỏ xanh/đỏ: hơn/kém trung bình các đội."
   }
 }

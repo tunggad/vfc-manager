@@ -13,6 +13,7 @@
  */
 import type { Position } from "./positions";
 import { MORALE_WEIGHT, SCORE_WEIGHT, DEFAULT_SOCIAL } from "./team";
+import type { Lines } from "./strength";
 
 export const GROUPS = ["GK", "DEF", "WIDE", "MID", "ATT"] as const;
 export type Group = (typeof GROUPS)[number];
@@ -29,6 +30,8 @@ export type BalancePlayer = {
   /** Score (1–10) per position; a missing score falls back to the player's best known score, else 5. */
   scores: Partial<Record<Position, number>>;
   isLead: boolean;
+  /** Defensive/offensive strength per position (display only; not part of the cost). Falls back to the position score. */
+  lines?: Partial<Record<Position, Lines>>;
 };
 
 export type Assignment = { playerId: number; position: Position };
@@ -60,6 +63,9 @@ export type TeamStats = {
   leads: number;
   /** Players on their secondary position. */
   offPrimary: number;
+  /** Sum of the players' defensive / offensive strength (1–10 each), scaled to 8 players. */
+  defense: number;
+  offense: number;
 };
 
 export type Proposal = { teams: TeamPlan[]; cost: number; stats: TeamStats[] };
@@ -135,12 +141,17 @@ class Model {
     let pairs = 0;
     let lastWeek = 0;
     let offPrimary = 0;
+    let def = 0;
+    let off = 0;
     const groups: Record<Group, number> = { GK: 0, DEF: 0, WIDE: 0, MID: 0, ATT: 0 };
     for (const a of team) {
       const p = this.players[a.idx];
       sum += scoreAt(p, a.pos);
       if (p.isLead) leads++;
       if (a.pos !== p.positions[0]) offPrimary++;
+      const lines = p.lines?.[a.pos];
+      def += lines?.def ?? scoreAt(p, a.pos);
+      off += lines?.off ?? scoreAt(p, a.pos);
       groups[groupOf(a.pos)]++;
       for (const b of team)
         if (a.idx !== b.idx) {
@@ -161,6 +172,8 @@ class Model {
       groups,
       leads,
       offPrimary,
+      defense: size ? (def * 8) / size : 0,
+      offense: size ? (off * 8) / size : 0,
       lastWeek,
     };
   }

@@ -191,6 +191,9 @@ export const teams = sqliteTable("teams", {
   avgTotal: real("avg_total").notNull(),
   /** Admin-only. Null when the team has fewer than 4 players. */
   morale: real("morale"),
+  /** Defensive / offensive strength, scaled to 8 players. */
+  defense: real("defense"),
+  offense: real("offense"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 
