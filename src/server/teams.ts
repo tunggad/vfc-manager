@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { members, teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
+import { members, teamExtras, teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
 import { pairKey, type BalancePlayer, type TeamStats } from "@/domain/balancer";
 import { attrSetFor, type Position } from "@/domain/positions";
 import { playerLines, type Lines } from "@/domain/strength";
@@ -123,7 +123,13 @@ export type SavedTeam = {
     isGuest: boolean;
     /** Member has the LEAD role (current role, not a snapshot). */
     isLead: boolean;
+    /** Did not show up (confirmed after the matches). */
+    absent: boolean;
   }[];
+  /** Members who played for the team without being in it. */
+  extras: { memberId: number; name: string; shirtNumber: number | null; isLead: boolean }[];
+  /** Real players confirmed by (name), null if not yet. */
+  attendanceBy: number | null;
 };
 
 /** Saved teams of a tournament, in order, with player names. */
@@ -141,6 +147,13 @@ export function getTeams(tournamentId: number): SavedTeam[] {
   const leads = new Set(
     db.select({ id: members.id }).from(members).where(eq(members.role, "LEAD")).all().map((m) => m.id),
   );
+  const extras = db
+    .select({ teamId: teamExtras.teamId, memberId: teamExtras.memberId, name: members.displayName, shirtNumber: members.shirtNumber, role: members.role })
+    .from(teamExtras)
+    .innerJoin(members, eq(members.id, teamExtras.memberId))
+    .where(inArray(teamExtras.teamId, list.map((t) => t.id)))
+    .orderBy(asc(teamExtras.id))
+    .all();
   return list.map((t) => ({
     id: t.id,
     idx: t.idx,
@@ -151,6 +164,10 @@ export function getTeams(tournamentId: number): SavedTeam[] {
     defense: t.defense,
     offense: t.offense,
     finalRank: t.finalRank,
+    attendanceBy: t.attendanceBy,
+    extras: extras
+      .filter((e) => e.teamId === t.id)
+      .map((e) => ({ memberId: e.memberId, name: e.name, shirtNumber: e.shirtNumber, isLead: e.role === "LEAD" })),
     players: rows
       .filter((r) => r.teamId === t.id)
       .map((r) => {
@@ -164,6 +181,7 @@ export function getTeams(tournamentId: number): SavedTeam[] {
           score: r.scoreSnapshot,
           isGuest: e?.isGuest ?? false,
           isLead: r.memberId !== null && leads.has(r.memberId),
+          absent: r.absent,
         };
       }),
   }));

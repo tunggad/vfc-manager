@@ -127,7 +127,10 @@
     "reopenOtherOpen": "Ein anderes Turnier läuft noch.",
     "reopenNotLatest": "Nur das zuletzt beendete Turnier kann wieder geöffnet werden.",
     "formationInvalid": "Ungültige Aufstellung.",
-    "formationConflict": "Jemand anderes hat die Aufstellung gerade gespeichert. Seite neu laden."
+    "formationConflict": "Jemand anderes hat die Aufstellung gerade gespeichert. Seite neu laden.",
+    "attendanceInvalid": "Ungültige Spielerliste.",
+    "attendanceOtherTeam": "Dieses Mitglied hat schon für ein anderes Team gespielt.",
+    "attendanceNotYet": "Erst möglich, wenn alle Spiele des Teams ein Ergebnis haben, und nur vor dem Turnierende."
   },
   "card": {
     "provisional": "vorläufig"
@@ -456,7 +459,7 @@
     "tieHint": "Auf Platz 1 oder 2 herrscht völliger Gleichstand. Der Admin entscheidet und muss eine Begründung angeben (z. B. \"Elfmeterschießen 3:2\"). Sie wird mit der Tabelle angezeigt.",
     "rankNote": "Begründung",
     "rankNotePlaceholder": "z. B. Elfmeterschießen 3:2",
-    "closeHint": "Jedes Mitglied des Siegerteams bekommt +2, des Zweiten +1 Saisonpunkt (Gäste nicht). Das Turnier kann bei Bedarf wieder geöffnet werden.",
+    "closeHint": "Jeder, der für das Siegerteam wirklich gespielt hat, bekommt +2, beim Zweiten +1 Saisonpunkt (Gäste nicht). Das Turnier kann bei Bedarf wieder geöffnet werden.",
     "close": "Turnier beenden & Punkte vergeben",
     "closeConfirm": "Turnier beenden? Sieger: {first}, Zweiter: {second}.",
     "enter": "Ergebnisse eintragen",
@@ -524,5 +527,31 @@
     "open": "Aufstellung",
     "pick": "Zum Verschieben auswählen",
     "viewHint": "Spielerkarte antippen öffnet das Profil."
+  },
+  "attendance": {
+    "title": "Wer wirklich gespielt hat",
+    "intro": "Häkchen bei angemeldeten Spielern entfernen, die nicht gekommen sind, und Mitglieder hinzufügen, die ohne Teamzugehörigkeit mitgespielt haben. Nur wer wirklich gespielt hat, bekommt Saisonpunkte.",
+    "notYet": "Sobald alle Spiele des Teams ein Ergebnis haben, bestätigt der Kapitän (LEAD) des Teams, wer wirklich gespielt hat. Nur diese Spieler bekommen Punkte.",
+    "confirmedBy": "Bestätigt von {name}, {when}.",
+    "notConfirmed": "Noch nicht bestätigt.",
+    "noShows": "Nicht erschienen",
+    "extras": "Zusätzlich gespielt",
+    "whoEdits": "Die Kapitäne (LEAD) des Teams und Admins können das bis zum Turnierende ändern.",
+    "guest": "Gast",
+    "noShow": "fehlt",
+    "noShowShort": "fehlt",
+    "extra": "zusätzlich",
+    "extraShort": "zusätzlich",
+    "removeExtra": "{name} entfernen",
+    "addLabel": "Mitglied hinzufügen, das mitgespielt hat",
+    "choose": "Mitglied wählen…",
+    "add": "Hinzufügen",
+    "count": "{n} Spieler haben gespielt.",
+    "save": "Spieler speichern",
+    "saved": "gespeichert",
+    "statusTitle": "Wer wirklich gespielt hat",
+    "statusConfirmed": "{name} · {absent} fehlten, {extras} zusätzlich",
+    "statusOpen": "nicht bestätigt",
+    "statusHint": "Punkte gibt es nur für Spieler, die wirklich gespielt haben. Ohne Bestätigung gilt die Teamliste."
   }
 }

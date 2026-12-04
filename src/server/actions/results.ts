@@ -4,12 +4,13 @@ import { and, desc, eq, isNotNull, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { auditLog, matches, pointsLedger, seasons, teamPlayers, teams, tournaments } from "@/db/schema";
+import { auditLog, matches, pointsLedger, seasons, teams, tournaments } from "@/db/schema";
 import { closingRows, reversalRows } from "@/domain/ledger";
 import { MATCH_MINUTES_MAX, MATCH_MINUTES_MIN } from "@/domain/schedule";
 import { allPlayed, checkPodium, finalRanks } from "@/domain/standings";
 import { requireMember } from "../auth";
 import { buildSchedule, getMatches, getStandings, hasResults } from "../matches";
+import { actualMembersOf } from "../attendance";
 import { getTournament } from "../tournaments";
 
 type Result = { error?: string; ok?: boolean };
@@ -78,7 +79,7 @@ const closeSchema = z.object({ first: z.number().int(), second: z.number().int()
 
 /**
  * Closes the tournament when all results are in: stores the final places and adds +2 for every
- * member of the winner team and +1 for every member of the runner-up team to the season points.
+ * member who really played for the winner team and +1 for the runner-up team to the season points.
  * If 1st or 2nd place is tied the admin chooses and must write a note (3–300 characters).
  */
 export async function closeTournament(tournamentId: number, input: z.input<typeof closeSchema>): Promise<Result> {
@@ -97,9 +98,8 @@ export async function closeTournament(tournamentId: number, input: z.input<typeo
   if (check.needsNote && note.length < 3) return { error: "rankNoteRequired" };
   const ranks = finalRanks(rows, first, second);
   const db = getDb();
-  const playersOf = (teamId: number) =>
-    db.select({ memberId: teamPlayers.memberId }).from(teamPlayers).where(eq(teamPlayers.teamId, teamId)).all().map((p) => p.memberId);
-  const ledger = closingRows(playersOf(first), playersOf(second));
+  // Only members who really played (no-shows excluded, members added by the LEAD included).
+  const ledger = closingRows(actualMembersOf(first), actualMembersOf(second));
   db.transaction((tx) => {
     for (const [teamId, rank] of ranks) tx.update(teams).set({ finalRank: rank }).where(eq(teams.id, teamId)).run();
     for (const r of ledger) {

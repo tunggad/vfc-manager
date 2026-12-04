@@ -8,6 +8,8 @@ import { ShareButton } from "@/components/ShareButton";
 import { COLOR_STYLE } from "@/components/teamColors";
 import { TeamDot } from "@/components/TeamDot";
 import { PlayerFlyInProvider } from "@/components/PlayerFlyIn";
+import { AttendanceEditor } from "@/components/AttendanceEditor";
+import { getAttendance } from "@/server/attendance";
 
 /** A team's formation: everyone can see it; the team's LEADs and admins can edit it. */
 export default async function TeamPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -23,6 +25,8 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const style = COLOR_STYLE[f.color];
   const mine = f.players.some((p) => p.memberId === me.id);
   const canEdit = canEditFormation(me, f);
+  const attendance = f.status === "LIVE" || f.status === "CLOSED" ? getAttendance(f.teamId, me) : null;
+  const absentNames = attendance?.roster.filter((r) => r.absent).map((r) => r.name) ?? [];
 
   return (
     <div className="space-y-4">
@@ -69,6 +73,39 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
           {!canEdit && mine && f.status !== "CLOSED" && <p className="text-xs text-slate-500">{t("formation.whoEdits")}</p>}
         </div>
       </section>
+      {attendance && (
+        <section className="card space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">{t("attendance.title")}</h2>
+            <p className="text-sm text-slate-500">
+              {attendance.confirmedBy
+                ? t("attendance.confirmedBy", {
+                    name: attendance.confirmedBy,
+                    when: attendance.confirmedAt ? format.dateTime(attendance.confirmedAt, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "",
+                  })
+                : t("attendance.notConfirmed")}
+            </p>
+          </div>
+          {attendance.canEdit ? (
+            <>
+              <p className="text-sm text-slate-600">{t("attendance.intro")}</p>
+              <AttendanceEditor view={attendance} />
+            </>
+          ) : !attendance.complete ? (
+            <p className="text-sm text-slate-600">{t("attendance.notYet")}</p>
+          ) : (
+            <div className="space-y-1 text-sm">
+              <p>
+                <span className="font-medium">{t("attendance.noShows")}:</span> {absentNames.length ? absentNames.join(", ") : "–"}
+              </p>
+              <p>
+                <span className="font-medium">{t("attendance.extras")}:</span> {attendance.extras.length ? attendance.extras.map((e) => e.name).join(", ") : "–"}
+              </p>
+              {attendance.editable && <p className="text-xs text-slate-500">{t("attendance.whoEdits")}</p>}
+            </div>
+          )}
+        </section>
+      )}
       <Link href="/week" className="btn-secondary">← {t("nav.week")}</Link>
     </div>
   );

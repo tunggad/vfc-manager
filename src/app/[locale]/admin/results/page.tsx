@@ -9,6 +9,8 @@ import { allPlayed, podiumOptions } from "@/domain/standings";
 import { ActionButton } from "@/components/ActionButton";
 import { StandingsTable } from "@/components/StandingsTable";
 import { CloseForm, ResultsEditor, ScheduleForm } from "./ResultsForms";
+import { attendanceStatus } from "@/server/attendance";
+import { TeamDot } from "@/components/TeamDot";
 
 export default async function ResultsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -108,6 +110,23 @@ export default async function ResultsPage({ params }: { params: Promise<{ locale
 
       <section className="card space-y-3">
         <h2 className="text-lg font-semibold">{t("results.closeTitle")}</h2>
+        <div className="space-y-1">
+          <p className="text-sm font-medium">{t("attendance.statusTitle")}</p>
+          <ul className="grid gap-1 text-sm sm:grid-cols-2">
+            {attendanceStatus(tournament.id).map((a) => (
+              <li key={a.teamId} className="flex items-center gap-2">
+                <TeamDot color={a.color} />
+                <Link href={`/teams/${a.teamId}`} className="hover:underline">{t(`colors.${a.color}`)}</Link>
+                <span className={a.confirmedBy ? "text-pitch-700" : "text-amber-700"}>
+                  {a.confirmedBy
+                    ? `✓ ${t("attendance.statusConfirmed", { name: a.confirmedBy, absent: a.absent, extras: a.extras })}`
+                    : t("attendance.statusOpen")}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-slate-500">{t("attendance.statusHint")}</p>
+        </div>
         {done ? (
           <CloseForm
             tournamentId={tournament.id}

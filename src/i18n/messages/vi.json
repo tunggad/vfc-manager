@@ -127,7 +127,10 @@
     "reopenOtherOpen": "Đang có giải khác chưa kết thúc.",
     "reopenNotLatest": "Chỉ mở lại được giải kết thúc gần nhất.",
     "formationInvalid": "Đội hình không hợp lệ.",
-    "formationConflict": "Người khác vừa lưu đội hình. Tải lại trang để xem bản mới."
+    "formationConflict": "Người khác vừa lưu đội hình. Tải lại trang để xem bản mới.",
+    "attendanceInvalid": "Danh sách người ra sân không hợp lệ.",
+    "attendanceOtherTeam": "Thành viên này đã ra sân cho đội khác.",
+    "attendanceNotYet": "Chỉ sửa được khi tất cả trận của đội có kết quả và giải chưa kết thúc."
   },
   "card": {
     "provisional": "tạm tính"
@@ -456,7 +459,7 @@
     "tieHint": "Có đội bằng nhau hoàn toàn ở hạng 1 hoặc 2. Admin quyết định thứ hạng và phải ghi lý do (ví dụ \"thắng luân lưu 3–2\"). Ghi chú được hiển thị cùng bảng xếp hạng.",
     "rankNote": "Lý do quyết định",
     "rankNotePlaceholder": "Ví dụ: thắng luân lưu 3–2",
-    "closeHint": "Mỗi thành viên đội vô địch +2 điểm, đội á quân +1 điểm mùa giải (khách không tính). Có thể mở lại giải nếu cần sửa.",
+    "closeHint": "Mỗi người ra sân thực tế của đội vô địch +2 điểm, đội á quân +1 điểm mùa giải (khách không tính). Có thể mở lại giải nếu cần sửa.",
     "close": "Kết thúc giải & cộng điểm",
     "closeConfirm": "Kết thúc giải? Vô địch: {first}, á quân: {second}.",
     "enter": "Nhập kết quả",
@@ -524,5 +527,31 @@
     "open": "Đội hình",
     "pick": "Chọn để di chuyển",
     "viewHint": "Chạm vào thẻ cầu thủ để xem hồ sơ."
+  },
+  "attendance": {
+    "title": "Người ra sân thực tế",
+    "intro": "Bỏ dấu tích người đã đăng ký nhưng không đến, và thêm thành viên đã ra sân dù không có trong đội. Chỉ người ra sân thực tế được cộng điểm mùa giải.",
+    "notYet": "Khi tất cả trận của đội có kết quả, đội trưởng (LEAD) của đội xác nhận người ra sân thực tế. Chỉ người ra sân thực tế được cộng điểm.",
+    "confirmedBy": "Đã xác nhận bởi {name}, {when}.",
+    "notConfirmed": "Chưa xác nhận.",
+    "noShows": "Vắng mặt",
+    "extras": "Ra sân thêm",
+    "whoEdits": "Đội trưởng (LEAD) của đội và admin có thể sửa đến khi giải kết thúc.",
+    "guest": "Khách",
+    "noShow": "vắng",
+    "noShowShort": "vắng",
+    "extra": "ra sân thêm",
+    "extraShort": "ra sân thêm",
+    "removeExtra": "Bỏ {name}",
+    "addLabel": "Thêm thành viên đã ra sân",
+    "choose": "Chọn thành viên…",
+    "add": "Thêm",
+    "count": "{n} người ra sân.",
+    "save": "Lưu người ra sân",
+    "saved": "đã lưu",
+    "statusTitle": "Người ra sân thực tế",
+    "statusConfirmed": "{name} · vắng {absent}, thêm {extras}",
+    "statusOpen": "chưa xác nhận",
+    "statusHint": "Điểm chỉ được cộng cho người ra sân thực tế. Đội chưa xác nhận thì tính theo danh sách đội."
   }
 }

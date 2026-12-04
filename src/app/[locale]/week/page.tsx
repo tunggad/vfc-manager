@@ -285,14 +285,24 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                     </div>
                     <ul className="divide-y divide-slate-100 px-3 py-1">
                       {team.players.map((p) => (
-                        <li key={p.registrationId} className="flex items-center gap-2 py-1.5">
+                        <li key={p.registrationId} className={`flex items-center gap-2 py-1.5 ${p.absent ? "opacity-50" : ""}`}>
                           <span className="min-w-0 flex-1 truncate">
                             {p.memberId ? <PlayerFlyInTrigger id={p.memberId} name={p.name} /> : p.name}
                             {p.shirtNumber !== null && <span className="ml-1 text-xs text-slate-400">#{p.shirtNumber}</span>}
                             {p.isLead && <span className="ml-1 rounded bg-pitch-100 px-1 text-[10px] font-semibold text-pitch-700">LEAD</span>}
+                          {p.absent && <span className="ml-1 rounded bg-red-100 px-1 text-[10px] text-red-800">{t("attendance.noShowShort")}</span>}
                             {p.isGuest && <span className="ml-1 rounded bg-sky-100 px-1 text-[10px] text-sky-800">{t("week.guest")}</span>}
                           </span>
                           <PositionBadge position={p.position} className="text-xs text-slate-600" />
+                        </li>
+                      ))}
+                      {team.extras.map((e) => (
+                        <li key={`x${e.memberId}`} className="flex items-center gap-2 py-1.5">
+                          <span className="min-w-0 flex-1 truncate">
+                            <span className="mr-1 font-bold text-pitch-700" aria-hidden>+</span>
+                            <PlayerFlyInTrigger id={e.memberId} name={e.name} />
+                            <span className="ml-1 rounded bg-pitch-100 px-1 text-[10px] text-pitch-800">{t("attendance.extraShort")}</span>
+                          </span>
                         </li>
                       ))}
                     </ul>

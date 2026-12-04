@@ -85,6 +85,13 @@
       "when": 1796416922642,
       "tag": "0011_formations",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796420808985,
+      "tag": "0012_attendance",
+      "breakpoints": true
     }
   ]
 }

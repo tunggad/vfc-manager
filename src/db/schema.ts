@@ -213,6 +213,9 @@ export const teams = sqliteTable("teams", {
   formationAt: integer("formation_at", { mode: "timestamp_ms" }),
   /** Random id for the public share link /f/{shareId}. */
   shareId: text("share_id").unique(),
+  /** Who confirmed the real players of the team (after all its matches), and when. */
+  attendanceBy: integer("attendance_by").references(() => members.id),
+  attendanceAt: integer("attendance_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 
@@ -227,6 +230,8 @@ export const teamPlayers = sqliteTable(
     position: text("position", { enum: POSITIONS }).notNull(),
     /** Score at the assigned position when the team was saved. */
     scoreSnapshot: real("score_snapshot").notNull(),
+    /** Did not show up (set by the team's LEAD or an admin after the matches). Gets no points. */
+    absent: integer("absent", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [uniqueIndex("team_players_registration_unique").on(t.registrationId)],
 );
@@ -276,3 +281,19 @@ export const pointsLedger = sqliteTable("points_ledger", {
   createdBy: integer("created_by").references(() => members.id),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
+
+/**
+ * Members who played for a team without being in it (not registered, or moved from another
+ * team). Added by the team's LEAD or an admin; they get the team's points like everyone else.
+ */
+export const teamExtras = sqliteTable(
+  "team_extras",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    addedBy: integer("added_by").references(() => members.id),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
+  },
+  (t) => [uniqueIndex("team_extras_unique").on(t.teamId, t.memberId)],
+);

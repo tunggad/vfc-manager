@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb, type DB } from "@/db/client";
-import { matches, members, pointsLedger, seasons, teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
+import { matches, members, pointsLedger, seasons, teamExtras, teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
 import { leaderboard } from "@/domain/ledger";
 import { matchMinutes, readScheduleSettings, scheduleMatches, slotCount, slotStart, type ScheduleSettings } from "@/domain/schedule";
 import { standings, type StandingRow } from "@/domain/standings";
@@ -92,16 +92,29 @@ export function buildSchedule(tx: Tx, tournamentId: number) {
   }
 }
 
-/** Members who played in the closed tournaments of a season, as (member, tournament) pairs. */
+/**
+ * Members who really played in the closed tournaments of a season, as (member, tournament)
+ * pairs: team players who showed up plus members added by the LEAD.
+ */
 function playedPairs(seasonId: number) {
-  return getDb()
+  const db = getDb();
+  const closed = and(eq(tournaments.seasonId, seasonId), eq(tournaments.status, "CLOSED"));
+  const present = db
     .select({ memberId: teamPlayers.memberId, tournamentId: teams.tournamentId })
     .from(teamPlayers)
     .innerJoin(teams, eq(teams.id, teamPlayers.teamId))
     .innerJoin(tournaments, eq(tournaments.id, teams.tournamentId))
-    .where(and(eq(tournaments.seasonId, seasonId), eq(tournaments.status, "CLOSED")))
+    .where(and(closed, eq(teamPlayers.absent, false)))
     .all()
     .filter((r): r is { memberId: number; tournamentId: number } => r.memberId !== null);
+  const extra = db
+    .select({ memberId: teamExtras.memberId, tournamentId: teams.tournamentId })
+    .from(teamExtras)
+    .innerJoin(teams, eq(teams.id, teamExtras.teamId))
+    .innerJoin(tournaments, eq(tournaments.id, teams.tournamentId))
+    .where(closed)
+    .all();
+  return [...present, ...extra];
 }
 
 export type LeaderboardEntry = ReturnType<typeof leaderboard>[number] & { name: string; shirtNumber: number | null };
