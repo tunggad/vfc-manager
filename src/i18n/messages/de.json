@@ -17,7 +17,9 @@
     "week": "Diese Woche",
     "season": "Saison",
     "teams": "Teams",
-    "results": "Ergebnisse"
+    "results": "Ergebnisse",
+    "menu": "Menü",
+    "admin": "Verwaltung"
   },
   "home": {
     "welcome": "Hallo, {name}!",

@@ -17,7 +17,9 @@
     "week": "Tuần này",
     "season": "Mùa giải",
     "teams": "Chia đội",
-    "results": "Kết quả"
+    "results": "Kết quả",
+    "menu": "Menu",
+    "admin": "Quản trị"
   },
   "home": {
     "welcome": "Xin chào, {name}!",
