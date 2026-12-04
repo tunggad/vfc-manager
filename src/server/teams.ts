@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
+import { members, teamPlayers, teams, tournaments, type TeamColor, type Tournament } from "@/db/schema";
 import { pairKey, type BalancePlayer, type TeamStats } from "@/domain/balancer";
 import { attrSetFor, type Position } from "@/domain/positions";
 import { playerLines, type Lines } from "@/domain/strength";
@@ -121,6 +121,8 @@ export type SavedTeam = {
     position: Position;
     score: number;
     isGuest: boolean;
+    /** Member has the LEAD role (current role, not a snapshot). */
+    isLead: boolean;
   }[];
 };
 
@@ -136,6 +138,9 @@ export function getTeams(tournamentId: number): SavedTeam[] {
     .where(inArray(teamPlayers.teamId, list.map((t) => t.id)))
     .orderBy(asc(teamPlayers.id))
     .all();
+  const leads = new Set(
+    db.select({ id: members.id }).from(members).where(eq(members.role, "LEAD")).all().map((m) => m.id),
+  );
   return list.map((t) => ({
     id: t.id,
     idx: t.idx,
@@ -158,6 +163,7 @@ export function getTeams(tournamentId: number): SavedTeam[] {
           position: r.position,
           score: r.scoreSnapshot,
           isGuest: e?.isGuest ?? false,
+          isLead: r.memberId !== null && leads.has(r.memberId),
         };
       }),
   }));

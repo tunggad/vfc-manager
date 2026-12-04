@@ -97,6 +97,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
                     <li key={p.registrationId} className="flex items-center gap-2 py-1">
                       <span className="min-w-0 flex-1 truncate">
                         {p.memberId ? <PlayerFlyInTrigger id={p.memberId} name={p.name} /> : p.name}
+                        {p.isLead && <span className="ml-1 rounded bg-pitch-100 px-1 text-[10px] font-semibold text-pitch-700">LEAD</span>}
                         {p.isGuest && <span className="ml-1 rounded bg-sky-100 px-1 text-[10px] text-sky-800">{t("week.guest")}</span>}
                       </span>
                       <PositionBadge position={p.position} className="text-xs text-slate-600" />
