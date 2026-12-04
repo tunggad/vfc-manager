@@ -5,6 +5,7 @@ import { getCurrentMember } from "@/server/auth";
 import { getTournament } from "@/server/tournaments";
 import { getMatches, getSeason, getStandings, scheduleInfo } from "@/server/matches";
 import { getTeams } from "@/server/teams";
+import { pointsRule } from "@/domain/ledger";
 import { MatchList } from "@/components/MatchList";
 import { StandingsTable } from "@/components/StandingsTable";
 import { PlayerFlyInProvider, PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
@@ -34,6 +35,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
   const byRank = [...teams].sort((a, b) => (a.finalRank ?? 99) - (b.finalRank ?? 99));
   const winner = byRank.find((x) => x.finalRank === 1);
   const runnerUp = byRank.find((x) => x.finalRank === 2);
+  const rule = pointsRule(teams.length);
 
   return (
     <PlayerFlyInProvider meId={me.id}>
@@ -50,8 +52,8 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {[
-              { team: winner, medal: "🥇", label: t("results.winner"), pts: "+2" },
-              { team: runnerUp, medal: "🥈", label: t("results.runnerUp"), pts: "+1" },
+              { team: winner, medal: "🥇", label: t("results.winner"), pts: rule.win },
+              { team: runnerUp, medal: "🥈", label: t("results.runnerUp"), pts: rule.runnerUp },
             ].map(({ team, medal, label, pts }) =>
               team ? (
                 <div key={label} className={`flex items-center gap-3 rounded-xl px-4 py-3 ${COLOR_STYLE[team.color].strip} ${COLOR_STYLE[team.color].text}`}>
@@ -59,7 +61,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
                   <div>
                     <p className="text-xs uppercase tracking-wide opacity-80">{label}</p>
                     <p className="text-lg font-bold">{t("teams.teamName", { color: t(`colors.${team.color}`) })}</p>
-                    <p className="text-xs opacity-90">{t("results.pointsEach", { pts })}</p>
+                    <p className="text-xs opacity-90">{pts > 0 ? t("results.pointsEach", { pts: `+${pts}` }) : t("results.noPoints")}</p>
                   </div>
                 </div>
               ) : null,

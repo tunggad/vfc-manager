@@ -1,24 +1,27 @@
 /**
  * Season points (PLAN.md §5). Closing a tournament gives every member of the winner team +2
- * and of the runner-up team +1. Reopening adds reversal rows (−2 / −1), so the ledger is only
- * ever appended to.
+ * and of the runner-up team +1 — with 3 teams or fewer only the winners get a point (+1).
+ * Reopening adds reversal rows, so the ledger is only ever appended to.
  *
  * Leaderboard: points = Σ ledger rows. Tie-breakers: more wins → more runner-up places → more
  * tournaments played. Members still equal share a rank.
  */
 
-export const WIN_POINTS = 2;
-export const RUNNER_UP_POINTS = 1;
+export type PointsRule = { win: number; runnerUp: number };
 
-export type LedgerRow = { memberId: number; tournamentId: number; points: number };
+/** Points for a tournament with `teams` teams: +2/+1 from 4 teams, otherwise only the winners +1. */
+export const pointsRule = (teams: number): PointsRule => (teams >= 4 ? { win: 2, runnerUp: 1 } : { win: 1, runnerUp: 0 });
+
+export type LedgerReason = "WIN" | "RUNNER_UP" | "REVERSAL";
+export type LedgerRow = { memberId: number; tournamentId: number; points: number; reason?: LedgerReason };
 
 export type LeaderRow = { memberId: number; points: number; wins: number; runnerUps: number; played: number; rank: number };
 
-/** Ledger rows for closing: +2 for the winners, +1 for the runners-up (members only). */
-export function closingRows(winners: readonly (number | null)[], runnersUp: readonly (number | null)[]) {
+/** Ledger rows for closing (members only): winners and runners-up per the rule; no row for 0 points. */
+export function closingRows(winners: readonly (number | null)[], runnersUp: readonly (number | null)[], rule: PointsRule = pointsRule(4)) {
   const rows: { memberId: number; points: number; reason: "WIN" | "RUNNER_UP" }[] = [];
-  for (const id of new Set(winners)) if (id !== null) rows.push({ memberId: id, points: WIN_POINTS, reason: "WIN" });
-  for (const id of new Set(runnersUp)) if (id !== null) rows.push({ memberId: id, points: RUNNER_UP_POINTS, reason: "RUNNER_UP" });
+  if (rule.win > 0) for (const id of new Set(winners)) if (id !== null) rows.push({ memberId: id, points: rule.win, reason: "WIN" });
+  if (rule.runnerUp > 0) for (const id of new Set(runnersUp)) if (id !== null) rows.push({ memberId: id, points: rule.runnerUp, reason: "RUNNER_UP" });
   return rows;
 }
 
@@ -31,14 +34,18 @@ export function reversalRows(ledger: readonly LedgerRow[], tournamentId: number)
 
 /**
  * Leaderboard of one season.
- * @param ledger all ledger rows of the season
+ * A tournament counts as a win / runner-up place by the reason of the member's latest positive
+ * row for it, as long as its rows still add up to more than 0 (not reversed).
+ * @param ledger all ledger rows of the season, oldest first
  * @param played (member, tournament) pairs of closed tournaments the member played in
  */
 export function leaderboard(ledger: readonly LedgerRow[], played: readonly { memberId: number; tournamentId: number }[]): LeaderRow[] {
   const net = new Map<string, number>();
+  const kind = new Map<string, LedgerReason | undefined>();
   for (const r of ledger) {
     const k = `${r.memberId}:${r.tournamentId}`;
     net.set(k, (net.get(k) ?? 0) + r.points);
+    if (r.points > 0) kind.set(k, r.reason);
   }
   const rows = new Map<number, LeaderRow>();
   const row = (memberId: number) => {
@@ -48,8 +55,12 @@ export function leaderboard(ledger: readonly LedgerRow[], played: readonly { mem
   for (const [k, p] of net) {
     const r = row(Number(k.split(":")[0]));
     r.points += p;
-    if (p === WIN_POINTS) r.wins++;
-    else if (p === RUNNER_UP_POINTS) r.runnerUps++;
+    if (p > 0) {
+      // rows from before reasons were read: 2 = win, 1 = runner-up
+      const why = kind.get(k) ?? (p >= 2 ? "WIN" : "RUNNER_UP");
+      if (why === "WIN") r.wins++;
+      else if (why === "RUNNER_UP") r.runnerUps++;
+    }
   }
   const seen = new Set<string>();
   for (const p of played) {

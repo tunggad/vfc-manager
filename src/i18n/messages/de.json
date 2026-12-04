@@ -33,7 +33,7 @@
     "weekOpen": "Zur Liste",
     "yourTeam": "Dein Team: {team}",
     "seasonPoints": "{points} Punkte · Platz {rank} · {wins} Turniersiege · {played} Turniere",
-    "seasonNone": "Noch keine Punkte. Sieger +2, Zweiter +1 pro Turnier."
+    "seasonNone": "Noch keine Punkte. Sieger +2, Zweiter +1 pro Turnier (bei 3 Teams: Sieger +1)."
   },
   "login": {
     "title": "Anmelden",
@@ -484,7 +484,9 @@
     "goalsLong": "Tore:Gegentore",
     "diffLong": "Tordifferenz",
     "pointsLong": "Punkte",
-    "sharedRank": "Gleicher Platz"
+    "sharedRank": "Gleicher Platz",
+    "closeHintSmall": "Turnier mit {teams} Teams: nur wer für das Siegerteam wirklich gespielt hat, bekommt +1 Saisonpunkt, der Zweite bekommt nichts (Gäste nicht). Das Turnier kann bei Bedarf wieder geöffnet werden.",
+    "noPoints": "keine Punkte (Turnier mit weniger als 4 Teams)"
   },
   "leaderboard": {
     "title": "Saisonwertung",
@@ -492,7 +494,7 @@
     "running": "läuft",
     "ended": "beendet",
     "tournaments": "{count} Turniere gespielt",
-    "rules": "Pro Turnier: jedes Mitglied des Siegerteams +2, des Zweiten +1. Bei Gleichstand: mehr Turniersiege → mehr zweite Plätze → mehr gespielte Turniere.",
+    "rules": "Pro Turnier: wer für das Siegerteam gespielt hat +2, beim Zweiten +1; bei nur 3 Teams nur der Sieger +1. Bei Gleichstand: mehr Turniersiege → mehr zweite Plätze → mehr gespielte Turniere.",
     "empty": "In dieser Saison ist noch kein Turnier beendet.",
     "noSeason": "Noch keine Saison.",
     "player": "Spieler",

@@ -178,6 +178,7 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - Tie-breakers: points → goal difference → goals scored → head-to-head.
 - **If 1st or 2nd place is still tied (decided): an ADMIN decides and must write a note** (e.g. "won on penalties 3–2"). The app will not close the tournament until that decision and note are saved. The note is shown with the final table and kept in the audit log.
 - When all results are entered, an ADMIN **closes** the tournament. This writes ledger rows: every player on the **winner team gets +2** and every player on the **runner-up team gets +1**. Reopening reverses those rows.
+- **3 teams or fewer (decided): only the winner team gets points, +1 each**; the runner-up gets nothing. On the leaderboard such a tournament still counts as a win (wins/runner-up places are counted by the ledger row's reason, not by its points).
 - Registered guests (non-members) can play but get no points.
 
 ### Built in M6

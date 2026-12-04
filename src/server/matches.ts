@@ -122,9 +122,10 @@ export type LeaderboardEntry = ReturnType<typeof leaderboard>[number] & { name: 
 export function seasonLeaderboard(seasonId: number): LeaderboardEntry[] {
   const db = getDb();
   const ledger = db
-    .select({ memberId: pointsLedger.memberId, tournamentId: pointsLedger.tournamentId, points: pointsLedger.points })
+    .select({ memberId: pointsLedger.memberId, tournamentId: pointsLedger.tournamentId, points: pointsLedger.points, reason: pointsLedger.reason })
     .from(pointsLedger)
     .where(eq(pointsLedger.seasonId, seasonId))
+    .orderBy(asc(pointsLedger.id))
     .all();
   const rows = leaderboard(ledger, playedPairs(seasonId));
   if (rows.length === 0) return [];

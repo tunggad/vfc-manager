@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closingRows, leaderboard, reversalRows } from "./ledger";
+import { closingRows, leaderboard, pointsRule, reversalRows } from "./ledger";
 
 describe("ledger", () => {
   it("gives +2 to winners and +1 to runners-up, skipping guests", () => {
@@ -7,6 +7,15 @@ describe("ledger", () => {
       { memberId: 1, points: 2, reason: "WIN" },
       { memberId: 2, points: 2, reason: "WIN" },
       { memberId: 3, points: 1, reason: "RUNNER_UP" },
+    ]);
+  });
+  it("gives only the winners +1 with 3 teams or fewer", () => {
+    expect(pointsRule(3)).toEqual({ win: 1, runnerUp: 0 });
+    expect(pointsRule(2)).toEqual({ win: 1, runnerUp: 0 });
+    expect(pointsRule(4)).toEqual({ win: 2, runnerUp: 1 });
+    expect(closingRows([1, 2], [3], pointsRule(3))).toEqual([
+      { memberId: 1, points: 1, reason: "WIN" },
+      { memberId: 2, points: 1, reason: "WIN" },
     ]);
   });
   it("reverses a tournament's points", () => {
@@ -58,5 +67,23 @@ describe("leaderboard", () => {
       [],
     );
     expect(rows.map((r) => [r.memberId, r.points, r.wins, r.rank])).toEqual([[2, 1, 0, 1], [3, 1, 0, 1], [1, 0, 0, 3]]);
+  });
+  it("counts a +1 win of a 3-team tournament as a win, using the reason", () => {
+    const rows = leaderboard(
+      [
+        { memberId: 1, tournamentId: 1, points: 1, reason: "WIN" },
+        { memberId: 2, tournamentId: 2, points: 1, reason: "RUNNER_UP" },
+        // closed, reopened, closed again as runner-up
+        { memberId: 3, tournamentId: 3, points: 2, reason: "WIN" },
+        { memberId: 3, tournamentId: 3, points: -2, reason: "REVERSAL" },
+        { memberId: 3, tournamentId: 3, points: 1, reason: "RUNNER_UP" },
+      ],
+      [],
+    );
+    expect(rows.map((r) => [r.memberId, r.points, r.wins, r.runnerUps, r.rank])).toEqual([
+      [1, 1, 1, 0, 1],
+      [2, 1, 0, 1, 2],
+      [3, 1, 0, 1, 2],
+    ]);
   });
 });

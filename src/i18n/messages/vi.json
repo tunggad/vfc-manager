@@ -33,7 +33,7 @@
     "weekOpen": "Xem danh sách",
     "yourTeam": "Đội của bạn: {team}",
     "seasonPoints": "{points} điểm · hạng {rank} · {wins} lần vô địch · {played} giải",
-    "seasonNone": "Chưa có điểm. Vô địch +2, á quân +1 mỗi giải."
+    "seasonNone": "Chưa có điểm. Vô địch +2, á quân +1 mỗi giải (giải 3 đội: vô địch +1)."
   },
   "login": {
     "title": "Đăng nhập",
@@ -484,7 +484,9 @@
     "goalsLong": "Bàn thắng:bàn thua",
     "diffLong": "Hiệu số",
     "pointsLong": "Điểm",
-    "sharedRank": "Đồng hạng"
+    "sharedRank": "Đồng hạng",
+    "closeHintSmall": "Giải có {teams} đội: chỉ người ra sân thực tế của đội vô địch được +1 điểm mùa giải, á quân không được điểm (khách không tính). Có thể mở lại giải nếu cần sửa.",
+    "noPoints": "không cộng điểm (giải dưới 4 đội)"
   },
   "leaderboard": {
     "title": "Bảng điểm mùa giải",
@@ -492,7 +494,7 @@
     "running": "đang diễn ra",
     "ended": "đã kết thúc",
     "tournaments": "{count} giải đã đấu",
-    "rules": "Mỗi giải: đội vô địch +2, á quân +1 cho mỗi thành viên. Bằng điểm: nhiều lần vô địch → nhiều lần á quân → nhiều giải đã đấu.",
+    "rules": "Mỗi giải: người ra sân của đội vô địch +2, á quân +1; giải chỉ có 3 đội: chỉ đội vô địch +1. Bằng điểm: nhiều lần vô địch → nhiều lần á quân → nhiều giải đã đấu.",
     "empty": "Chưa có giải nào kết thúc trong mùa này.",
     "noSeason": "Chưa có mùa giải.",
     "player": "Cầu thủ",

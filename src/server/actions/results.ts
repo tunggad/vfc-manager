@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { auditLog, matches, pointsLedger, seasons, teams, tournaments } from "@/db/schema";
-import { closingRows, reversalRows } from "@/domain/ledger";
+import { closingRows, pointsRule, reversalRows } from "@/domain/ledger";
 import { MATCH_MINUTES_MAX, MATCH_MINUTES_MIN } from "@/domain/schedule";
 import { allPlayed, checkPodium, finalRanks } from "@/domain/standings";
 import { requireMember } from "../auth";
@@ -99,7 +99,8 @@ export async function closeTournament(tournamentId: number, input: z.input<typeo
   const ranks = finalRanks(rows, first, second);
   const db = getDb();
   // Only members who really played (no-shows excluded, members added by the LEAD included).
-  const ledger = closingRows(actualMembersOf(first), actualMembersOf(second));
+  // +2/+1 from 4 teams; with 3 teams or fewer only the winners get +1.
+  const ledger = closingRows(actualMembersOf(first), actualMembersOf(second), pointsRule(rows.length));
   db.transaction((tx) => {
     for (const [teamId, rank] of ranks) tx.update(teams).set({ finalRank: rank }).where(eq(teams.id, teamId)).run();
     for (const r of ledger) {

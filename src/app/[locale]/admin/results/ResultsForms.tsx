@@ -164,7 +164,10 @@ export function CloseForm({
   firstOptions,
   secondOptions,
   colors,
+  pointsHint,
 }: {
+  /** What closing gives (depends on the number of teams). */
+  pointsHint: string;
   tournamentId: number;
   firstOptions: number[];
   /** Second-place options for each possible winner. */
@@ -228,7 +231,7 @@ export function CloseForm({
           />
         </label>
       )}
-      <p className="text-sm text-slate-600">{t("results.closeHint")}</p>
+      <p className="text-sm text-slate-600">{pointsHint}</p>
       <button className="btn" disabled={pending || (needsNote && note.trim().length < 3)}>{t("results.close")}</button>
       <FormError code={error} />
     </form>

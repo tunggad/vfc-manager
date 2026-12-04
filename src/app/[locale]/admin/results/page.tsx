@@ -133,6 +133,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ locale
             firstOptions={podium.first}
             secondOptions={Object.fromEntries(podium.first.map((f) => [f, podium.secondFor(f)]))}
             colors={Object.fromEntries(colors)}
+            pointsHint={teams.length >= 4 ? t("results.closeHint") : t("results.closeHintSmall", { teams: teams.length })}
           />
         ) : (
           <p className="text-sm text-slate-600">{t("results.closeWhenDone", { n: matches.length - entered })}</p>
