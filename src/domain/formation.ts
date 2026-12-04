@@ -6,7 +6,7 @@
  */
 import type { Position } from "./positions";
 
-export const TEMPLATE_IDS = ["3-3-1", "3-2-2", "2-3-2", "3-1-2-1", "custom"] as const;
+export const TEMPLATE_IDS = ["3-3-1", "3-2-2", "2-3-2", "3-1-2-1", "2-4-1", "4-2-1", "custom"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const PITCH_SIZE = 8;
 
@@ -56,6 +56,26 @@ export const TEMPLATES: Record<Exclude<TemplateId, "custom">, Slot[]> = {
     { label: "AMF", accepts: ["AMF", "WING"], x: 0.26, y: 0.36 },
     { label: "AMF", accepts: ["AMF", "WING"], x: 0.74, y: 0.36 },
     { label: "ST", accepts: ["ST", "AMF"], x: 0.5, y: 0.16 },
+  ],
+  "2-4-1": [
+    GK,
+    ...two("CB", ["CB", "DMF"], 0.7),
+    { label: "WING", accepts: ["WING", "AMF"], x: 0.12, y: 0.45 },
+    { label: "DMF", accepts: ["DMF", "AMF", "CB"], x: 0.37, y: 0.5 },
+    { label: "AMF", accepts: ["AMF", "DMF"], x: 0.63, y: 0.5 },
+    { label: "WING", accepts: ["WING", "AMF"], x: 0.88, y: 0.45 },
+    { label: "ST", accepts: ["ST", "AMF", "WING"], x: 0.5, y: 0.18 },
+  ],
+  "4-2-1": [
+    GK,
+    // full-backs: a CB or a winger who defends
+    { label: "CB", accepts: ["CB", "WING", "DMF"], x: 0.12, y: 0.66 },
+    { label: "CB", accepts: ["CB", "DMF"], x: 0.37, y: 0.72 },
+    { label: "CB", accepts: ["CB", "DMF"], x: 0.63, y: 0.72 },
+    { label: "CB", accepts: ["CB", "WING", "DMF"], x: 0.88, y: 0.66 },
+    { label: "DMF", accepts: ["DMF", "AMF"], x: 0.33, y: 0.46 },
+    { label: "AMF", accepts: ["AMF", "DMF", "WING"], x: 0.67, y: 0.44 },
+    { label: "ST", accepts: ["ST", "AMF", "WING"], x: 0.5, y: 0.18 },
   ],
 };
 

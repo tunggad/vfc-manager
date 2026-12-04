@@ -66,6 +66,14 @@ describe("proposeLineup", () => {
     const team = [pl(1, "GK"), pl(2, "CB"), pl(3, "CB"), pl(4, "WING"), pl(5, "DMF"), pl(6, "WING"), pl(7, "ST"), pl(8, "ST")];
     expect(proposeLineup(team).template).toBe("2-3-2");
   });
+  it("picks 2-4-1 for two CBs, two wingers, two central midfielders and one striker", () => {
+    const team = [pl(1, "GK"), pl(2, "CB"), pl(3, "CB"), pl(4, "WING"), pl(5, "DMF"), pl(6, "AMF"), pl(7, "WING"), pl(8, "ST")];
+    expect(proposeLineup(team).template).toBe("2-4-1");
+  });
+  it("picks 4-2-1 for four defenders", () => {
+    const team = [pl(1, "GK"), pl(2, "CB"), pl(3, "CB"), pl(4, "CB"), pl(5, "CB"), pl(6, "DMF"), pl(7, "AMF"), pl(8, "ST")];
+    expect(proposeLineup(team).template).toBe("4-2-1");
+  });
   it("puts the 9th player on the bench (the one who fits worst, then the weakest)", () => {
     const team = [pl(1, "GK"), pl(2, "CB"), pl(3, "CB"), pl(4, "CB"), pl(5, "WING"), pl(6, "WING"), pl(7, "DMF"), pl(8, "ST"), pl(9, "ST", undefined, 4)];
     const l = proposeLineup(team);
