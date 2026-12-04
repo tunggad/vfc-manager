@@ -71,6 +71,13 @@
       "when": 1796382329736,
       "tag": "0009_together_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796413884753,
+      "tag": "0010_results_and_points",
+      "breakpoints": true
     }
   ]
 }

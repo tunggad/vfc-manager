@@ -3,7 +3,8 @@ import { Link, redirect } from "@/i18n/navigation";
 import { requiredSets } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
 import { getPlayer, getSelfRatings } from "@/server/players";
-import { getCurrentTournament, getMyEntry } from "@/server/tournaments";
+import { getActiveSeason, getCurrentTournament, getMyEntry } from "@/server/tournaments";
+import { seasonLeaderboard } from "@/server/matches";
 import { teamOfMember } from "@/server/teams";
 import { COLOR_STYLE } from "@/components/teamColors";
 import { PlayerCard } from "@/components/PlayerCard";
@@ -22,7 +23,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const format = await getFormatter();
   const tournament = getCurrentTournament();
   const myEntry = tournament ? getMyEntry(tournament.id, me.id) : null;
-  const myTeam = tournament?.status === "PUBLISHED" ? teamOfMember(tournament.id, me.id) : null;
+  const myTeam = tournament?.status === "PUBLISHED" || tournament?.status === "LIVE" ? teamOfMember(tournament.id, me.id) : null;
+  const season = getActiveSeason();
+  const mySeason = season ? seasonLeaderboard(season.id).find((r) => r.memberId === me.id) : undefined;
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
@@ -61,6 +64,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               )}
             </div>
             <Link href="/week" className={myEntry && myEntry.status !== "OUT" ? "btn-secondary" : "btn"}>{t("home.weekOpen")}</Link>
+          </div>
+        )}
+        {season && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3">
+            <p className="text-sm">
+              <span className="font-semibold">{season.name}:</span>{" "}
+              {mySeason
+                ? t("home.seasonPoints", { points: mySeason.points, rank: mySeason.rank, wins: mySeason.wins, played: mySeason.played })
+                : t("home.seasonNone")}
+            </p>
+            <Link href="/leaderboard" className="text-sm text-pitch-700 hover:underline">{t("nav.leaderboard")}</Link>
           </div>
         )}
         {player.scores.some((s) => s.total !== undefined) && (

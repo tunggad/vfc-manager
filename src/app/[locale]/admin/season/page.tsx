@@ -127,7 +127,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ locale:
                 {seasonTournaments.map((x) => (
                   <li key={x.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                     <span>
-                      {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })}{" "}
+                      {x.status === "CLOSED" ? (
+                        <Link href={`/tournaments/${x.id}`} className="text-pitch-700 hover:underline">
+                          {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })}
+                        </Link>
+                      ) : (
+                        format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })
+                      )}{" "}
                       {format.dateTime(x.startsAt, { hour: "2-digit", minute: "2-digit" })}
                       {x.endsAt && `–${format.dateTime(x.endsAt, { hour: "2-digit", minute: "2-digit" })}`}
                       {x.location && <span className="text-slate-500"> · {x.location}</span>}

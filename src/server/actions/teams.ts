@@ -4,17 +4,18 @@ import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { auditLog, teamPlayers, teams, TEAM_COLORS, tournaments } from "@/db/schema";
+import { auditLog, matches, teamPlayers, teams, TEAM_COLORS, tournaments } from "@/db/schema";
 import { balance, evaluate, MAX_TEAMS, scoreAt, type TeamPlan } from "@/domain/balancer";
 import { POSITIONS } from "@/domain/positions";
 import { requireMember } from "../auth";
 import { socialLookupFor } from "../ratings";
 import { builderPlayers, lastWeekPairs, MORALE_MIN_TEAM, publicStats, type PublicStats } from "../teams";
+import { buildSchedule } from "../matches";
 import { getTournament } from "../tournaments";
 
 type Result<T> = ({ ok: true } & T) | { ok?: false; error: string };
 
-/** Teams can be (re)made until the tournament is played. */
+/** Teams can be (re)made until the first result is entered (status LIVE). */
 const canBuild = (status: string) => status === "OPEN" || status === "DRAFT" || status === "PUBLISHED";
 
 function load(tournamentId: number) {
@@ -107,6 +108,7 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
   const status = parsed.data.publish ? "PUBLISHED" : ctx.t.status;
   getDb().transaction((tx) => {
     const old = tx.select({ id: teams.id }).from(teams).where(eq(teams.tournamentId, tournamentId)).all();
+    tx.delete(matches).where(eq(matches.tournamentId, tournamentId)).run();
     if (old.length) tx.delete(teamPlayers).where(inArray(teamPlayers.teamId, old.map((o) => o.id))).run();
     tx.delete(teams).where(eq(teams.tournamentId, tournamentId)).run();
     parsed.data.teams.forEach((team, idx) => {
@@ -139,6 +141,8 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
       }
     });
     tx.update(tournaments).set({ status, numTeams: plan.length }).where(eq(tournaments.id, tournamentId)).run();
+    // Publishing creates the match schedule (all results are still empty).
+    if (status === "PUBLISHED") buildSchedule(tx, tournamentId);
     tx.insert(auditLog)
       .values({ actorId: me.id, action: parsed.data.publish ? "teams.publish" : "teams.save", payload: { tournamentId, teams: plan.length } })
       .run();

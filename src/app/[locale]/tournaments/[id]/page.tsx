@@ -1,0 +1,114 @@
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Link, redirect } from "@/i18n/navigation";
+import { getCurrentMember } from "@/server/auth";
+import { getTournament } from "@/server/tournaments";
+import { getMatches, getSeason, getStandings, scheduleInfo } from "@/server/matches";
+import { getTeams } from "@/server/teams";
+import { MatchList } from "@/components/MatchList";
+import { StandingsTable } from "@/components/StandingsTable";
+import { PlayerFlyInProvider, PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
+import { PositionBadge } from "@/components/PositionBadge";
+import { COLOR_STYLE } from "@/components/teamColors";
+
+/** Results of one tournament: final table, the admin's note on a tie, all matches and the teams. */
+export default async function TournamentPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const me = await getCurrentMember();
+  if (!me) return redirect({ href: "/login", locale });
+  const tournament = getTournament(Number(id));
+  if (!tournament) notFound();
+  // Running tournaments are shown on the weekly page.
+  if (tournament.status !== "CLOSED") return redirect({ href: "/week", locale });
+  const t = await getTranslations();
+  const format = await getFormatter();
+  const season = getSeason(tournament.seasonId);
+  const teams = getTeams(tournament.id);
+  const matches = getMatches(tournament.id);
+  const rows = getStandings(tournament.id, matches);
+  const info = scheduleInfo(tournament, matches);
+  const colors = new Map(teams.map((x) => [x.id, x.color]));
+  const ranks = new Map(teams.map((x) => [x.id, x.finalRank]));
+  const myTeam = teams.find((x) => x.players.some((p) => p.memberId === me.id));
+  const byRank = [...teams].sort((a, b) => (a.finalRank ?? 99) - (b.finalRank ?? 99));
+  const winner = byRank.find((x) => x.finalRank === 1);
+  const runnerUp = byRank.find((x) => x.finalRank === 2);
+
+  return (
+    <PlayerFlyInProvider meId={me.id}>
+      <div className="space-y-4">
+        <section className="card space-y-3">
+          <div>
+            <p className="text-sm text-slate-500">
+              {season?.name} · {t("tournamentStatus.CLOSED")}
+            </p>
+            <h1 className="text-2xl font-bold capitalize">
+              {format.dateTime(tournament.startsAt, { weekday: "long", day: "numeric", month: "numeric", year: "numeric" })}
+            </h1>
+            {tournament.location && <p className="text-sm text-slate-600">{tournament.location}</p>}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              { team: winner, medal: "🥇", label: t("results.winner"), pts: "+2" },
+              { team: runnerUp, medal: "🥈", label: t("results.runnerUp"), pts: "+1" },
+            ].map(({ team, medal, label, pts }) =>
+              team ? (
+                <div key={label} className={`flex items-center gap-3 rounded-xl px-4 py-3 ${COLOR_STYLE[team.color].strip} ${COLOR_STYLE[team.color].text}`}>
+                  <span className="text-3xl" aria-hidden>{medal}</span>
+                  <div>
+                    <p className="text-xs uppercase tracking-wide opacity-80">{label}</p>
+                    <p className="text-lg font-bold">{t("teams.teamName", { color: t(`colors.${team.color}`) })}</p>
+                    <p className="text-xs opacity-90">{t("results.pointsEach", { pts })}</p>
+                  </div>
+                </div>
+              ) : null,
+            )}
+          </div>
+          {tournament.rankNote && (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              <span className="font-medium">{t("results.rankNoteShown")}</span> {tournament.rankNote}
+            </p>
+          )}
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+          <section className="card space-y-2 self-start">
+            <h2 className="text-lg font-semibold">{t("results.finalTable")}</h2>
+            <StandingsTable rows={rows} colors={colors} myTeamId={myTeam?.id} finalRanks={ranks} />
+          </section>
+          <section className="card space-y-2">
+            <h2 className="text-lg font-semibold">{t("results.matchesTitle")}</h2>
+            <MatchList matches={matches} myTeamId={myTeam?.id} pitches={info.settings.pitches} />
+          </section>
+        </div>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{t("week.teamsTitle")}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {byRank.map((team) => (
+              <section key={team.id} className={`overflow-hidden rounded-xl border bg-white shadow-sm ${team === myTeam ? "border-pitch-600 ring-2 ring-pitch-600" : "border-slate-200"}`}>
+                <div className={`flex items-center justify-between px-3 py-2 ${COLOR_STYLE[team.color].strip} ${COLOR_STYLE[team.color].text}`}>
+                  <h3 className="font-semibold">{t("teams.teamName", { color: t(`colors.${team.color}`) })}</h3>
+                  {team.finalRank && <span className="text-sm">{t("results.place", { n: team.finalRank })}</span>}
+                </div>
+                <ul className="divide-y divide-slate-100 px-3 py-1 text-sm">
+                  {team.players.map((p) => (
+                    <li key={p.registrationId} className="flex items-center gap-2 py-1">
+                      <span className="min-w-0 flex-1 truncate">
+                        {p.memberId ? <PlayerFlyInTrigger id={p.memberId} name={p.name} /> : p.name}
+                        {p.isGuest && <span className="ml-1 rounded bg-sky-100 px-1 text-[10px] text-sky-800">{t("week.guest")}</span>}
+                      </span>
+                      <PositionBadge position={p.position} className="text-xs text-slate-600" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+        <Link href="/leaderboard" className="btn-secondary">{t("nav.leaderboard")}</Link>
+      </div>
+    </PlayerFlyInProvider>
+  );
+}

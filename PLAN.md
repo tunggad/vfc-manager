@@ -180,6 +180,14 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - When all results are entered, an ADMIN **closes** the tournament. This writes ledger rows: every player on the **winner team gets +2** and every player on the **runner-up team gets +1**. Reopening reverses those rows.
 - Registered guests (non-members) can play but get no points.
 
+### Built in M6
+- **Schedule:** created when the teams are published (and rebuilt when they are republished). Circle method, then a branch-and-bound search puts the matches into time slots (one match per pitch): back-to-back matches cost 100, waiting costs rest², so rest is short and even. No back-to-back for 5 and 6 teams on one pitch; with 4 teams 2 are unavoidable. A double round robin orders the second leg after the first. Settings on the admin results page (only before the first result): minutes per match (empty = fit between start and end time), break (default 2), 1 or 2 pitches, single/double. The page warns when the schedule runs past the end time.
+- **Status:** the first result moves PUBLISHED → LIVE; teams can no longer be changed. Clearing all results moves it back. Closing → CLOSED; reopening → LIVE.
+- **Results:** admins only, on /admin/results. Members see fixtures, results and the live table on the weekly page (their team's matches highlighted), and closed tournaments on /tournaments/[id].
+- **Ties for 1st/2nd:** "1=" means the rules cannot separate the teams. The admin picks 1st and 2nd only among the teams allowed by the table and must write a note (3–300 characters); it is stored on the tournament, shown on the results page and written to the audit log. Other teams keep their table place, never better than 3rd.
+- **Points ledger** (`points_ledger`): append-only. Closing adds +2 / +1 per member (guests none); reopening adds REVERSAL rows. Only the most recently closed tournament of the active season can be reopened, and only when no other tournament is running.
+- **Leaderboard** (/leaderboard): public, no login. Lists every member who played a closed tournament of the season; medals for the top 3 places. Past seasons via the season tabs. The home page shows your season points and place.
+
 ### Weekly sign-up (built in M4)
 - Only one tournament that is not CLOSED exists at a time. It belongs to the active season.
 - Members sign up or withdraw themselves while the status is OPEN and the deadline has not passed. A profile with a position is required.

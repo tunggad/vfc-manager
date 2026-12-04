@@ -20,6 +20,9 @@ import { TeamMetrics } from "@/components/TeamMetrics";
 import { GroupChip, groupStyle } from "@/components/groupColors";
 import { GROUP_MAX, groupLabels } from "@/domain/together";
 import { AdminTogether, TogetherPicker } from "./Together";
+import { getMatches, getStandings, lastClosedTournament, scheduleInfo } from "@/server/matches";
+import { MatchList } from "@/components/MatchList";
+import { StandingsTable } from "@/components/StandingsTable";
 
 
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -33,11 +36,20 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
 
   const tournament = getCurrentTournament();
   if (!tournament) {
+    const last = lastClosedTournament();
     return (
-      <section className="card space-y-2">
+      <section className="card space-y-3">
         <h1 className="text-2xl font-bold">{t("week.title")}</h1>
         <p className="text-slate-600">{t("week.none")}</p>
-        {isAdmin && <Link href="/admin/season" className="btn-secondary">{t("week.noneAdmin")}</Link>}
+        <div className="flex flex-wrap gap-2">
+          {last && (
+            <Link href={`/tournaments/${last.id}`} className="btn-secondary">
+              {t("week.lastResults", { date: format.dateTime(last.startsAt, { day: "numeric", month: "numeric" }) })}
+            </Link>
+          )}
+          <Link href="/leaderboard" className="btn-secondary">{t("nav.leaderboard")}</Link>
+          {isAdmin && <Link href="/admin/season" className="btn-secondary">{t("week.noneAdmin")}</Link>}
+        </div>
       </section>
     );
   }
@@ -56,8 +68,12 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const groups = [...labels.entries()].map(([id, l]) => ({ id, ...l, members: listed.filter((e) => e.group === id) }));
   const open = registrationOpen(tournament);
   const adminEdit = isAdmin && adminCanEdit(tournament);
-  const published = tournament.status === "PUBLISHED";
+  // Teams, fixtures and table are shown from publishing until the tournament is closed.
+  const published = tournament.status === "PUBLISHED" || tournament.status === "LIVE";
   const teams = published ? getTeams(tournament.id) : [];
+  const matchList = published ? getMatches(tournament.id) : [];
+  const table = published && matchList.length ? getStandings(tournament.id, matchList) : [];
+  const schedule = scheduleInfo(tournament, matchList);
   const lineTeams = teams.filter((team) => team.defense !== null && team.offense !== null);
   const avgDef = lineTeams.reduce((a, team) => a + team.defense!, 0) / Math.max(lineTeams.length, 1);
   const avgOff = lineTeams.reduce((a, team) => a + team.offense!, 0) / Math.max(lineTeams.length, 1);
@@ -274,6 +290,22 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             </div>
           </section>
         )}
+        {published && matchList.length > 0 && (
+          <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+            <section className="card space-y-2" aria-labelledby="fixtures-title">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="fixtures-title" className="text-lg font-semibold">{t("results.matchesTitle")}</h2>
+                <span className="text-sm text-slate-500">{t("results.lengthShort", { minutes: schedule.minutes })}</span>
+              </div>
+              <MatchList matches={matchList} myTeamId={myTeam?.id} pitches={schedule.settings.pitches} />
+            </section>
+            <section className="card space-y-2 self-start" aria-labelledby="table-title">
+              <h2 id="table-title" className="text-lg font-semibold">{t("results.tableTitle")}</h2>
+              <StandingsTable rows={table} colors={new Map(teams.map((x) => [x.id, x.color]))} myTeamId={myTeam?.id} />
+              {isAdmin && <Link href="/admin/results" className="btn-secondary">{t("results.enter")}</Link>}
+            </section>
+          </div>
+        )}
         {tournament.status === "DRAFT" && (
           <p className="rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-600">{t("week.teamsDraft")}</p>
         )}
@@ -351,7 +383,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           </section>
         )}
 
-        {isAdmin && !adminEdit && (tournament.status === "DRAFT" || published) && (
+        {isAdmin && (tournament.status === "DRAFT" || tournament.status === "PUBLISHED") && (
           <section className="card">
             <Link href="/admin/teams" className="btn-secondary">{t("week.makeTeams")}</Link>
           </section>

@@ -19,13 +19,20 @@ export async function Header() {
             <Link href="/" className="hover:underline">{t("nav.home")}</Link>
             <Link href="/week" className="hover:underline">{t("nav.week")}</Link>
             <Link href="/players" className="hover:underline">{t("nav.players")}</Link>
+            <Link href="/leaderboard" className="hover:underline">{t("nav.leaderboard")}</Link>
             {me.role === "ADMIN" && (
               <>
                 <Link href="/admin/members" className="hover:underline">{t("nav.members")}</Link>
                 <Link href="/admin/season" className="hover:underline">{t("nav.season")}</Link>
                 <Link href="/admin/teams" className="hover:underline">{t("nav.teams")}</Link>
+                <Link href="/admin/results" className="hover:underline">{t("nav.results")}</Link>
               </>
             )}
+          </nav>
+        )}
+        {!me && (
+          <nav className="text-sm">
+            <Link href="/leaderboard" className="hover:underline">{t("nav.leaderboard")}</Link>
           </nav>
         )}
         <div className="ml-auto flex items-center gap-3 text-sm">

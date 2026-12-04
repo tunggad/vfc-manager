@@ -111,6 +111,8 @@ export type SavedTeam = {
   /** Null for teams saved before these were recorded. */
   defense: number | null;
   offense: number | null;
+  /** Set when the tournament is closed. */
+  finalRank: number | null;
   players: {
     registrationId: number;
     memberId: number | null;
@@ -143,6 +145,7 @@ export function getTeams(tournamentId: number): SavedTeam[] {
     morale: t.morale,
     defense: t.defense,
     offense: t.offense,
+    finalRank: t.finalRank,
     players: rows
       .filter((r) => r.teamId === t.id)
       .map((r) => {

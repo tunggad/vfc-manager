@@ -134,7 +134,11 @@ export const tournaments = sqliteTable("tournaments", {
   maxPlayers: integer("max_players").notNull().default(48),
   status: text("status", { enum: TOURNAMENT_STATUSES }).notNull().default("OPEN"),
   numTeams: integer("num_teams"),
+  /** { schedule: ScheduleSettings } — see domain/schedule. */
   settings: text("settings", { mode: "json" }),
+  /** Admin's note when a tie for 1st or 2nd place had to be decided (shown with the final table). */
+  rankNote: text("rank_note"),
+  closedAt: integer("closed_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 
@@ -199,6 +203,8 @@ export const teams = sqliteTable("teams", {
   /** Defensive / offensive strength, scaled to 8 players. */
   defense: real("defense"),
   offense: real("offense"),
+  /** Final place, set when the tournament is closed (1 = winner, 2 = runner-up). */
+  finalRank: integer("final_rank"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 
@@ -219,3 +225,46 @@ export const teamPlayers = sqliteTable(
 
 export type Team = typeof teams.$inferSelect;
 export type TeamPlayer = typeof teamPlayers.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// Matches, results and season points (M6)
+
+/**
+ * One match of the round robin. Created when the teams are published (and again when the
+ * schedule settings change). Goals are null until the result is entered.
+ */
+export const matches = sqliteTable("matches", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  /** 0-based time slot; matches in one slot run at the same time on different pitches. */
+  slot: integer("slot").notNull(),
+  /** 0-based pitch. */
+  pitch: integer("pitch").notNull().default(0),
+  leg: integer("leg").notNull().default(1),
+  startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
+  homeTeamId: integer("home_team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  awayTeamId: integer("away_team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  homeGoals: integer("home_goals"),
+  awayGoals: integer("away_goals"),
+  enteredBy: integer("entered_by").references(() => members.id),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }),
+});
+
+export type Match = typeof matches.$inferSelect;
+
+export const LEDGER_REASONS = ["WIN", "RUNNER_UP", "REVERSAL"] as const;
+
+/**
+ * Season points. Append-only: closing a tournament adds +2 / +1 rows, reopening adds
+ * reversal rows. A member's season points are the sum of their rows.
+ */
+export const pointsLedger = sqliteTable("points_ledger", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  seasonId: integer("season_id").notNull().references(() => seasons.id),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id),
+  memberId: integer("member_id").notNull().references(() => members.id),
+  points: integer("points").notNull(),
+  reason: text("reason", { enum: LEDGER_REASONS }).notNull(),
+  createdBy: integer("created_by").references(() => members.id),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
+});
