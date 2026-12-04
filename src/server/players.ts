@@ -3,6 +3,8 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { members, SELF_KEY, skillRatings, type Member, type SkillRating } from "@/db/schema";
 import { attrsOf, requiredSets, type AttrSet, type Position } from "@/domain/positions";
+import { VFC_KITS, type Jersey } from "@/domain/jersey";
+import { mediaUrl } from "./media";
 import { effectiveValues, playerScores, type AttrValues, type PositionScore, type SetRatings } from "@/domain/scoring";
 
 export type PlayerView = {
@@ -18,6 +20,11 @@ export type PlayerView = {
   attributes: Partial<Record<AttrSet, AttrValues>>;
   /** Number of other members who rated each set. */
   peerCounts: Partial<Record<AttrSet, number>>;
+  /** Face photo and AI card portrait (M8), as URLs for signed-in members. */
+  avatarUrl: string | null;
+  artUrl: string | null;
+  /** Jersey on the card: the loved team's or the VFC kit. */
+  jersey: Jersey;
 };
 
 export const positionsOf = (m: Pick<Member, "position1" | "position2">): Position[] =>
@@ -59,6 +66,9 @@ function toView(m: Member, ratings: Partial<Record<AttrSet, SetRatings>> = {}): 
       requiredSets(positions).map((s) => [s, effectiveValues(s, ratings[s]?.self, ratings[s]?.peers ?? [])]),
     ),
     peerCounts: Object.fromEntries(requiredSets(positions).map((s) => [s, ratings[s]?.peers.length ?? 0])),
+    avatarUrl: mediaUrl(m.avatarFile),
+    artUrl: m.avatarFile ? mediaUrl(m.cardArtFile) : null,
+    jersey: m.jersey ?? { ...VFC_KITS[m.vfcKit] },
   };
 }
 

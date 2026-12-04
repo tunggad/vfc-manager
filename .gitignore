@@ -44,3 +44,5 @@ next-env.d.ts
 /data/
 .env*.local
 .env
+# the example has no secrets and is committed
+!.env.example

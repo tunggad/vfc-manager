@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { POSITION_LABEL } from "@/domain/positions";
 import { tierOf, type Tier } from "@/domain/scoring";
 import type { PlayerView } from "@/server/players";
+import { CardPortrait } from "./CardPortrait";
 
 export const TIER_STYLE: Record<Tier, { bg: string; text: string; accent: string }> = {
   none:   { bg: "linear-gradient(160deg,#cbd5e1 0%,#64748b 100%)", text: "#0f172a", accent: "rgba(15,23,42,.15)" },
@@ -11,22 +12,7 @@ export const TIER_STYLE: Record<Tier, { bg: string; text: string; accent: string
   legend: { bg: "linear-gradient(160deg,#3b1d72 0%,#120a2a 55%,#05040c 100%)", text: "#f5e9ff", accent: "rgba(196,160,255,.25)" },
 };
 
-export function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(-2).map((w) => w[0]!.toUpperCase()).join("");
-}
-
-/** Head-and-shoulders placeholder until avatars arrive (M8). */
-function Silhouette({ name, color }: { name: string; color: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
-      <circle cx="50" cy="36" r="20" fill={color} />
-      <path d="M12 100c2-24 18-36 38-36s36 12 38 36z" fill={color} />
-      <text x="50" y="42" textAnchor="middle" fontSize="16" fontWeight="800" fill="rgba(255,255,255,.85)">
-        {initials(name)}
-      </text>
-    </svg>
-  );
-}
+export { initials } from "./CardPortrait";
 
 /** eFootball-style card: score + positions top left, number top right, name at the bottom. */
 export function PlayerCard({ player, className = "" }: { player: PlayerView; className?: string }) {
@@ -43,7 +29,14 @@ export function PlayerCard({ player, className = "" }: { player: PlayerView; cla
       {/* diagonal sheen */}
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,.35)_45%,transparent_55%)]" />
 
-      <div className="absolute top-4 left-4 flex flex-col items-center leading-none">
+      <div className={`absolute ${player.artUrl ? "inset-x-0 top-[5%] bottom-[21%]" : "inset-x-6 top-[16%] bottom-[21%]"}`}>
+        <CardPortrait uid={`c${player.id}`} name={player.displayName} jersey={player.jersey} avatarUrl={player.avatarUrl} artUrl={player.artUrl} shade={s.accent} />
+      </div>
+
+      <div
+        className={`absolute z-10 flex flex-col items-center leading-none ${player.artUrl ? "top-3 left-3 rounded-xl px-2 py-1.5 shadow-md" : "top-4 left-4"}`}
+        style={player.artUrl ? { background: s.bg } : undefined}
+      >
         <span className="text-5xl font-black tabular-nums">{main?.total?.toFixed(1) ?? "–"}</span>
         <span className="mt-1 text-lg font-extrabold">{main ? POSITION_LABEL[main.position] : "?"}</span>
         {second && (
@@ -54,14 +47,14 @@ export function PlayerCard({ player, className = "" }: { player: PlayerView; cla
       </div>
 
       {player.shirtNumber !== null && (
-        <span className="absolute top-3 right-4 text-4xl font-black opacity-40 tabular-nums">{player.shirtNumber}</span>
+        <span
+          className={`absolute z-10 font-black tabular-nums ${player.artUrl ? "top-3 right-3 rounded-lg px-1.5 text-2xl shadow-md" : "top-3 right-4 text-4xl opacity-40"}`}
+          style={player.artUrl ? { background: s.bg } : undefined}
+        >{player.shirtNumber}</span>
       )}
 
-      <div className="absolute inset-x-8 top-[18%] bottom-[24%]">
-        <Silhouette name={player.displayName} color={s.accent} />
-      </div>
 
-      <div className="absolute inset-x-0 bottom-0 px-3 pt-2 pb-3 text-center" style={{ background: s.accent }}>
+      <div className="absolute inset-x-0 bottom-0 z-10 px-3 pt-2 pb-3 text-center" style={{ background: s.accent }}>
         <p className="truncate text-lg font-black tracking-wide uppercase">{player.displayName}</p>
         <p className="text-xs font-semibold opacity-80">
           {[
@@ -93,7 +86,9 @@ export function CompactCard({ player }: { player: PlayerView }) {
         <span className="tabular-nums">{main?.total?.toFixed(1) ?? "–"}</span>
         <span className="opacity-60">{player.shirtNumber ?? ""}</span>
       </div>
-      <div className="h-11 w-11"><Silhouette name={player.displayName} color={s.accent} /></div>
+      <div className="h-11 w-11 overflow-hidden rounded">
+        <CardPortrait uid={`s${player.id}`} name={player.displayName} jersey={player.jersey} avatarUrl={player.avatarUrl} artUrl={player.artUrl} shade={s.accent} number={false} />
+      </div>
       <p className="w-full truncate px-1 pb-1 text-center text-[11px] font-bold">{player.displayName}</p>
     </div>
   );

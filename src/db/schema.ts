@@ -1,3 +1,4 @@
+import type { Jersey } from "@/domain/jersey";
 import { sql } from "drizzle-orm";
 import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { ATTR_SETS, POSITIONS } from "@/domain/positions";
@@ -25,6 +26,17 @@ export const members = sqliteTable("members", {
   position1: text("position1", { enum: POSITIONS }),
   /** Optional second position (never equal to position1). */
   position2: text("position2", { enum: POSITIONS }),
+  /** Cropped face photo (file name in the upload folder), M8. */
+  avatarFile: text("avatar_file"),
+  /** Free text: which footballer, club or nation the member loves. */
+  loveText: text("love_text"),
+  /** Jersey found for loveText (JSON of domain/jersey Jersey), null = VFC kit. */
+  jersey: text("jersey", { mode: "json" }).$type<Jersey>(),
+  /** VFC kit used without a jersey: white/black or red/black. */
+  vfcKit: text("vfc_kit", { enum: ["white", "red"] }).notNull().default("white"),
+  /** AI-drawn card portrait (file name), null = drawn by the app. */
+  cardArtFile: text("card_art_file"),
+  cardArtAt: integer("card_art_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 

@@ -217,18 +217,17 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 ### Compact card (for the pitch)
 Avatar, total score, name, number. About 64–80 px wide on phones.
 
-### Avatar pipeline
-Upload → crop (react-easy-crop) → background removal in the browser (MediaPipe) → 512 px PNG → storage. The photo never goes to an external service.
+### Avatar pipeline (built in M8)
+Upload a photo or take one with the camera (front camera on phones, webcam on desktop; on plain http where the browser has no camera API, the phone's own camera through the file input) → crop in the browser (drag + zoom, oval face guide) → 512 px JPEG → the server re-encodes it with sharp (drops EXIF incl. location) and stores it in `UPLOAD_DIR` (default `data/uploads`). Photos are served only to signed-in members (`/api/media/…`, random names). Members can delete their photo. Background removal was dropped: the AI portrait replaces it.
 
-### Club / team / idol catalog
-A seed JSON file with about 100 clubs, about 50 national teams and about 50 famous players (e.g. Vietnam, Germany, Hà Nội FC, Bayern, BVB, Real, Barça…). Each entry has a **name, primary/secondary colors, jersey pattern** and, for idols, their typical number.
-**Legal note:** official crests, kits and photos of real footballers are trademarked or protected. The default design uses **names and colors only**, which is fine for a private group. Do not put official logos on cards that are shared publicly.
+### "Who I love" → jersey (built in M8)
+Free text (max 120 chars). First a **built-in list** (`src/domain/jersey.ts`: ~50 clubs/nations incl. V-League, ~35 footballers with their team and number; accents and short names like "Barca", "MU", "đội tuyển Việt Nam" work). If nothing matches and an AI text model is configured, the model maps the text to colors/pattern/number (checked before use). Nothing found or empty text → the **VFC kit** the member picks: white/black or red/black. Only names and colors, no crests or logos.
 
-### Optional AI rendering (phase 8, only if you want it)
-- An image-generation model renders a stylised portrait: the member's face wearing a jersey in the chosen colors.
-- **Claude models do not generate images**, so this needs an image-capable API such as OpenAI `gpt-image-1` or Google Gemini image models. Cost is a few cents per card.
-- Results are cached, and each member gets a limited number of regenerations per month (admin setting).
-- The SVG card in Section 6 stays as the fallback. The API key is stored only on the server.
+### AI portrait (built in M8, optional)
+- Via **OpenRouter**, configured only by environment variables (`OPENROUTER_API_KEY`, `OPENROUTER_IMAGE_MODEL`, `OPENROUTER_TEXT_MODEL`, optional `OPENROUTER_BASE_URL`), per environment in `.env.development.local` / `.env.production.local` or the server environment. Every `.env*` file except `.env.example` is gitignored; the key is read only on the server.
+- The image model gets the face photo and a prompt for an eFootball-style head-and-shoulders portrait in the jersey colors, explicitly **without crests, logos, sponsors or text**. Result: 768 px JPEG on the card; score, positions and name are still drawn by the app, so they are always correct.
+- **The photo goes to OpenRouter only when the member presses "Draw with AI"** (said next to the button). Max 6 drawings per member per day; one at a time.
+- A new photo or a different jersey removes the old portrait (it would be wrong). Without AI or before drawing: the photo over the SVG jersey; without a photo: initials over the jersey.
 
 ### Sharing
 - Public URL `/{locale}/p/{shortId}` shows the card, with an OG image so the link preview in chat apps is the card itself.
@@ -341,7 +340,7 @@ M0–M6 is the core and lets the group run a real week. M7–M9 make it look goo
 ---
 
 ## 12. Privacy (members live in Germany → GDPR)
-Face photos, height and weight are personal data. Each member gives consent at sign-up, and can delete their own avatar and profile and export their data. Shared card links can be turned off in the profile. Ratings are stored only in HMAC-keyed form (Section 3.6).
+Face photos, height and weight are personal data. Each member gives consent at sign-up, and can delete their own avatar and profile and export their data. A face photo is sent to the AI service (OpenRouter → the model's provider) only when the member asks for an AI portrait. Shared card links can be turned off in the profile. Ratings are stored only in HMAC-keyed form (Section 3.6).
 
 ---
 
