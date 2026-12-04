@@ -29,20 +29,20 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-20 bg-pitch-900 text-white shadow">
-      <div className="relative mx-auto flex max-w-5xl items-center gap-x-3 px-4 py-2 sm:gap-x-4 sm:py-3">
-        {/* small screens: burger menu top-left */}
+      <div className="relative mx-auto flex max-w-5xl items-center gap-x-3 px-4 py-2 lg:gap-x-4 lg:py-3">
+        {/* below 1024 px: burger menu top-left (all admin links need about 950 px in a row) */}
         <MobileMenu items={items} adminItems={adminItems} labels={{ menu: t("nav.menu"), close: t("common.close"), admin: t("nav.admin") }} />
         <Link href="/" className="whitespace-nowrap text-lg font-bold tracking-wide">
           ⚽ {t("common.appName")}
         </Link>
-        <nav className="hidden flex-wrap gap-x-3 gap-y-1 text-sm sm:flex">
+        <nav className="hidden gap-x-3 whitespace-nowrap text-sm lg:flex">
           {[...items, ...adminItems].map((i) => (
             <Link key={i.href} href={i.href} className="hover:underline">
               {i.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 text-sm sm:gap-3">
+        <div className="ml-auto flex items-center gap-2 text-sm lg:gap-3">
           <LanguageSwitcher />
           {me && (
             <form action={logout}>

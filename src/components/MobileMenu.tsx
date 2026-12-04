@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 export type NavItem = { href: string; label: string };
 
-/** Burger button (top-left, small screens only) that opens the navigation as a panel under the header. */
+/** Burger button (top-left, below the lg breakpoint) that opens the navigation as a panel under the header. */
 export function MobileMenu({ items, adminItems, labels }: { items: NavItem[]; adminItems: NavItem[]; labels: { menu: string; close: string; admin: string } }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -47,7 +47,7 @@ export function MobileMenu({ items, adminItems, labels }: { items: NavItem[]; ad
   );
 
   return (
-    <div className="sm:hidden">
+    <div className="lg:hidden">
       <button
         ref={button}
         type="button"
