@@ -2,18 +2,20 @@
 
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { members } from "@/db/schema";
+import { auditLog, members } from "@/db/schema";
 import { matchCatalog, VFC_KITS, type Jersey, type VfcKit } from "@/domain/jersey";
 import { aiStatus, drawPortrait, readLoveWithAi } from "../ai";
 import { requireMember } from "../auth";
 import { readMedia, removeMedia, saveMedia, squareJpeg } from "../media";
 import { tooManyAttempts } from "../rate-limit";
+import { ART_ACTION, artQuota } from "../art-quota";
 
 export type AvatarResult = { ok?: true; error?: string };
 export type LoveResult = AvatarResult & { label?: string; recognized?: boolean };
 
 /** The browser crops to a 1024 px JPEG (~150–500 KB). */
 const MAX_UPLOAD = 2.5 * 1024 * 1024;
+/** Attempts per day, failed ones included (protects the API budget); successes are limited per week. */
 const ART_PER_DAY = 6;
 const drawing = new Set<number>();
 
@@ -76,6 +78,7 @@ export async function drawCardArt(): Promise<AvatarResult> {
   if (!aiStatus().image) return { error: "aiOff" };
   if (!me.avatarFile) return { error: "noPhoto" };
   if (drawing.has(me.id)) return { error: "aiBusy" };
+  if (artQuota(me.id).left === 0) return { error: "aiWeekLimit" };
   if (tooManyAttempts(`art:${me.id}`, ART_PER_DAY, 24 * 3600_000)) return { error: "aiLimit" };
   drawing.add(me.id);
   try {
@@ -86,7 +89,10 @@ export async function drawCardArt(): Promise<AvatarResult> {
     // the photo may have changed meanwhile: then this portrait is outdated
     if (now?.avatar !== me.avatarFile) return { error: "aiFailed" };
     const name = await saveMedia("art", me.id, art);
-    getDb().update(members).set({ cardArtFile: name, cardArtAt: new Date() }).where(eq(members.id, me.id)).run();
+    getDb().transaction((tx) => {
+      tx.update(members).set({ cardArtFile: name, cardArtAt: new Date() }).where(eq(members.id, me.id)).run();
+      tx.insert(auditLog).values({ actorId: me.id, action: ART_ACTION, payload: { jersey: (me.jersey ?? VFC_KITS[me.vfcKit]).label } }).run();
+    });
     await removeMedia(now?.art ?? null);
     return { ok: true };
   } catch (e) {

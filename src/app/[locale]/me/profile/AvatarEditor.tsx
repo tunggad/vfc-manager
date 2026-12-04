@@ -176,7 +176,10 @@ export function AvatarEditor({
   kit: initialKit,
   jerseyLabel,
   aiImage,
+  artQuota,
 }: {
+  /** AI portraits left this week. */
+  artQuota: { left: number; limit: number };
   hasPhoto: boolean;
   hasArt: boolean;
   loveText: string;
@@ -340,9 +343,12 @@ export function AvatarEditor({
         {aiImage ? (
           <>
             <p className="text-sm text-slate-600">{t("artHint")}</p>
-            <button type="button" className="btn" disabled={!hasPhoto || drawingArt || pending} onClick={() => void draw()}>
+            <button type="button" className="btn" disabled={!hasPhoto || drawingArt || pending || artQuota.left === 0} onClick={() => void draw()}>
               {drawingArt ? `⏳ ${t("artDrawing")}` : hasArt ? `✨ ${t("artAgain")}` : `✨ ${t("artDraw")}`}
             </button>
+            <p className={`text-xs ${artQuota.left === 0 ? "font-medium text-amber-700" : "text-slate-500"}`}>
+              {artQuota.left === 0 ? t("artNoneLeft", { limit: artQuota.limit }) : t("artLeft", { left: artQuota.left, limit: artQuota.limit })}
+            </p>
             {!hasPhoto && <p className="text-xs text-slate-500">{t("artNeedsPhoto")}</p>}
           </>
         ) : (

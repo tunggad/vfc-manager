@@ -6,6 +6,7 @@ import { AvatarEditor } from "./AvatarEditor";
 import { PlayerCard } from "@/components/PlayerCard";
 import { getPlayer } from "@/server/players";
 import { aiStatus } from "@/server/ai";
+import { artQuota } from "@/server/art-quota";
 import { getTranslations } from "next-intl/server";
 
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -43,6 +44,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
           kit={me.vfcKit}
           jerseyLabel={me.jersey?.label ?? null}
           aiImage={aiStatus().image}
+          artQuota={artQuota(me.id)}
         />
       </div>
     </section>

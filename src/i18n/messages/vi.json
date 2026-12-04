@@ -136,9 +136,10 @@
     "loveTooLong": "Tối đa 120 ký tự.",
     "aiOff": "AI chưa được bật trên máy chủ.",
     "aiBusy": "Thẻ của bạn đang được vẽ, chờ chút.",
-    "aiLimit": "Bạn đã vẽ đủ số lần hôm nay (6). Thử lại vào ngày mai.",
+    "aiLimit": "Hôm nay đã thử quá nhiều lần. Thử lại vào ngày mai.",
     "aiFailed": "AI không vẽ được thẻ lúc này. Thử lại sau; thẻ vẫn dùng ảnh của bạn.",
-    "noPhoto": "Cần ảnh khuôn mặt trước."
+    "noPhoto": "Cần ảnh khuôn mặt trước.",
+    "aiWeekLimit": "Mỗi tuần chỉ được vẽ thẻ AI 2 lần. Lượt mới vào thứ Hai."
   },
   "card": {
     "provisional": "tạm tính"
@@ -599,6 +600,8 @@
     "artDrawing": "Đang vẽ… (tới 1 phút)",
     "artDone": "Thẻ AI đã xong.",
     "artNeedsPhoto": "Cần ảnh khuôn mặt trước.",
-    "artOff": "Chưa bật AI trên máy chủ này: thẻ dùng ảnh của bạn trên chiếc áo vẽ sẵn."
+    "artOff": "Chưa bật AI trên máy chủ này: thẻ dùng ảnh của bạn trên chiếc áo vẽ sẵn.",
+    "artLeft": "Còn {left}/{limit} lần vẽ AI tuần này (lượt mới vào thứ Hai). Đổi ảnh hoặc áo sẽ xoá thẻ AI hiện tại.",
+    "artNoneLeft": "Bạn đã dùng hết {limit} lần vẽ AI tuần này. Lượt mới vào thứ Hai."
   }
 }

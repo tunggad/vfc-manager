@@ -62,3 +62,10 @@ export function addDays(date: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** Start of the calendar week (Monday 00:00 in tz) that contains the instant, as UTC. */
+export function weekStart(instant: Date, tz = DEFAULT_TZ): Date {
+  const { date } = utcToZoned(instant, tz);
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+  return zonedToUtc(addDays(date, -((weekday + 6) % 7)), "00:00", tz)!;
+}

@@ -136,9 +136,10 @@
     "loveTooLong": "Höchstens 120 Zeichen.",
     "aiOff": "KI ist auf dem Server nicht eingeschaltet.",
     "aiBusy": "Deine Karte wird gerade gezeichnet, einen Moment.",
-    "aiLimit": "Für heute sind alle Versuche (6) verbraucht. Morgen wieder.",
+    "aiLimit": "Heute zu viele Versuche. Morgen wieder.",
     "aiFailed": "Die KI konnte die Karte gerade nicht zeichnen. Später nochmal versuchen; die Karte zeigt weiter dein Foto.",
-    "noPhoto": "Zuerst ein Gesichtsfoto hochladen."
+    "noPhoto": "Zuerst ein Gesichtsfoto hochladen.",
+    "aiWeekLimit": "Pro Woche sind nur 2 KI-Karten möglich. Neue ab Montag."
   },
   "card": {
     "provisional": "vorläufig"
@@ -599,6 +600,8 @@
     "artDrawing": "Zeichnet… (bis zu 1 Minute)",
     "artDone": "KI-Karte fertig.",
     "artNeedsPhoto": "Zuerst ein Gesichtsfoto hochladen.",
-    "artOff": "KI ist auf diesem Server nicht eingeschaltet: die Karte zeigt dein Foto auf einem gezeichneten Trikot."
+    "artOff": "KI ist auf diesem Server nicht eingeschaltet: die Karte zeigt dein Foto auf einem gezeichneten Trikot.",
+    "artLeft": "Noch {left} von {limit} KI-Karten diese Woche (neue ab Montag). Ein neues Foto oder Trikot löscht die aktuelle KI-Karte.",
+    "artNoneLeft": "Du hast diese Woche alle {limit} KI-Karten verbraucht. Neue ab Montag."
   }
 }
