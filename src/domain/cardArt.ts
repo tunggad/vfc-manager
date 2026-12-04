@@ -2,7 +2,7 @@
  * Prompts and answer parsing for the AI card portrait (M8). Pure code: the HTTP calls live in
  * server/ai.ts. No crests, logos or sponsor names are asked for — only colors and patterns.
  */
-import { PATTERNS, readJersey, type Jersey } from "./jersey";
+import { PATTERNS, readJersey, TEAMS, type Jersey } from "./jersey";
 
 export const LOVE_SYSTEM_PROMPT = `You map a football fan's short free text (Vietnamese, German or English) to the football jersey they love.
 Answer with JSON only, no other text:
@@ -23,20 +23,30 @@ const PATTERN_TEXT: Record<Jersey["pattern"], string> = {
   checks: "a checkerboard of the two colors",
 };
 
+/** The jersey in words: the real kit by name (so the model draws the one people know), plus its colors as a hint. */
+export function kitText(j: Jersey): string {
+  const colors = `main color ${j.primary}, second color ${j.secondary}, ${PATTERN_TEXT[j.pattern]}`;
+  const num = j.number ? `, with the number ${j.number} on the front` : "";
+  if (j.kind === "vfc") return `a football jersey of the amateur club VFC: ${colors}, small "VFC" letters on the chest${num}`;
+  const [who, team] = j.label.includes(" · ") ? j.label.split(" · ") : [null, j.label];
+  const nation = j.kind === "nation" || TEAMS.find((t) => t.name === team)?.kind === "nation";
+  const kit = nation
+      ? `the current home jersey of the ${team} national football team, with the national team badge on the chest`
+      : `the current home jersey of ${team}, with the club crest on the chest`;
+  return `${kit}${who ? ` (the shirt ${who} wears)` : ""}${num}. Reproduce its real design as faithfully as possible: colors, pattern, collar, trim and typical details (for reference: ${colors})`;
+}
+
 /** Instruction for the image model; the member's face photo is sent with it. */
 export function artPrompt(j: Jersey): string {
-  const kit =
-    j.kind === "vfc"
-      ? "the kit of the amateur club VFC"
-      : `a jersey in the colors of the ${j.kind === "nation" ? "national team" : j.kind === "player" ? "team of" : "club"} ${j.label}`;
   return [
-    "Create a portrait for a football trading card in the style of an eFootball / FIFA Ultimate Team player card.",
-    "Use the face of the person in the attached photo: keep their facial features, skin tone, hair and age so friends recognise them. Do not beautify or change ethnicity.",
-    `Head and shoulders, facing the camera, slight confident smile, wearing ${kit}: main color ${j.primary}, second color ${j.secondary}, ${PATTERN_TEXT[j.pattern]}${
-      j.number ? `, number ${j.number} on the chest` : ""
-    }.`,
-    "Absolutely no crests, logos, badges, sponsor names, brand marks, letters or text anywhere in the image.",
-    "Professional studio lighting, plain dark gradient background, sharp focus, square image, the head in the upper middle third.",
+    "Edit the attached photo. It shows the face of a real person who must stay instantly recognisable to their friends.",
+    "Keep the face exactly as in the photo: same face shape, eyes, eyebrows, nose, mouth, ears, skin tone and texture, hair, facial hair, age and expression.",
+    "Do not beautify, slim, smooth, age or restyle the face, and do not change the expression or the head angle. Do not turn it into a drawing.",
+    "Change only the clothing, the framing and the background:",
+    `- The person wears ${kitText(j)}.`,
+    "- Leave out sponsor names and kit manufacturer logos.",
+    "- Chest-up portrait, centered, the head in the upper middle of a square image, like the player photo on an eFootball / FIFA Ultimate Team card.",
+    "- Plain dark studio gradient background. Photorealistic, professional sports-photo lighting that matches the face.",
   ].join("\n");
 }
 

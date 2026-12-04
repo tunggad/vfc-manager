@@ -12,8 +12,8 @@ import { tooManyAttempts } from "../rate-limit";
 export type AvatarResult = { ok?: true; error?: string };
 export type LoveResult = AvatarResult & { label?: string; recognized?: boolean };
 
-/** The browser crops to a 512 px JPEG (~100 KB), so this is generous. */
-const MAX_UPLOAD = 900 * 1024;
+/** The browser crops to a 1024 px JPEG (~150–500 KB). */
+const MAX_UPLOAD = 2.5 * 1024 * 1024;
 const ART_PER_DAY = 6;
 const drawing = new Set<number>();
 
@@ -28,7 +28,7 @@ export async function uploadAvatar(form: FormData): Promise<AvatarResult> {
   if (file.size > MAX_UPLOAD) return { error: "photoTooLarge" };
   let jpeg: Buffer;
   try {
-    jpeg = await squareJpeg(Buffer.from(await file.arrayBuffer()), 512);
+    jpeg = await squareJpeg(Buffer.from(await file.arrayBuffer()), 1024);
   } catch {
     return { error: "photoInvalid" };
   }
@@ -81,7 +81,7 @@ export async function drawCardArt(): Promise<AvatarResult> {
   try {
     const photo = await readMedia(me.avatarFile);
     if (!photo) return { error: "noPhoto" };
-    const art = await squareJpeg(await drawPortrait(photo, me.jersey ?? VFC_KITS[me.vfcKit]), 768);
+    const art = await squareJpeg(await drawPortrait(photo, me.jersey ?? VFC_KITS[me.vfcKit]), 1024);
     const now = files(me.id);
     // the photo may have changed meanwhile: then this portrait is outdated
     if (now?.avatar !== me.avatarFile) return { error: "aiFailed" };

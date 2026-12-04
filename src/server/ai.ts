@@ -11,7 +11,8 @@ import type { Jersey } from "@/domain/jersey";
  * Set them per environment in .env.development.local / .env.production.local or the server's
  * environment. The key is only read here, on the server.
  */
-const DEFAULT_IMAGE_MODEL = "google/gemini-2.5-flash-image";
+// strongest at keeping the person recognisable; cheaper: google/gemini-3.1-flash-image
+const DEFAULT_IMAGE_MODEL = "google/gemini-3-pro-image";
 const DEFAULT_TEXT_MODEL = "google/gemini-2.5-flash";
 
 function config() {
@@ -81,6 +82,7 @@ export async function drawPortrait(photo: Buffer, jersey: Jersey): Promise<Buffe
     {
       model,
       modalities: ["image", "text"],
+      image_config: { aspect_ratio: "1:1" },
       messages: [
         {
           role: "user",

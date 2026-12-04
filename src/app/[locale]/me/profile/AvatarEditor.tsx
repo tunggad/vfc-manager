@@ -8,7 +8,7 @@ import { drawCardArt, removeAvatar, saveLove, uploadAvatar } from "@/server/acti
 import type { VfcKit } from "@/domain/jersey";
 
 const VIEW = 288; // cropper size in CSS px
-const OUT = 512; // uploaded JPEG size
+const OUT = 1024; // uploaded JPEG size (the AI keeps a face better with more pixels)
 
 type Source = { img: CanvasImageSource; w: number; h: number };
 

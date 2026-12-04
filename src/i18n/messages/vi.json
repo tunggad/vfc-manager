@@ -580,7 +580,7 @@
     "shoot": "Chụp",
     "cameraFailed": "Không mở được camera. Hãy cho phép trình duyệt dùng camera, hoặc chọn ảnh có sẵn.",
     "photoSaved": "Đã lưu ảnh.",
-    "photoPrivacy": "Ảnh được cắt vuông 512 px, xoá thông tin vị trí, và chỉ thành viên đã đăng nhập xem được.",
+    "photoPrivacy": "Ảnh được cắt vuông 1024 px, xoá thông tin vị trí, và chỉ thành viên đã đăng nhập xem được.",
     "loveTitle": "Bạn yêu ai?",
     "loveHint": "Cầu thủ, câu lạc bộ hoặc đội tuyển bạn yêu thích. Để trống để mặc áo VFC.",
     "lovePlaceholder": "Ví dụ: Messi, Barca, đội tuyển Việt Nam…",

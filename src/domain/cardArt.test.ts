@@ -3,13 +3,20 @@ import { artPrompt, imageFromCompletion, parseLoveAnswer } from "./cardArt";
 import { VFC_KITS } from "./jersey";
 
 describe("card art prompts", () => {
-  it("describes the jersey without asking for logos", () => {
+  it("names the real kit and asks to keep the face", () => {
     const p = artPrompt({ kind: "player", label: "Messi · Argentina", primary: "#75aadb", secondary: "#ffffff", pattern: "stripes", number: 10 });
-    expect(p).toContain("#75aadb");
-    expect(p).toContain("vertical stripes");
+    expect(p).toContain("current home jersey of the Argentina national football team");
+    expect(p).toContain("the shirt Messi wears");
+    expect(artPrompt({ kind: "player", label: "Haaland · Manchester City", primary: "#6cabdd", secondary: "#ffffff", pattern: "solid", number: 9 })).toContain(
+      "home jersey of Manchester City, with the club crest",
+    );
     expect(p).toContain("number 10");
-    expect(p).toMatch(/no crests, logos/);
-    expect(artPrompt({ ...VFC_KITS.red })).toContain("VFC");
+    expect(p).toContain("vertical stripes");
+    expect(p).toMatch(/Keep the face exactly/);
+    expect(p).toMatch(/Leave out sponsor names/);
+    expect(p.split("\n").length).toBeGreaterThan(5);
+    expect(artPrompt({ kind: "nation", label: "Việt Nam", primary: "#da251d", secondary: "#ffcd00", pattern: "solid", number: null })).toContain("Việt Nam national football team");
+    expect(artPrompt({ ...VFC_KITS.red })).toContain("amateur club VFC");
   });
   it("parses a text model's JSON answer, also inside fences", () => {
     expect(parseLoveAnswer('```json\n{"kind":"club","label":"Sevilla","primary":"#ffffff","secondary":"#d4021d","pattern":"solid","number":null}\n```')).toMatchObject({
