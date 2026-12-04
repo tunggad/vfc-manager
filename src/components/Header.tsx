@@ -15,7 +15,7 @@ export async function Header() {
           ⚽ {t("common.appName")}
         </Link>
         {me && (
-          <nav className="flex gap-3 text-sm">
+          <nav className="order-last -mx-4 flex w-full gap-4 overflow-x-auto whitespace-nowrap px-4 pb-1 text-sm sm:order-none sm:mx-0 sm:w-auto sm:gap-3 sm:px-0 sm:pb-0">
             <Link href="/" className="hover:underline">{t("nav.home")}</Link>
             <Link href="/week" className="hover:underline">{t("nav.week")}</Link>
             <Link href="/players" className="hover:underline">{t("nav.players")}</Link>
@@ -23,6 +23,7 @@ export async function Header() {
               <>
                 <Link href="/admin/members" className="hover:underline">{t("nav.members")}</Link>
                 <Link href="/admin/season" className="hover:underline">{t("nav.season")}</Link>
+                <Link href="/admin/teams" className="hover:underline">{t("nav.teams")}</Link>
               </>
             )}
           </nav>

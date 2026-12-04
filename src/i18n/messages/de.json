@@ -15,7 +15,8 @@
     "leaderboard": "Punktetabelle",
     "players": "Spieler",
     "week": "Diese Woche",
-    "season": "Saison"
+    "season": "Saison",
+    "teams": "Teams"
   },
   "home": {
     "welcome": "Hallo, {name}!",
@@ -26,7 +27,8 @@
     "selfEvaluation": "Selbsteinschätzung",
     "scoreHint": "Die Gesamtwertung (1–10) ergibt sich aus deiner Selbsteinschätzung (zählt doppelt) und den Bewertungen der anderen Mitglieder. Bis mindestens 3 andere dich bewertet haben, trägt die Karte den Hinweis „vorläufig“.",
     "weekTitle": "Turnier dieser Woche",
-    "weekOpen": "Zur Liste"
+    "weekOpen": "Zur Liste",
+    "yourTeam": "Dein Team: {team}"
   },
   "login": {
     "title": "Anmelden",
@@ -104,7 +106,10 @@
     "guestInvalid": "Bitte Name (2–40 Zeichen), Position und Niveau des Gasts angeben.",
     "memberNoPositions": "Dieses Mitglied hat noch keine Position im Profil.",
     "reasonRequired": "Bitte gib einen Grund an (3–200 Zeichen).",
-    "endBeforeStart": "Das Ende muss nach dem Beginn liegen."
+    "endBeforeStart": "Das Ende muss nach dem Beginn liegen.",
+    "teamsTooFew": "Nicht genug Spieler für so viele Teams (mindestens 2 pro Team).",
+    "teamsIncomplete": "Jeder Spieler muss in genau einem Team sein, und kein Team darf leer sein.",
+    "teamColorsTwice": "Jedes Team braucht eine eigene Trikotfarbe."
   },
   "card": {
     "provisional": "vorläufig"
@@ -259,7 +264,12 @@
     "removedTitle": "Von einem Admin entfernt ({count})",
     "removedReason": "Grund: {reason}",
     "removedBy": "von {name} · {when}",
-    "youWereRemoved": "Ein Admin hat dich von der Liste entfernt. Grund: {reason}"
+    "youWereRemoved": "Ein Admin hat dich von der Liste entfernt. Grund: {reason}",
+    "teamsTitle": "Teams",
+    "yourTeam": "Du spielst im Team {team}",
+    "teamPower": "Stärke {value}",
+    "makeTeams": "Teams einteilen",
+    "teamsDraft": "Der Admin teilt gerade die Teams ein. Sie erscheinen hier, sobald sie veröffentlicht sind."
   },
   "season": {
     "title": "Saison",
@@ -293,5 +303,66 @@
     "players": "{count} Spieler",
     "openWeek": "Zur Anmeldeseite →",
     "endTime": "Ende"
+  },
+  "colors": {
+    "green": "Grün",
+    "white": "Weiß",
+    "black": "Schwarz",
+    "blue": "Blau",
+    "pink": "Pink",
+    "red": "Rot",
+    "orange": "Orange"
+  },
+  "teams": {
+    "title": "Teams einteilen",
+    "intro": "Erstellt 3 ausgeglichene Vorschläge nach Score, Teamgeist und Positionen. Vorschlag wählen, bei Bedarf Spieler tauschen, Trikotfarben wählen und veröffentlichen.",
+    "openHint": "Die Anmeldung ist noch offen. Sobald Teams gespeichert oder veröffentlicht werden, wird sie geschlossen.",
+    "listChanged": "Die Anmeldeliste hat sich seit dem letzten Speichern geändert: Abgemeldete wurden entfernt, neue Spieler stehen unter „Ohne Team“.",
+    "noPositionPlayers": "Einige Spieler haben keine Position im Profil und werden nicht eingeteilt.",
+    "notNow": "Dieses Turnier läuft bereits oder ist beendet; die Teams können nicht mehr geändert werden.",
+    "numTeams": "Anzahl Teams",
+    "suggested": "empfohlen",
+    "generate": "Vorschläge erstellen",
+    "regenerate": "Neu erstellen",
+    "playerCount": "{count} bestätigte Spieler",
+    "proposal": "Vorschlag {n}",
+    "spreadShort": "Δ {value}",
+    "spread": "Stärke-Unterschied (stärkstes − schwächstes Team)",
+    "calculating": "Wird berechnet…",
+    "selectHint": "Zweiten Spieler zum Tauschen antippen oder bei einem anderen Team „Hierher verschieben“.",
+    "unsaved": "Ungespeicherte Änderungen.",
+    "saved": "Entwurf gespeichert. Mitglieder sehen die Teams noch nicht.",
+    "published": "Veröffentlicht. Alle sehen jetzt die Teams.",
+    "saveDraft": "Entwurf speichern",
+    "publish": "Veröffentlichen",
+    "republish": "Erneut veröffentlichen",
+    "publishConfirm": "Teams für alle veröffentlichen?",
+    "unassigned": "Ohne Team ({count})",
+    "unassignedHint": "Spieler antippen, dann einen Spieler eines Teams zum Tauschen antippen oder „Hierher verschieben“.",
+    "unassign": "Aus dem Team nehmen",
+    "moveHere": "Hierher verschieben",
+    "switchPosition": "Auf die andere Position wechseln",
+    "teamName": "Team {color}",
+    "color": "Trikotfarbe",
+    "power": "Stärke",
+    "morale": "Teamgeist",
+    "playersN": "{count} Spieler",
+    "noGk": "Kein Torwart (wechselnd im Tor)",
+    "noLead": "Kein LEAD",
+    "small": "Weniger als {min} Spieler",
+    "group": {
+      "GK": "TW",
+      "DEF": "Abw.",
+      "WIDE": "Flügel",
+      "MID": "Mitte",
+      "ATT": "Sturm"
+    },
+    "unpublish": "Teams verbergen",
+    "unpublishHint": "Die Teams sind für alle sichtbar. Verbergen, um sie unbemerkt zu ändern.",
+    "unpublishConfirm": "Teams für Mitglieder verbergen?",
+    "reopen": "Anmeldung wieder öffnen",
+    "reopenHint": "Die Anmeldung ist geschlossen, weil ein Team-Entwurf existiert. Wieder öffnen, um die Liste zu ändern; der Entwurf bleibt erhalten.",
+    "reopenConfirm": "Anmeldung wieder öffnen? Der Team-Entwurf bleibt erhalten.",
+    "fewLeads": "Nur {leads} LEAD für {teams} Teams."
   }
 }

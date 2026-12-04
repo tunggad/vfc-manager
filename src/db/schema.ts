@@ -169,3 +169,45 @@ export const registrations = sqliteTable(
 );
 
 export type Registration = typeof registrations.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// Teams of a tournament (M5)
+
+export const TEAM_COLORS = ["green", "white", "black", "blue", "pink", "red", "orange"] as const;
+export type TeamColor = (typeof TEAM_COLORS)[number];
+
+/**
+ * A team of one tournament. Power, average score and morale are a snapshot taken
+ * when the teams were saved, so later rating changes do not rewrite history.
+ * Members see teams only once the tournament is PUBLISHED.
+ */
+export const teams = sqliteTable("teams", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  /** 0-based order in which teams are listed. */
+  idx: integer("idx").notNull(),
+  color: text("color", { enum: TEAM_COLORS }).notNull(),
+  power: real("power").notNull(),
+  avgTotal: real("avg_total").notNull(),
+  /** Admin-only. Null when the team has fewer than 4 players. */
+  morale: real("morale"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
+});
+
+export const teamPlayers = sqliteTable(
+  "team_players",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+    registrationId: integer("registration_id").notNull().references(() => registrations.id, { onDelete: "cascade" }),
+    /** Null for guests. */
+    memberId: integer("member_id").references(() => members.id),
+    position: text("position", { enum: POSITIONS }).notNull(),
+    /** Score at the assigned position when the team was saved. */
+    scoreSnapshot: real("score_snapshot").notNull(),
+  },
+  (t) => [uniqueIndex("team_players_registration_unique").on(t.registrationId)],
+);
+
+export type Team = typeof teams.$inferSelect;
+export type TeamPlayer = typeof teamPlayers.$inferSelect;

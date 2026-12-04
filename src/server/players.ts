@@ -86,3 +86,12 @@ export function getSelfRatings(memberId: number): Partial<Record<AttrSet, AttrVa
   for (const r of rows) if (r.raterKey === SELF_KEY) out[r.attrSet] = ratingValues(r);
   return out;
 }
+
+/** Players by id (any status), with scores. */
+export function getPlayersByIds(ids: number[]): Map<number, PlayerView> {
+  if (ids.length === 0) return new Map();
+  const db = getDb();
+  const list = db.select().from(members).where(inArray(members.id, ids)).all();
+  const grouped = groupRatings(db.select().from(skillRatings).where(inArray(skillRatings.rateeId, ids)).all());
+  return new Map(list.map((m) => [m.id, toView(m, grouped.get(m.id))]));
+}

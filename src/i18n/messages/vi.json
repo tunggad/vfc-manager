@@ -15,7 +15,8 @@
     "leaderboard": "Bảng điểm",
     "players": "Cầu thủ",
     "week": "Tuần này",
-    "season": "Mùa giải"
+    "season": "Mùa giải",
+    "teams": "Chia đội"
   },
   "home": {
     "welcome": "Xin chào, {name}!",
@@ -26,7 +27,8 @@
     "selfEvaluation": "Tự đánh giá",
     "scoreHint": "Điểm tổng (1–10) tính từ tự đánh giá (tính gấp đôi) và đánh giá của các thành viên khác. Thẻ có nhãn “tạm tính” cho đến khi có ít nhất 3 đánh giá từ người khác.",
     "weekTitle": "Giải tuần này",
-    "weekOpen": "Xem danh sách"
+    "weekOpen": "Xem danh sách",
+    "yourTeam": "Đội của bạn: {team}"
   },
   "login": {
     "title": "Đăng nhập",
@@ -104,7 +106,10 @@
     "guestInvalid": "Hãy nhập tên khách (2–40 ký tự), vị trí và mức độ.",
     "memberNoPositions": "Thành viên này chưa chọn vị trí trong hồ sơ.",
     "reasonRequired": "Hãy nhập lý do (3–200 ký tự).",
-    "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu."
+    "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu.",
+    "teamsTooFew": "Không đủ người cho số đội này (ít nhất 2 người mỗi đội).",
+    "teamsIncomplete": "Mỗi người phải nằm trong đúng một đội và không đội nào trống.",
+    "teamColorsTwice": "Mỗi đội cần một màu áo khác nhau."
   },
   "card": {
     "provisional": "tạm tính"
@@ -259,7 +264,12 @@
     "removedTitle": "Bị admin xóa khỏi danh sách ({count})",
     "removedReason": "Lý do: {reason}",
     "removedBy": "bởi {name} · {when}",
-    "youWereRemoved": "Admin đã xóa bạn khỏi danh sách. Lý do: {reason}"
+    "youWereRemoved": "Admin đã xóa bạn khỏi danh sách. Lý do: {reason}",
+    "teamsTitle": "Các đội",
+    "yourTeam": "Bạn ở đội {team}",
+    "teamPower": "Sức mạnh {value}",
+    "makeTeams": "Chia đội",
+    "teamsDraft": "Admin đang chia đội. Các đội sẽ hiển thị ở đây khi được công bố."
   },
   "season": {
     "title": "Mùa giải",
@@ -293,5 +303,66 @@
     "players": "{count} người",
     "openWeek": "Xem trang đăng ký →",
     "endTime": "Giờ kết thúc"
+  },
+  "colors": {
+    "green": "Xanh lá",
+    "white": "Trắng",
+    "black": "Đen",
+    "blue": "Xanh dương",
+    "pink": "Hồng",
+    "red": "Đỏ",
+    "orange": "Cam"
+  },
+  "teams": {
+    "title": "Chia đội",
+    "intro": "Tạo 3 phương án cân bằng theo điểm, tinh thần đội và vị trí. Chọn một phương án, đổi người nếu cần, chọn màu áo rồi công bố.",
+    "openHint": "Đăng ký vẫn đang mở. Khi lưu hoặc công bố đội, đăng ký sẽ đóng.",
+    "listChanged": "Danh sách đăng ký đã thay đổi từ lần lưu trước: người rút lui đã bị bỏ ra, người mới nằm trong mục chưa xếp đội.",
+    "noPositionPlayers": "Một số người chưa có vị trí trong hồ sơ nên không được xếp đội.",
+    "notNow": "Giải này đang thi đấu hoặc đã kết thúc, không thể chia lại đội.",
+    "numTeams": "Số đội",
+    "suggested": "đề xuất",
+    "generate": "Tạo phương án",
+    "regenerate": "Tạo lại",
+    "playerCount": "{count} người đã xác nhận",
+    "proposal": "Phương án {n}",
+    "spreadShort": "chênh {value}",
+    "spread": "Chênh lệch sức mạnh (cao nhất − thấp nhất)",
+    "calculating": "Đang tính…",
+    "selectHint": "Chọn người thứ hai để đổi chỗ, hoặc bấm \"Chuyển vào đây\" ở đội khác.",
+    "unsaved": "Có thay đổi chưa lưu.",
+    "saved": "Đã lưu bản nháp. Thành viên chưa thấy các đội.",
+    "published": "Đã công bố. Mọi người đã thấy các đội.",
+    "saveDraft": "Lưu nháp",
+    "publish": "Công bố",
+    "republish": "Công bố lại",
+    "publishConfirm": "Công bố các đội cho mọi người?",
+    "unassigned": "Chưa xếp đội ({count})",
+    "unassignedHint": "Bấm vào một người rồi bấm vào người ở đội khác để đổi, hoặc bấm \"Chuyển vào đây\".",
+    "unassign": "Bỏ ra khỏi đội",
+    "moveHere": "Chuyển vào đây",
+    "switchPosition": "Đổi sang vị trí kia",
+    "teamName": "Đội {color}",
+    "color": "Màu áo",
+    "power": "Sức mạnh",
+    "morale": "Tinh thần",
+    "playersN": "{count} người",
+    "noGk": "Không có thủ môn (thay nhau bắt)",
+    "noLead": "Không có LEAD",
+    "small": "Ít hơn {min} người",
+    "group": {
+      "GK": "GK",
+      "DEF": "Thủ",
+      "WIDE": "Cánh",
+      "MID": "Giữa",
+      "ATT": "Công"
+    },
+    "unpublish": "Ẩn các đội",
+    "unpublishHint": "Các đội đang hiển thị cho mọi người. Ẩn đi nếu cần sửa mà chưa muốn ai thấy.",
+    "unpublishConfirm": "Ẩn các đội với thành viên?",
+    "reopen": "Mở lại đăng ký",
+    "reopenHint": "Đăng ký đang đóng vì đã có đội nháp. Mở lại để sửa danh sách; bản nháp được giữ lại.",
+    "reopenConfirm": "Mở lại đăng ký? Bản nháp đội được giữ lại.",
+    "fewLeads": "Chỉ có {leads} LEAD cho {teams} đội."
   }
 }

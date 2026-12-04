@@ -4,6 +4,8 @@ import { requiredSets } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
 import { getPlayer, getSelfRatings } from "@/server/players";
 import { getCurrentTournament, getMyEntry } from "@/server/tournaments";
+import { teamOfMember } from "@/server/teams";
+import { COLOR_STYLE } from "@/components/teamColors";
 import { PlayerCard } from "@/components/PlayerCard";
 import { AttributeRadars } from "@/components/AttributeRadars";
 
@@ -20,6 +22,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const format = await getFormatter();
   const tournament = getCurrentTournament();
   const myEntry = tournament ? getMyEntry(tournament.id, me.id) : null;
+  const myTeam = tournament?.status === "PUBLISHED" ? teamOfMember(tournament.id, me.id) : null;
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
@@ -46,9 +49,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {format.dateTime(tournament.startsAt, { hour: "2-digit", minute: "2-digit" })}
                 {tournament.endsAt && `–${format.dateTime(tournament.endsAt, { hour: "2-digit", minute: "2-digit" })}`}
               </p>
-              <p className="text-sm text-slate-600">
-                {myEntry?.status === "IN" ? t("week.statusIn") : myEntry?.status === "WAITLIST" ? t("week.statusWaitShort") : t("week.statusNone")}
-              </p>
+              {myTeam ? (
+                <p className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                  <span className={`inline-block h-3.5 w-3.5 rounded-full border-2 ${COLOR_STYLE[myTeam.color].swatch}`} aria-hidden />
+                  {t("home.yourTeam", { team: t(`colors.${myTeam.color}`) })}
+                </p>
+              ) : (
+                <p className="text-sm text-slate-600">
+                  {myEntry?.status === "IN" ? t("week.statusIn") : myEntry?.status === "WAITLIST" ? t("week.statusWaitShort") : t("week.statusNone")}
+                </p>
+              )}
             </div>
             <Link href="/week" className={myEntry && myEntry.status !== "OUT" ? "btn-secondary" : "btn"}>{t("home.weekOpen")}</Link>
           </div>

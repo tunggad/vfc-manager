@@ -14,6 +14,8 @@ import { PositionBadge } from "@/components/PositionBadge";
 import { GuestForm } from "./GuestForm";
 import { AdminAddMember } from "./AdminAddMember";
 import { RemoveEntryButton } from "./RemoveEntryButton";
+import { getTeams } from "@/server/teams";
+import { COLOR_STYLE } from "@/components/teamColors";
 
 
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -45,6 +47,9 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const mine = entries.find((e) => e.memberId === me.id);
   const open = registrationOpen(tournament);
   const adminEdit = isAdmin && adminCanEdit(tournament);
+  const published = tournament.status === "PUBLISHED";
+  const teams = published ? getTeams(tournament.id) : [];
+  const myTeam = teams.find((team) => team.players.some((p) => p.memberId === me.id));
 
   const byPosition = POSITIONS.map((p) => [p, inList.filter((e) => e.positions[0] === p).length] as const);
   const registeredIds = new Set(entries.filter((e) => e.memberId && e.status !== "OUT").map((e) => e.memberId));
@@ -147,6 +152,12 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                   ? t("week.statusWait", { place: waitlistPlace(queue, mine.id) ?? 0 })
                   : t("week.statusNone")}
             </p>
+            {myTeam && (
+              <p className="mt-1 flex items-center gap-2 text-sm font-medium">
+                <span className={`inline-block h-3.5 w-3.5 rounded-full border-2 ${COLOR_STYLE[myTeam.color].swatch}`} aria-hidden />
+                {t("week.yourTeam", { team: t(`colors.${myTeam.color}`) })}
+              </p>
+            )}
             {mine?.removed && (
               <p className="mt-1 text-sm text-red-800">
                 {t("week.youWereRemoved", { reason: mine.removed.reason })}
@@ -169,6 +180,46 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             )}
           </div>
         </section>
+
+        {published && teams.length > 0 && (
+          <section className="space-y-3" aria-labelledby="teams-title">
+            <h2 id="teams-title" className="text-lg font-semibold">{t("week.teamsTitle")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {teams.map((team) => {
+                const style = COLOR_STYLE[team.color];
+                const mineHere = team === myTeam;
+                return (
+                  <section
+                    key={team.id}
+                    className={`overflow-hidden rounded-xl border bg-white shadow-sm ${mineHere ? "border-pitch-600 ring-2 ring-pitch-600" : "border-slate-200"}`}
+                  >
+                    <div className={`flex items-center justify-between gap-2 px-3 py-2 ${style.strip} ${style.text}`}>
+                      <h3 className="font-semibold">{t("teams.teamName", { color: t(`colors.${team.color}`) })}</h3>
+                      <span className="text-sm tabular-nums">
+                        {t("week.teamPower", { value: ((team.power * 8) / Math.max(team.players.length, 1)).toFixed(1) })}
+                      </span>
+                    </div>
+                    <ul className="divide-y divide-slate-100 px-3 py-1">
+                      {team.players.map((p) => (
+                        <li key={p.registrationId} className="flex items-center gap-2 py-1.5">
+                          <span className="min-w-0 flex-1 truncate">
+                            {p.memberId ? <PlayerFlyInTrigger id={p.memberId} name={p.name} /> : p.name}
+                            {p.shirtNumber !== null && <span className="ml-1 text-xs text-slate-400">#{p.shirtNumber}</span>}
+                            {p.isGuest && <span className="ml-1 rounded bg-sky-100 px-1 text-[10px] text-sky-800">{t("week.guest")}</span>}
+                          </span>
+                          <PositionBadge position={p.position} className="text-xs text-slate-600" />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {tournament.status === "DRAFT" && (
+          <p className="rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-600">{t("week.teamsDraft")}</p>
+        )}
 
         <section className="card space-y-3">
           <h2 className="text-lg font-semibold">{t("week.participants", { count: inList.length, max: tournament.maxPlayers })}</h2>
@@ -230,6 +281,12 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           </section>
         )}
 
+        {isAdmin && !adminEdit && (tournament.status === "DRAFT" || published) && (
+          <section className="card">
+            <Link href="/admin/teams" className="btn-secondary">{t("week.makeTeams")}</Link>
+          </section>
+        )}
+
         {adminEdit && (
           <section className="card space-y-3">
             <div>
@@ -237,7 +294,10 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               <p className="text-sm text-slate-500">{t("week.adminHint")}</p>
             </div>
             <AdminAddMember tournamentId={tournament.id} candidates={candidates} />
-            <Link href="/admin/season" className="btn-secondary">{t("week.editTournament")}</Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/admin/teams" className="btn">{t("week.makeTeams")}</Link>
+              <Link href="/admin/season" className="btn-secondary">{t("week.editTournament")}</Link>
+            </div>
           </section>
         )}
       </div>

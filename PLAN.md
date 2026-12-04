@@ -152,6 +152,14 @@ Position groups used for balancing: `GK | DEF (CB) | WIDE (LW/RW) | MID (DMF, AM
 
 Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k of them; default order is the order listed.
 
+### Built in M5
+- `domain/balancer.ts` follows the steps above, plus one extra cost term: **ζ = 0.3 per player on their secondary position**, so position switches happen only when they fix the spread. Players without a score for a position count with their best known score, else 5; guests count with their estimated level and as neutral (3) in morale.
+- Defaults: 20 restarts × 5,000 iterations, a proposal must differ from the others by at least 3 players. About 0.1–0.3 s for 48 players on the server.
+- Social ratings never leave the server. The generator page gets proposals and per-team stats only; morale is shown (rounded) for teams of 4 or more.
+- Status flow: **OPEN** → save teams → **DRAFT** (registration closed, teams hidden) → publish → **PUBLISHED** (everyone sees them). "Hide teams" goes back to DRAFT; "Reopen registration" goes from DRAFT back to OPEN and keeps the draft. When the list has changed, the generator drops players who left and puts new ones under "Unassigned"; saving needs every player in a team.
+- The "no LEAD" warning is shown only when there are at least as many LEADs as teams; otherwise one note says how many LEADs there are.
+- Not built yet: pinning a player to a team and "keep A and B apart / together".
+
 ---
 
 ## 5. Round-robin schedule
