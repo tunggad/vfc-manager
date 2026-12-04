@@ -4,6 +4,13 @@ export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(-2).map((w) => w[0]!.toUpperCase()).join("");
 }
 
+const FADE_BOTTOM = { maskImage: "linear-gradient(to bottom, black 78%, transparent)" };
+const FADE_LEFT = {
+  maskImage: "linear-gradient(to right, transparent, black 22%), linear-gradient(to bottom, black 80%, transparent)",
+  maskComposite: "intersect",
+  WebkitMaskComposite: "source-in",
+};
+
 const TORSO = "M50 61 L37 59 C25 62 15 69 10 81 L5 100 L95 100 L90 81 C85 69 75 62 63 59 Z";
 
 function Pattern({ j }: { j: Jersey }) {
@@ -54,7 +61,10 @@ export function CardPortrait({
   artUrl,
   shade,
   number = true,
+  fade = "bottom",
 }: {
+  /** How the AI portrait blends into the card: at the bottom, or at the left and bottom. */
+  fade?: "bottom" | "left";
   uid: string;
   name: string;
   jersey: Jersey;
@@ -68,7 +78,13 @@ export function CardPortrait({
   if (artUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={artUrl} alt="" className="h-full w-full object-cover object-top [mask-image:linear-gradient(to_bottom,black_78%,transparent)]" draggable={false} />
+      <img
+        src={artUrl}
+        alt=""
+        className="h-full w-full object-cover object-top"
+        style={fade === "left" ? FADE_LEFT : FADE_BOTTOM}
+        draggable={false}
+      />
     );
   }
   const torso = `t-${uid}`;

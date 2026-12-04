@@ -29,30 +29,47 @@ export function PlayerCard({ player, className = "" }: { player: PlayerView; cla
       {/* diagonal sheen */}
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,.35)_45%,transparent_55%)]" />
 
-      <div className={`absolute ${player.artUrl ? "inset-x-0 top-[5%] bottom-[21%]" : "inset-x-6 top-[16%] bottom-[21%]"}`}>
-        <CardPortrait uid={`c${player.id}`} name={player.displayName} jersey={player.jersey} avatarUrl={player.avatarUrl} artUrl={player.artUrl} shade={s.accent} />
-      </div>
-
-      <div
-        className={`absolute z-10 flex flex-col items-center leading-none ${player.artUrl ? "top-3 left-3 rounded-xl px-2 py-1.5 shadow-md" : "top-4 left-4"}`}
-        style={player.artUrl ? { background: s.bg } : undefined}
-      >
-        <span className="text-5xl font-black tabular-nums">{main?.total?.toFixed(1) ?? "–"}</span>
-        <span className="mt-1 text-lg font-extrabold">{main ? POSITION_LABEL[main.position] : "?"}</span>
-        {second && (
-          <span className="mt-2 rounded px-1.5 py-0.5 text-xs font-bold" style={{ background: s.accent }}>
-            {POSITION_LABEL[second.position]} {second.total?.toFixed(1) ?? "–"}
-          </span>
-        )}
-      </div>
-
-      {player.shirtNumber !== null && (
-        <span
-          className={`absolute z-10 font-black tabular-nums ${player.artUrl ? "top-3 right-3 rounded-lg px-1.5 text-2xl shadow-md" : "top-3 right-4 text-4xl opacity-40"}`}
-          style={player.artUrl ? { background: s.bg } : undefined}
-        >{player.shirtNumber}</span>
+      {player.artUrl ? (
+        // AI portrait: picture on the right fading into the card, stats in their own column on the left
+        <>
+          <div className="absolute top-0 right-0 bottom-[17%] left-[24%]">
+            <CardPortrait uid={`c${player.id}`} name={player.displayName} jersey={player.jersey} avatarUrl={player.avatarUrl} artUrl={player.artUrl} shade={s.accent} fade="left" />
+          </div>
+          <div className="absolute top-4 left-3 z-10 flex w-[3.75rem] flex-col items-center gap-1.5 leading-none">
+            <span className="text-[2rem] font-black tabular-nums">{main?.total?.toFixed(1) ?? "–"}</span>
+            <span className="text-base font-extrabold">{main ? POSITION_LABEL[main.position] : "?"}</span>
+            <span className="h-px w-8" style={{ background: s.text, opacity: 0.35 }} />
+            {second && (
+              <span className="text-center text-[11px] font-bold leading-tight">
+                {POSITION_LABEL[second.position]}
+                <br />
+                {second.total?.toFixed(1) ?? "–"}
+              </span>
+            )}
+            {main?.total !== undefined && main.provisional && (
+              <span className="mt-1 rounded bg-amber-400 px-1 py-0.5 text-[8px] font-bold text-amber-950 uppercase shadow">{t("provisional")}</span>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-x-6 top-[16%] bottom-[21%]">
+            <CardPortrait uid={`c${player.id}`} name={player.displayName} jersey={player.jersey} avatarUrl={player.avatarUrl} artUrl={null} shade={s.accent} />
+          </div>
+          <div className="absolute top-4 left-4 z-10 flex flex-col items-center leading-none">
+            <span className="text-5xl font-black tabular-nums">{main?.total?.toFixed(1) ?? "–"}</span>
+            <span className="mt-1 text-lg font-extrabold">{main ? POSITION_LABEL[main.position] : "?"}</span>
+            {second && (
+              <span className="mt-2 rounded px-1.5 py-0.5 text-xs font-bold" style={{ background: s.accent }}>
+                {POSITION_LABEL[second.position]} {second.total?.toFixed(1) ?? "–"}
+              </span>
+            )}
+          </div>
+          {player.shirtNumber !== null && (
+            <span className="absolute top-3 right-4 z-10 text-4xl font-black opacity-40 tabular-nums">{player.shirtNumber}</span>
+          )}
+        </>
       )}
-
 
       <div className="absolute inset-x-0 bottom-0 z-10 px-3 pt-2 pb-3 text-center" style={{ background: s.accent }}>
         <p className="truncate text-lg font-black tracking-wide uppercase">{player.displayName}</p>
@@ -67,7 +84,7 @@ export function PlayerCard({ player, className = "" }: { player: PlayerView; cla
         </p>
       </div>
 
-      {main?.total !== undefined && main.provisional && (
+      {!player.artUrl && main?.total !== undefined && main.provisional && (
         <span className="absolute top-[42%] -right-9 rotate-45 bg-amber-400 px-10 py-0.5 text-[10px] font-bold text-amber-950 uppercase shadow">
           {t("provisional")}
         </span>
