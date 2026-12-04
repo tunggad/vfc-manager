@@ -376,6 +376,7 @@
     "linesHint": "Stärke (auf 8 Spieler umgerechnet) ist der Hauptwert der Einteilung. Abwehr / Angriff: Summe der Abwehr- bzw. Angriffswerte der Spieler (je 1–10, auf 8 Spieler umgerechnet). Kleine grüne/rote Zahl: über/unter dem Schnitt der Teams.",
     "defenseShort": "Abwehr",
     "offenseShort": "Angriff",
-    "moraleShort": "Geist"
+    "moraleShort": "Geist",
+    "openProfile": "Profil von {name} ansehen"
   }
 }

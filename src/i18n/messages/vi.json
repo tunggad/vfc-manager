@@ -376,6 +376,7 @@
     "linesHint": "Sức mạnh (quy về 8 người) là chỉ số chính để chia đội. Thủ / Công: tổng điểm phòng ngự hoặc tấn công của các cầu thủ (mỗi người 1–10, quy về 8 người). Số nhỏ xanh/đỏ: hơn/kém trung bình các đội.",
     "defenseShort": "Thủ",
     "offenseShort": "Công",
-    "moraleShort": "Tinh thần"
+    "moraleShort": "Tinh thần",
+    "openProfile": "Xem hồ sơ của {name}"
   }
 }

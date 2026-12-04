@@ -26,6 +26,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { FormError } from "@/components/FormError";
 import { COLORS, COLOR_STYLE } from "@/components/teamColors";
 import { TeamMetrics } from "@/components/TeamMetrics";
+import { PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
 
 export type InitialTeam = { color: TeamColor; players: Assignment[] };
 type Team = InitialTeam;
@@ -577,7 +578,18 @@ function PlayerRow({
         {POSITION_LABEL[a.position]}
         {p.positions.length > 1 && <span aria-hidden> ⇄</span>}
       </button>
-      <span className="w-8 shrink-0 text-right text-sm tabular-nums text-slate-600">{score !== undefined ? fmt(score) : "–"}</span>
+      {p.memberId !== null ? (
+        <PlayerFlyInTrigger
+          id={p.memberId}
+          name={p.name}
+          title={t("openProfile", { name: p.name })}
+          className="w-9 shrink-0 rounded text-right text-sm tabular-nums text-slate-700 underline decoration-slate-300 decoration-dotted underline-offset-2 hover:bg-slate-100 hover:text-pitch-700"
+        >
+          {score !== undefined ? fmt(score) : "–"}
+        </PlayerFlyInTrigger>
+      ) : (
+        <span className="w-9 shrink-0 text-right text-sm tabular-nums text-slate-600">{score !== undefined ? fmt(score) : "–"}</span>
+      )}
       {teamIdx >= 0 && isSel && (
         <button type="button" onClick={() => onUnassign(p.id)} className="shrink-0 text-xs text-slate-500 underline" title={t("unassign")}>
           ✕

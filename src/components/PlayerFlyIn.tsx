@@ -123,14 +123,22 @@ function Fact({ label, value }: { label: string; value: number | null }) {
 }
 
 /** A player's name that opens the fly-in. */
-export function PlayerFlyInTrigger({ id, name, children }: { id: number; name: string; children?: React.ReactNode }) {
+export function PlayerFlyInTrigger({
+  id,
+  name,
+  children,
+  className = "max-w-full truncate text-left font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-pitch-700 hover:decoration-pitch-600",
+  title,
+}: {
+  id: number;
+  name: string;
+  children?: React.ReactNode;
+  className?: string;
+  title?: string;
+}) {
   const ctx = useContext(FlyInContext);
   return (
-    <button
-      type="button"
-      onClick={() => ctx?.open(id, name)}
-      className="max-w-full truncate text-left font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-pitch-700 hover:decoration-pitch-600"
-    >
+    <button type="button" onClick={() => ctx?.open(id, name)} className={className} title={title} aria-label={title}>
       {children ?? name}
     </button>
   );

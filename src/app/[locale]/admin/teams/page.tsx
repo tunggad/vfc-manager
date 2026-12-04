@@ -6,6 +6,7 @@ import { socialLookupFor } from "@/server/ratings";
 import { builderPlayers, getTeams, lastWeekPairs, publicStats } from "@/server/teams";
 import { getCurrentTournament } from "@/server/tournaments";
 import { TeamBuilder, type InitialTeam } from "./TeamBuilder";
+import { PlayerFlyInProvider } from "@/components/PlayerFlyIn";
 
 export default async function TeamsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -65,14 +66,16 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
         {changedSinceSave && <p className="text-sm text-amber-800">{t("teams.listChanged")}</p>}
         {players.some((p) => p.positions.length === 0) && <p className="text-sm text-red-700">{t("teams.noPositionPlayers")}</p>}
       </section>
-      <TeamBuilder
-        tournamentId={tournament.id}
-        status={tournament.status as "OPEN" | "DRAFT" | "PUBLISHED"}
-        players={players.filter((p) => p.positions.length > 0)}
-        suggested={suggestTeams(input.length)}
-        initialTeams={initialTeams}
-        initialStats={initialStats}
-      />
+      <PlayerFlyInProvider meId={me.id}>
+        <TeamBuilder
+          tournamentId={tournament.id}
+          status={tournament.status as "OPEN" | "DRAFT" | "PUBLISHED"}
+          players={players.filter((p) => p.positions.length > 0)}
+          suggested={suggestTeams(input.length)}
+          initialTeams={initialTeams}
+          initialStats={initialStats}
+        />
+      </PlayerFlyInProvider>
     </div>
   );
 }
