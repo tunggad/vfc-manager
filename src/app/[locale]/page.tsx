@@ -56,6 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <p className="flex items-center gap-2 text-sm font-medium text-slate-800">
                   <span className={`inline-block h-3.5 w-3.5 rounded-full border-2 ${COLOR_STYLE[myTeam.color].swatch}`} aria-hidden />
                   {t("home.yourTeam", { team: t(`colors.${myTeam.color}`) })}
+                  <Link href={`/teams/${myTeam.id}`} className="font-normal text-pitch-700 hover:underline">{t("formation.open")} →</Link>
                 </p>
               ) : (
                 <p className="text-sm text-slate-600">

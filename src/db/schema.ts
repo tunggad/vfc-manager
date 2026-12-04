@@ -205,6 +205,14 @@ export const teams = sqliteTable("teams", {
   offense: real("offense"),
   /** Final place, set when the tournament is closed (1 = winner, 2 = runner-up). */
   finalRank: integer("final_rank"),
+  /** Saved lineup (domain/formation Lineup as JSON); null = show the automatic proposal. */
+  formation: text("formation", { mode: "json" }),
+  /** Increases with every save, so two editors cannot overwrite each other unnoticed. */
+  formationVersion: integer("formation_version").notNull().default(0),
+  formationBy: integer("formation_by").references(() => members.id),
+  formationAt: integer("formation_at", { mode: "timestamp_ms" }),
+  /** Random id for the public share link /f/{shareId}. */
+  shareId: text("share_id").unique(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(now),
 });
 

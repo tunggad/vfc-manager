@@ -104,6 +104,9 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
                     </li>
                   ))}
                 </ul>
+                <Link href={`/teams/${team.id}`} className="block border-t border-slate-100 px-3 py-2 text-sm font-medium text-pitch-700 hover:bg-pitch-50">
+                  ⚽ {t("formation.open")} →
+                </Link>
               </section>
             ))}
           </div>

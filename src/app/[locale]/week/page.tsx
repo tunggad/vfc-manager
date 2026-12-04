@@ -211,6 +211,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               <p className="mt-1 flex items-center gap-2 text-sm font-medium">
                 <span className={`inline-block h-3.5 w-3.5 rounded-full border-2 ${COLOR_STYLE[myTeam.color].swatch}`} aria-hidden />
                 {t("week.yourTeam", { team: t(`colors.${myTeam.color}`) })}
+                <Link href={`/teams/${myTeam.id}`} className="font-normal text-pitch-700 hover:underline">{t("formation.open")} →</Link>
               </p>
             )}
             {mine?.removed && (
@@ -295,6 +296,9 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                         </li>
                       ))}
                     </ul>
+                    <Link href={`/teams/${team.id}`} className="block border-t border-slate-100 px-3 py-2 text-sm font-medium text-pitch-700 hover:bg-pitch-50">
+                      ⚽ {t("formation.open")} →
+                    </Link>
                   </section>
                 );
               })}

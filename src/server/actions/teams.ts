@@ -11,6 +11,7 @@ import { requireMember } from "../auth";
 import { socialLookupFor } from "../ratings";
 import { builderPlayers, lastWeekPairs, MORALE_MIN_TEAM, publicStats, type PublicStats } from "../teams";
 import { buildSchedule } from "../matches";
+import { newShareId } from "../formations";
 import { getTournament } from "../tournaments";
 
 type Result<T> = ({ ok: true } & T) | { ok?: false; error: string };
@@ -119,6 +120,7 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
           tournamentId,
           idx,
           color: team.color,
+          shareId: newShareId(),
           power: s.power,
           avgTotal: s.avgTotal,
           defense: s.defense,

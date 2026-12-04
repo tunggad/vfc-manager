@@ -125,7 +125,9 @@
     "rankNoteRequired": "Có đội bằng điểm ở hạng 1 hoặc 2: hãy ghi lý do quyết định (ít nhất 3 ký tự).",
     "reopenSeasonClosed": "Mùa giải đã kết thúc, không mở lại được.",
     "reopenOtherOpen": "Đang có giải khác chưa kết thúc.",
-    "reopenNotLatest": "Chỉ mở lại được giải kết thúc gần nhất."
+    "reopenNotLatest": "Chỉ mở lại được giải kết thúc gần nhất.",
+    "formationInvalid": "Đội hình không hợp lệ.",
+    "formationConflict": "Người khác vừa lưu đội hình. Tải lại trang để xem bản mới."
   },
   "card": {
     "provisional": "tạm tính"
@@ -497,5 +499,28 @@
     "runnerUpsLong": "Số lần á quân",
     "playedLong": "Số giải đã đấu",
     "history": "Các giải đã đấu"
+  },
+  "formation": {
+    "yourTeam": "đội của bạn",
+    "share": "Chia sẻ",
+    "proposal": "Đề xuất tự động theo vị trí (chưa lưu).",
+    "savedBy": "Sơ đồ {template} · lưu bởi {name}, {when}",
+    "whoEdits": "Đội trưởng (LEAD) của đội và admin có thể sửa đội hình.",
+    "shareDescription": "Đội hình trên sân của VFC Manager",
+    "template": "Sơ đồ",
+    "custom": "Tự do",
+    "auto": "Đề xuất tự động",
+    "hint": "Kéo thả cầu thủ vào vị trí, lên/xuống ghế dự bị, hoặc thả lên người khác để đổi chỗ. Hoặc chạm một cầu thủ rồi chạm chỗ muốn đến.",
+    "hintCustom": "Sơ đồ tự do: kéo cầu thủ đến bất kỳ đâu trên sân (hoặc chạm cầu thủ rồi chạm vào sân). Tối đa 8 người trên sân.",
+    "notFull": "Trên sân mới có {n} người.",
+    "bench": "Dự bị ({count})",
+    "benchEmpty": "Không có ai dự bị.",
+    "misfit": "không phải vị trí {slot} của cầu thủ này",
+    "save": "Lưu đội hình",
+    "cancel": "Hủy",
+    "edit": "Sửa đội hình",
+    "reset": "Về đề xuất tự động",
+    "resetConfirm": "Xóa đội hình đã lưu và dùng lại đề xuất tự động?",
+    "open": "Đội hình"
   }
 }

@@ -242,6 +242,12 @@ A seed JSON file with about 100 clubs, about 50 national teams and about 50 famo
 - The **captain (LEAD) or ADMIN** drags and drops players (dnd-kit, touch supported), including swaps with the bench, then saves and shares.
 - Everyone can see every team's formation and lineup. A share link and OG image work the same way as for cards.
 
+### Built in M7
+- `domain/formation.ts`: the 4 templates (GK + 7 slots each, normalised coordinates, own goal at the bottom) and "custom". Each slot lists the positions that fit it, best first. Fit score: assigned position in the slot 10 − rank, other own position 7 − rank, a neighbouring position 2, never a field player in goal or a pure keeper in the field (−20), + 0.05·score. **Auto-proposal:** exact assignment for each template (DP over filled slots), best template wins, empty slots cost 5, the rest go to the bench (strongest first).
+- **Storage:** the lineup is JSON on the team (`teams.formation`: template, slot → player, free coordinates for custom, bench) instead of x/y columns on team_players; `formation_version` guards against two editors overwriting each other ("someone else just saved"). Nothing saved = the auto-proposal is shown. Players who join or leave the team after a save are reconciled (new ones go to the bench).
+- **Editor** (`/teams/[id]`): the team's LEADs and admins, while the tournament is PUBLISHED or LIVE. Drag and drop (dnd-kit, mouse and touch) or tap a player and then the target: swap on the pitch, swap with the bench, move to an empty slot, to the bench, or (custom) anywhere on the pitch, at most 8 on the pitch. Changing the template keeps the players on the pitch. "Reset to proposal" deletes the saved lineup. A player outside their positions gets an amber "!".
+- **Viewing:** every member sees every team's formation (links from the weekly page, home page and closed tournaments). Public share link `/f/{shareId}` without login (random id per team, Web Share API or copy). The OG image follows in M8 with the card images.
+
 ---
 
 ## 8. Data model (Drizzle / SQLite)

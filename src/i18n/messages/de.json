@@ -125,7 +125,9 @@
     "rankNoteRequired": "Gleichstand auf Platz 1 oder 2: bitte die Entscheidung begründen (mindestens 3 Zeichen).",
     "reopenSeasonClosed": "Die Saison ist beendet, das Turnier kann nicht wieder geöffnet werden.",
     "reopenOtherOpen": "Ein anderes Turnier läuft noch.",
-    "reopenNotLatest": "Nur das zuletzt beendete Turnier kann wieder geöffnet werden."
+    "reopenNotLatest": "Nur das zuletzt beendete Turnier kann wieder geöffnet werden.",
+    "formationInvalid": "Ungültige Aufstellung.",
+    "formationConflict": "Jemand anderes hat die Aufstellung gerade gespeichert. Seite neu laden."
   },
   "card": {
     "provisional": "vorläufig"
@@ -497,5 +499,28 @@
     "runnerUpsLong": "Zweite Plätze",
     "playedLong": "Gespielte Turniere",
     "history": "Gespielte Turniere"
+  },
+  "formation": {
+    "yourTeam": "dein Team",
+    "share": "Teilen",
+    "proposal": "Automatischer Vorschlag nach Positionen (nicht gespeichert).",
+    "savedBy": "System {template} · gespeichert von {name}, {when}",
+    "whoEdits": "Die Kapitäne (LEAD) des Teams und Admins können die Aufstellung ändern.",
+    "shareDescription": "Aufstellung im VFC Manager",
+    "template": "System",
+    "custom": "Frei",
+    "auto": "Automatischer Vorschlag",
+    "hint": "Spieler auf Positionen ziehen, auf die Bank oder zurück, oder auf einen anderen Spieler ziehen, um zu tauschen. Oder Spieler antippen und dann das Ziel antippen.",
+    "hintCustom": "Freies System: Spieler an jede Stelle des Platzes ziehen (oder Spieler und dann den Platz antippen). Höchstens 8 auf dem Platz.",
+    "notFull": "Erst {n} Spieler auf dem Platz.",
+    "bench": "Bank ({count})",
+    "benchEmpty": "Niemand auf der Bank.",
+    "misfit": "{slot} ist keine Position dieses Spielers",
+    "save": "Aufstellung speichern",
+    "cancel": "Abbrechen",
+    "edit": "Aufstellung ändern",
+    "reset": "Zurück zum Vorschlag",
+    "resetConfirm": "Gespeicherte Aufstellung löschen und den automatischen Vorschlag verwenden?",
+    "open": "Aufstellung"
   }
 }

@@ -3,7 +3,7 @@ import { POSITION_LABEL } from "@/domain/positions";
 import { tierOf, type Tier } from "@/domain/scoring";
 import type { PlayerView } from "@/server/players";
 
-const TIER_STYLE: Record<Tier, { bg: string; text: string; accent: string }> = {
+export const TIER_STYLE: Record<Tier, { bg: string; text: string; accent: string }> = {
   none:   { bg: "linear-gradient(160deg,#cbd5e1 0%,#64748b 100%)", text: "#0f172a", accent: "rgba(15,23,42,.15)" },
   bronze: { bg: "linear-gradient(160deg,#e3a571 0%,#9c5a2c 55%,#5e3317 100%)", text: "#2a1407", accent: "rgba(42,20,7,.18)" },
   silver: { bg: "linear-gradient(160deg,#f8fafc 0%,#cbd5e1 45%,#7b8794 100%)", text: "#111827", accent: "rgba(17,24,39,.14)" },
