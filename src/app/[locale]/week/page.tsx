@@ -16,7 +16,7 @@ import { AdminAddMember } from "./AdminAddMember";
 import { RemoveEntryButton } from "./RemoveEntryButton";
 import { getTeams } from "@/server/teams";
 import { COLOR_STYLE } from "@/components/teamColors";
-import { LineMeter } from "@/components/TeamMetrics";
+import { TeamMetrics } from "@/components/TeamMetrics";
 
 
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -53,6 +53,15 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const lineTeams = teams.filter((team) => team.defense !== null && team.offense !== null);
   const avgDef = lineTeams.reduce((a, team) => a + team.defense!, 0) / Math.max(lineTeams.length, 1);
   const avgOff = lineTeams.reduce((a, team) => a + team.offense!, 0) / Math.max(lineTeams.length, 1);
+  const per8 = (team: (typeof teams)[number]) => (team.power * 8) / Math.max(team.players.length, 1);
+  const avgPower = teams.reduce((a, team) => a + per8(team), 0) / Math.max(teams.length, 1);
+  const metricLabels = {
+    power: t("teams.power"),
+    defense: t("teams.defense"),
+    offense: t("teams.offense"),
+    defenseShort: t("teams.defenseShort"),
+    offenseShort: t("teams.offenseShort"),
+  };
   const myTeam = teams.find((team) => team.players.some((p) => p.memberId === me.id));
 
   const byPosition = POSITIONS.map((p) => [p, inList.filter((e) => e.positions[0] === p).length] as const);
@@ -202,16 +211,19 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                   >
                     <div className={`flex items-center justify-between gap-2 px-3 py-2 ${style.strip} ${style.text}`}>
                       <h3 className="font-semibold">{t("teams.teamName", { color: t(`colors.${team.color}`) })}</h3>
-                      <span className="text-sm tabular-nums">
-                        {t("week.teamPower", { value: ((team.power * 8) / Math.max(team.players.length, 1)).toFixed(1) })}
+                      <span className="text-xs opacity-90">
+                        {t("teams.playersN", { count: team.players.length })} · Ø{" "}
+                        {(team.players.reduce((a, p) => a + p.score, 0) / Math.max(team.players.length, 1)).toFixed(1)}
                       </span>
                     </div>
-                    {team.defense !== null && team.offense !== null && (
-                      <div className="grid grid-cols-2 gap-1.5 px-3 pt-2">
-                        <LineMeter label={t("teams.defense")} value={team.defense} avg={avgDef} />
-                        <LineMeter label={t("teams.offense")} value={team.offense} avg={avgOff} />
-                      </div>
-                    )}
+                    <div className="px-3 pt-2">
+                      <TeamMetrics
+                        power={{ value: per8(team), avg: avgPower }}
+                        defense={team.defense !== null ? { value: team.defense, avg: avgDef } : null}
+                        offense={team.offense !== null ? { value: team.offense, avg: avgOff } : null}
+                        labels={metricLabels}
+                      />
+                    </div>
                     <ul className="divide-y divide-slate-100 px-3 py-1">
                       {team.players.map((p) => (
                         <li key={p.registrationId} className="flex items-center gap-2 py-1.5">

@@ -373,6 +373,9 @@
     "moraleOk": "bình thường",
     "moraleLow": "thấp",
     "moraleNone": "dưới 4 người",
-    "linesHint": "Phòng ngự / tấn công: tổng điểm phòng ngự hoặc tấn công của các cầu thủ (mỗi người 1–10, quy về 8 người). Số nhỏ xanh/đỏ: hơn/kém trung bình các đội."
+    "linesHint": "Sức mạnh (quy về 8 người) là chỉ số chính để chia đội. Thủ / Công: tổng điểm phòng ngự hoặc tấn công của các cầu thủ (mỗi người 1–10, quy về 8 người). Số nhỏ xanh/đỏ: hơn/kém trung bình các đội.",
+    "defenseShort": "Thủ",
+    "offenseShort": "Công",
+    "moraleShort": "Tinh thần"
   }
 }

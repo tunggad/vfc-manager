@@ -25,7 +25,7 @@ import type { BuilderPlayer, PublicStats } from "@/server/teams";
 import { ActionButton } from "@/components/ActionButton";
 import { FormError } from "@/components/FormError";
 import { COLORS, COLOR_STYLE } from "@/components/teamColors";
-import { LineMeter, MoraleBadge } from "@/components/TeamMetrics";
+import { TeamMetrics } from "@/components/TeamMetrics";
 
 export type InitialTeam = { color: TeamColor; players: Assignment[] };
 type Team = InitialTeam;
@@ -261,7 +261,15 @@ export function TeamBuilder({
   };
   const avgDef = avgOf(stats?.stats.map((x) => x.defense) ?? []);
   const avgOff = avgOf(stats?.stats.map((x) => x.offense) ?? []);
-  const moraleLabels = { title: t("morale"), good: t("moraleGood"), ok: t("moraleOk"), low: t("moraleLow"), none: t("moraleNone") };
+  const avgPower = avgOf(stats?.stats.map((x) => x.powerPer8) ?? []);
+  const metricLabels = {
+    power: t("power"),
+    defense: t("defense"),
+    offense: t("offense"),
+    defenseShort: t("defenseShort"),
+    offenseShort: t("offenseShort"),
+    morale: { title: t("morale"), short: t("moraleShort"), good: t("moraleGood"), ok: t("moraleOk"), low: t("moraleLow"), none: t("moraleNone") },
+  };
   const draggedPlayer = dragging === null ? undefined : byId.get(dragging);
   const draggedTeam = dragging === null ? -2 : teamOf(dragging);
 
@@ -381,8 +389,8 @@ export function TeamBuilder({
                   <div className={`flex items-center justify-between gap-2 px-3 py-2 ${style.strip} ${style.text}`}>
                     <h2 className="font-semibold">{t("teamName", { color: tc(team.color) })}</h2>
                     {s && (
-                      <span className="text-sm">
-                        {t("power")} <strong className="tabular-nums">{fmt(s.powerPer8)}</strong>
+                      <span className="text-xs opacity-90">
+                        {t("playersN", { count: s.size })} · Ø {fmt(s.avgTotal)}
                       </span>
                     )}
                   </div>
@@ -402,18 +410,13 @@ export function TeamBuilder({
                       ))}
                     </div>
                     {s && (
-                      <div className="space-y-1.5">
-                        <MoraleBadge value={s.morale} labels={moraleLabels} />
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <LineMeter label={t("defense")} value={s.defense} avg={avgDef} />
-                          <LineMeter label={t("offense")} value={s.offense} avg={avgOff} />
-                        </div>
-                      </div>
-                    )}
-                    {s && (
-                      <p className="text-xs text-slate-600">
-                        {t("playersN", { count: s.size })} · Ø {fmt(s.avgTotal)}
-                      </p>
+                      <TeamMetrics
+                        power={{ value: s.powerPer8, avg: avgPower }}
+                        morale={s.morale}
+                        defense={{ value: s.defense, avg: avgDef }}
+                        offense={{ value: s.offense, avg: avgOff }}
+                        labels={metricLabels}
+                      />
                     )}
                     {s && (
                       <p className="flex flex-wrap gap-1 text-[11px]">
