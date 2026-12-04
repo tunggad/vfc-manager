@@ -341,9 +341,11 @@ export function TeamBuilder({
               {evaluating ? t("calculating") : selected !== null ? t("selectHint") : dirty ? t("unsaved") : notice ?? ""}
             </span>
             <div className="ml-auto flex flex-wrap gap-2">
-              <button type="button" className="btn-secondary" onClick={() => save(false)} disabled={pending || !canSave}>
-                {t("saveDraft")}
-              </button>
+              {status !== "PUBLISHED" && (
+                <button type="button" className="btn-secondary" onClick={() => save(false)} disabled={pending || !canSave}>
+                  {t("saveDraft")}
+                </button>
+              )}
               <button type="button" className="btn px-3 py-1.5 text-sm" onClick={() => save(true)} disabled={pending || !canSave}>
                 {status === "PUBLISHED" && !dirty ? t("republish") : t("publish")}
               </button>

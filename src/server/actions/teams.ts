@@ -85,7 +85,9 @@ const saveSchema = z.object({
 
 /**
  * Saves the teams with a snapshot of scores, power and morale.
- * Saving closes registration (status DRAFT); publishing shows the teams to everyone.
+ * Saving a draft does not change the status: registration stays open and members do not see
+ * the teams. Publishing (status PUBLISHED) closes registration and shows the teams to everyone.
+ * A published tournament can only be republished, not saved as a draft (hide the teams first).
  */
 export async function saveTeams(tournamentId: number, payload: z.input<typeof saveSchema>): Promise<Result<object>> {
   const me = await requireMember("ADMIN");
@@ -100,7 +102,8 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
 
   const ev = evaluate(ctx.input, plan, { social: ctx.social, lastWeekPairs: ctx.lastWeek });
   const byId = new Map(ctx.input.map((p) => [p.id, p]));
-  const status = parsed.data.publish ? "PUBLISHED" : "DRAFT";
+  if (!parsed.data.publish && ctx.t.status === "PUBLISHED") return { error: "notAllowed" };
+  const status = parsed.data.publish ? "PUBLISHED" : ctx.t.status;
   getDb().transaction((tx) => {
     const old = tx.select({ id: teams.id }).from(teams).where(eq(teams.tournamentId, tournamentId)).all();
     if (old.length) tx.delete(teamPlayers).where(inArray(teamPlayers.teamId, old.map((o) => o.id))).run();
@@ -143,12 +146,15 @@ export async function saveTeams(tournamentId: number, payload: z.input<typeof sa
   return { ok: true };
 }
 
-/** PUBLISHED → DRAFT (teams hidden again), or DRAFT → OPEN (registration reopened; the draft is kept). */
+/**
+ * Hides published teams: back to OPEN, the teams stay as a draft. Registration is open again
+ * until the deadline. (DRAFT, used by earlier versions to close registration, also goes back to OPEN.)
+ */
 export async function stepBack(tournamentId: number): Promise<{ error?: string }> {
   const me = await requireMember("ADMIN");
   const t = getTournament(tournamentId);
   if (!t || (t.status !== "PUBLISHED" && t.status !== "DRAFT")) return { error: "notAllowed" };
-  const status = t.status === "PUBLISHED" ? "DRAFT" : "OPEN";
+  const status = "OPEN";
   getDb().transaction((tx) => {
     tx.update(tournaments).set({ status }).where(eq(tournaments.id, tournamentId)).run();
     tx.insert(auditLog).values({ actorId: me.id, action: `tournament.${status.toLowerCase()}`, payload: { tournamentId } }).run();

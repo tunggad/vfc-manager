@@ -8,7 +8,7 @@ The full plan and the decisions are in [PLAN.md](PLAN.md).
 - **M1 done:** login, access codes (sign-up and password reset), roles ADMIN/LEAD/STANDARD, admin member management.
 - **M3 done:** anonymous skill ratings of other players (one per rater, can be updated or removed), social ratings (never shown, only for team morale), players list with rating progress.
 - **M4 done:** seasons (admin starts/ends; one active at a time), the weekly tournament (date, time, place, registration deadline, player limit), sign-up and withdrawal until the deadline, waitlist with automatic move-up, guests (any member can bring one while registration is open; guests get no season points), admin edits to the list until teams are made.
-- **M5 done:** team generator for admins (`/admin/teams`): 3 balanced proposals (score, morale, positions, GK, LEAD, last week's teammates), tap-to-swap and move, position switch, team colors, save as draft (closes registration) or publish. Members see the published teams on the weekly page and their own team on the home page.
+- **M5 done:** team generator for admins (`/admin/teams`): 3 balanced proposals (score, morale, positions, GK, LEAD, last week's teammates), tap-to-swap and move, position switch, team colors, save as draft (registration stays open) or publish (closes registration). Members see the published teams on the weekly page and their own team on the home page.
 - **M2 done:** player profile (number, height, weight, max 2 positions), self-evaluation (FIELD and GK sets), total score per position (`src/domain/scoring.ts`), player card and players list.
 
 ## Develop
