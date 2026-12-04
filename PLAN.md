@@ -157,6 +157,7 @@ Team colors: `green, white, black, blue, pink, red, orange`. The admin picks k o
 - Defaults: 20 restarts × 5,000 iterations, a proposal must differ from the others by at least 3 players. About 0.1–0.3 s for 48 players on the server.
 - Social ratings never leave the server. The generator page gets proposals and per-team stats only; morale is shown (rounded) for teams of 4 or more.
 - Status flow: **OPEN** → save teams → **DRAFT** (registration closed, teams hidden) → publish → **PUBLISHED** (everyone sees them). "Hide teams" goes back to DRAFT; "Reopen registration" goes from DRAFT back to OPEN and keeps the draft. When the list has changed, the generator drops players who left and puts new ones under "Unassigned"; saving needs every player in a team.
+- Editing teams: drag and drop (dnd-kit; mouse, long press on phones, keyboard via the ⠿ handle). Drop on a player of another team to swap, on a team to move, on the bottom bar (or the "Unassigned" box) to take a player out. Tap one player, then another, still swaps.
 - The "no LEAD" warning is shown only when there are at least as many LEADs as teams; otherwise one note says how many LEADs there are.
 - Not built yet: pinning a player to a team and "keep A and B apart / together".
 

@@ -338,7 +338,7 @@
     "republish": "Erneut veröffentlichen",
     "publishConfirm": "Teams für alle veröffentlichen?",
     "unassigned": "Ohne Team ({count})",
-    "unassignedHint": "Spieler antippen, dann einen Spieler eines Teams zum Tauschen antippen oder „Hierher verschieben“.",
+    "unassignedHint": "Spieler in ein Team ziehen, oder antippen und dann einen Spieler eines anderen Teams antippen, um zu tauschen.",
     "unassign": "Aus dem Team nehmen",
     "moveHere": "Hierher verschieben",
     "switchPosition": "Auf die andere Position wechseln",
@@ -363,6 +363,9 @@
     "reopen": "Anmeldung wieder öffnen",
     "reopenHint": "Die Anmeldung ist geschlossen, weil ein Team-Entwurf existiert. Wieder öffnen, um die Liste zu ändern; der Entwurf bleibt erhalten.",
     "reopenConfirm": "Anmeldung wieder öffnen? Der Team-Entwurf bleibt erhalten.",
-    "fewLeads": "Nur {leads} LEAD für {teams} Teams."
+    "fewLeads": "Nur {leads} LEAD für {teams} Teams.",
+    "dragHint": "Spieler auf einen Spieler eines anderen Teams ziehen, um zu tauschen, oder auf ein Team, um ihn zu verschieben. Auf dem Handy: gedrückt halten und ziehen. Antippen von zwei Spielern tauscht ebenfalls.",
+    "dropToUnassign": "Hier ablegen, um den Spieler aus dem Team zu nehmen.",
+    "dragHandle": "{name} ziehen"
   }
 }

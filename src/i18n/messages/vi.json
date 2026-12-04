@@ -338,7 +338,7 @@
     "republish": "Công bố lại",
     "publishConfirm": "Công bố các đội cho mọi người?",
     "unassigned": "Chưa xếp đội ({count})",
-    "unassignedHint": "Bấm vào một người rồi bấm vào người ở đội khác để đổi, hoặc bấm \"Chuyển vào đây\".",
+    "unassignedHint": "Kéo cầu thủ vào một đội, hoặc bấm vào cầu thủ rồi bấm vào người ở đội khác để đổi.",
     "unassign": "Bỏ ra khỏi đội",
     "moveHere": "Chuyển vào đây",
     "switchPosition": "Đổi sang vị trí kia",
@@ -363,6 +363,9 @@
     "reopen": "Mở lại đăng ký",
     "reopenHint": "Đăng ký đang đóng vì đã có đội nháp. Mở lại để sửa danh sách; bản nháp được giữ lại.",
     "reopenConfirm": "Mở lại đăng ký? Bản nháp đội được giữ lại.",
-    "fewLeads": "Chỉ có {leads} LEAD cho {teams} đội."
+    "fewLeads": "Chỉ có {leads} LEAD cho {teams} đội.",
+    "dragHint": "Kéo một cầu thủ thả lên người ở đội khác để đổi chỗ, hoặc thả vào đội để chuyển sang. Trên điện thoại: nhấn giữ rồi kéo. Cũng có thể bấm chọn người thứ nhất rồi người thứ hai.",
+    "dropToUnassign": "Thả vào đây để bỏ cầu thủ ra khỏi đội.",
+    "dragHandle": "Kéo {name}"
   }
 }

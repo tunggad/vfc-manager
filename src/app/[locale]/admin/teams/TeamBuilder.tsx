@@ -1,6 +1,21 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  pointerWithin,
+  rectIntersection,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+} from "@dnd-kit/core";
 import { useTranslations } from "next-intl";
 import type { TeamColor } from "@/db/schema";
 import { GROUPS, TEAM_SIZE_WARNING, type Assignment } from "@/domain/balancer";
@@ -38,7 +53,6 @@ export function TeamBuilder({
 }) {
   const t = useTranslations("teams");
   const tc = useTranslations("colors");
-  const tw = useTranslations("week");
   const byId = new Map(players.map((p) => [p.id, p]));
 
   const [teams, setTeams] = useState<Team[]>(initialTeams);
@@ -101,34 +115,85 @@ export function TeamBuilder({
     });
   }
 
-  /** Tap one player, then another: they swap. Tap the same player again to cancel. */
-  function tapPlayer(id: number) {
-    if (selected === null || selected === id) return setSelected(selected === id ? null : id);
-    const a = teamOf(selected);
-    const b = teamOf(id);
-    if (a === b) return setSelected(id);
+  /** Swaps two players of different teams (or a team and the unassigned pool). */
+  function swap(first: number, second: number) {
+    const a = teamOf(first);
+    const b = teamOf(second);
+    if (a === b) return;
     const next = teams.map((team) => ({ ...team, players: team.players.slice() }));
-    const slotA = a >= 0 ? next[a].players.findIndex((x) => x.playerId === selected) : -1;
-    const slotB = b >= 0 ? next[b].players.findIndex((x) => x.playerId === id) : -1;
+    const slotA = a >= 0 ? next[a].players.findIndex((x) => x.playerId === first) : -1;
+    const slotB = b >= 0 ? next[b].players.findIndex((x) => x.playerId === second) : -1;
     const asg = (pid: number, from: number, slot: number) =>
       from >= 0 ? next[from].players[slot] : { playerId: pid, position: byId.get(pid)!.positions[0] };
-    const sel = asg(selected, a, slotA);
-    const other = asg(id, b, slotB);
+    const one = asg(first, a, slotA);
+    const other = asg(second, b, slotB);
     // If one of them came from the unassigned pool, the other one simply goes there.
     if (a >= 0) next[a].players[slotA] = other;
-    if (b >= 0) next[b].players[slotB] = sel;
+    if (b >= 0) next[b].players[slotB] = one;
     setSelected(null);
     change(next);
   }
 
-  function moveTo(target: number) {
-    if (selected === null) return;
-    const from = teamOf(selected);
-    const next = teams.map((team) => ({ ...team, players: team.players.filter((x) => x.playerId !== selected) }));
-    const asg = from >= 0 ? teams[from].players.find((x) => x.playerId === selected)! : unassigned.find((x) => x.playerId === selected)!;
+  /** Moves a player into a team (keeping their position). */
+  function moveTo(id: number, target: number) {
+    const from = teamOf(id);
+    if (from === target) return;
+    const next = teams.map((team) => ({ ...team, players: team.players.filter((x) => x.playerId !== id) }));
+    const asg = from >= 0 ? teams[from].players.find((x) => x.playerId === id)! : unassigned.find((x) => x.playerId === id)!;
     next[target].players.push(asg);
     setSelected(null);
     change(next);
+  }
+
+  /** Tap one player, then another: they swap. Tap the same player again to cancel. */
+  function tapPlayer(id: number) {
+    if (selected === null || selected === id) return setSelected(selected === id ? null : id);
+    if (teamOf(selected) === teamOf(id)) return setSelected(id);
+    swap(selected, id);
+  }
+
+  // Drag and drop: drop on a player to swap, on a team to move, on the pool to take out.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // Long press on phones, so normal scrolling still works.
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
+  const dndId = useId();
+  const [dragging, setDragging] = useState<number | null>(null);
+  // The "take out of team" bar is position: fixed. dnd-kit shifts droppable rects when the page
+  // auto-scrolls, which is wrong for fixed elements, so that bar is hit-tested by hand.
+  const outBar = useRef<HTMLDivElement>(null);
+  const [overOutBar, setOverOutBar] = useState(false);
+  useEffect(() => {
+    if (dragging === null) return;
+    const inBar = (x: number, y: number) => {
+      const r = outBar.current?.getBoundingClientRect();
+      return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    };
+    const track = (x: number, y: number) => setOverOutBar(inBar(x, y));
+    const onPointer = (e: PointerEvent) => track(e.clientX, e.clientY);
+    const onTouch = (e: TouchEvent) => e.touches[0] && track(e.touches[0].clientX, e.touches[0].clientY);
+    window.addEventListener("pointermove", onPointer);
+    window.addEventListener("touchmove", onTouch);
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("touchmove", onTouch);
+      setOverOutBar(false);
+    };
+  }, [dragging]);
+
+  function onDragEnd(e: DragEndEvent) {
+    setDragging(null);
+    const id = e.active.data.current?.playerId as number | undefined;
+    if (id !== undefined && overOutBar && teamOf(id) >= 0) return unassign(id);
+    const over = e.over?.data.current as { playerId?: number; team?: number } | undefined;
+    if (id === undefined || !over) return;
+    if (over.playerId !== undefined) {
+      if (over.playerId !== id) swap(id, over.playerId);
+    } else if (over.team === -1) {
+      if (teamOf(id) >= 0) unassign(id);
+    } else if (over.team !== undefined) moveTo(id, over.team);
   }
 
   function unassign(id: number) {
@@ -178,39 +243,21 @@ export function TeamBuilder({
   const playerRow = (a: Assignment, teamIdx: number) => {
     const p = byId.get(a.playerId);
     if (!p) return null;
-    const score = p.scores[a.position];
-    const isSel = selected === p.id;
-    const secondary = a.position !== p.positions[0];
     return (
-      <li
+      <PlayerRow
         key={p.id}
-        className={`flex items-center gap-2 rounded-md px-1.5 py-1 ${isSel ? "bg-amber-100 ring-2 ring-amber-400" : selected !== null ? "hover:bg-slate-100" : ""}`}
-      >
-        <button type="button" onClick={() => tapPlayer(p.id)} className="flex min-w-0 flex-1 items-center gap-1 text-left" aria-pressed={isSel}>
-          <span className="truncate">{p.name}</span>
-          {p.shirtNumber !== null && <span className="text-xs text-slate-400">#{p.shirtNumber}</span>}
-          {p.isLead && <span className="rounded bg-pitch-100 px-1 text-[10px] font-semibold text-pitch-700">LEAD</span>}
-          {p.isGuest && <span className="rounded bg-sky-100 px-1 text-[10px] text-sky-800">{tw("guest")}</span>}
-        </button>
-        <button
-          type="button"
-          onClick={() => teamIdx >= 0 && p.positions.length > 1 && togglePosition(p.id)}
-          disabled={teamIdx < 0 || p.positions.length < 2}
-          title={p.positions.length > 1 ? t("switchPosition") : undefined}
-          className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${secondary ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"} ${p.positions.length > 1 && teamIdx >= 0 ? "hover:bg-slate-200" : ""}`}
-        >
-          {POSITION_LABEL[a.position]}
-          {p.positions.length > 1 && <span aria-hidden> ⇄</span>}
-        </button>
-        <span className="w-8 shrink-0 text-right text-sm tabular-nums text-slate-600">{score !== undefined ? fmt(score) : "–"}</span>
-        {teamIdx >= 0 && isSel && (
-          <button type="button" onClick={() => unassign(p.id)} className="shrink-0 text-xs text-slate-500 underline" title={t("unassign")}>
-            ✕
-          </button>
-        )}
-      </li>
+        player={p}
+        assignment={a}
+        teamIdx={teamIdx}
+        selected={selected}
+        onTap={tapPlayer}
+        onToggle={togglePosition}
+        onUnassign={unassign}
+      />
     );
   };
+  const draggedPlayer = dragging === null ? undefined : byId.get(dragging);
+  const draggedTeam = dragging === null ? -2 : teamOf(dragging);
 
   return (
     <div className="space-y-4">
@@ -252,7 +299,17 @@ export function TeamBuilder({
       </section>
 
       {teams.length > 0 && (
-        <>
+        <DndContext
+          id={dndId}
+          sensors={sensors}
+          collisionDetection={playersFirst}
+          onDragStart={(e) => {
+            setSelected(null);
+            setDragging((e.active.data.current?.playerId as number) ?? null);
+          }}
+          onDragCancel={() => setDragging(null)}
+          onDragEnd={onDragEnd}
+        >
           <div className="z-[5] flex md:sticky md:top-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-sm backdrop-blur">
             {stats && (
               <span>
@@ -273,14 +330,25 @@ export function TeamBuilder({
             </div>
           </div>
 
-          {unassigned.length > 0 && (
-            <section className="card space-y-2 border-amber-300 bg-amber-50">
+          {unassigned.length > 0 ? (
+            <DropZone team={-1} className="card space-y-2 border-amber-300 bg-amber-50" overClassName="ring-2 ring-amber-500">
               <h2 className="font-semibold">{t("unassigned", { count: unassigned.length })}</h2>
               <p className="text-sm text-slate-600">{t("unassignedHint")}</p>
               <ul className="grid gap-1 sm:grid-cols-2">{unassigned.map((a) => playerRow(a, -1))}</ul>
-            </section>
+            </DropZone>
+          ) : (
+            draggedTeam >= 0 && (
+              // Fixed bar, so the page does not shift while dragging.
+              <div
+                ref={outBar}
+                className={`fixed inset-x-0 bottom-0 z-40 border-t-2 border-dashed border-amber-400 px-4 py-5 text-center text-sm font-medium text-amber-900 shadow-lg ${overOutBar ? "bg-amber-200" : "bg-amber-50/95"}`}
+              >
+                {t("dropToUnassign")}
+              </div>
+            )
           )}
 
+          <p className="text-sm text-slate-500">{t("dragHint")}</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {teams.map((team, idx) => {
               const s = stats?.stats[idx];
@@ -291,7 +359,12 @@ export function TeamBuilder({
                 team.players.length < TEAM_SIZE_WARNING && t("small", { min: TEAM_SIZE_WARNING }),
               ].filter(Boolean) as string[];
               return (
-                <section key={idx} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <DropZone
+                  key={idx}
+                  team={idx}
+                  className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow"
+                  overClassName={draggedTeam !== idx ? "ring-4 ring-pitch-600/60" : ""}
+                >
                   <div className={`flex items-center justify-between gap-2 px-3 py-2 ${style.strip} ${style.text}`}>
                     <h2 className="font-semibold">{t("teamName", { color: tc(team.color) })}</h2>
                     {s && (
@@ -339,16 +412,26 @@ export function TeamBuilder({
                     )}
                     <ul className="divide-y divide-slate-100">{team.players.map((a) => playerRow(a, idx))}</ul>
                     {selected !== null && selectedTeam !== idx && (
-                      <button type="button" onClick={() => moveTo(idx)} className="btn-secondary w-full border-dashed">
+                      <button type="button" onClick={() => moveTo(selected, idx)} className="btn-secondary w-full border-dashed">
                         {t("moveHere")}
                       </button>
                     )}
                   </div>
-                </section>
+                </DropZone>
               );
             })}
           </div>
-        </>
+          <DragOverlay dropAnimation={null}>
+            {draggedPlayer && (
+              <div className="flex cursor-grabbing items-center gap-2 rounded-md border border-slate-300 bg-white px-2 py-1 shadow-lg">
+                <span className="font-medium">{draggedPlayer.name}</span>
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
+                  {POSITION_LABEL[(teams[draggedTeam]?.players.find((x) => x.playerId === dragging)?.position) ?? draggedPlayer.positions[0]]}
+                </span>
+              </div>
+            )}
+          </DragOverlay>
+        </DndContext>
       )}
 
       {(status === "DRAFT" || status === "PUBLISHED") && (
@@ -363,5 +446,117 @@ export function TeamBuilder({
         </section>
       )}
     </div>
+  );
+}
+
+/** Prefer a player under the pointer (swap) over the team around it (move). */
+const playersFirst: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  const list = hits.length ? hits : rectIntersection(args);
+  const players = list.filter((c) => String(c.id).startsWith("p-"));
+  return players.length ? players : list;
+};
+
+function DropZone({
+  team,
+  className,
+  overClassName,
+  children,
+}: {
+  team: number;
+  className: string;
+  overClassName: string;
+  children: React.ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `t-${team}`, data: { team } });
+  return (
+    <section ref={setNodeRef} className={`${className} ${isOver ? overClassName : ""}`}>
+      {children}
+    </section>
+  );
+}
+
+function PlayerRow({
+  player: p,
+  assignment: a,
+  teamIdx,
+  selected,
+  onTap,
+  onToggle,
+  onUnassign,
+}: {
+  player: BuilderPlayer;
+  assignment: Assignment;
+  teamIdx: number;
+  selected: number | null;
+  onTap: (id: number) => void;
+  onToggle: (id: number) => void;
+  onUnassign: (id: number) => void;
+}) {
+  const t = useTranslations("teams");
+  const tw = useTranslations("week");
+  const drag = useDraggable({ id: `p-${p.id}`, data: { playerId: p.id } });
+  const drop = useDroppable({ id: `p-${p.id}`, data: { playerId: p.id, team: teamIdx } });
+  const score = p.scores[a.position];
+  const isSel = selected === p.id;
+  const secondary = a.position !== p.positions[0];
+  const swapTarget = drop.isOver && !drag.isDragging;
+  // The name starts a drag with mouse or touch, but Enter/Space keep tapping it; the ⠿ handle is the keyboard drag.
+  const pointerListeners = Object.fromEntries(Object.entries(drag.listeners ?? {}).filter(([k]) => k !== "onKeyDown"));
+  return (
+    <li
+      ref={(el) => {
+        drag.setNodeRef(el);
+        drop.setNodeRef(el);
+      }}
+      className={`flex select-none items-center gap-2 rounded-md px-1.5 py-1 [-webkit-touch-callout:none] ${
+        drag.isDragging
+          ? "opacity-40"
+          : swapTarget
+            ? "bg-pitch-50 ring-2 ring-pitch-600"
+            : isSel
+              ? "bg-amber-100 ring-2 ring-amber-400"
+              : selected !== null
+                ? "hover:bg-slate-100"
+                : ""
+      }`}
+    >
+      <span
+        {...drag.listeners}
+        {...drag.attributes}
+        aria-label={t("dragHandle", { name: p.name })}
+        className="shrink-0 cursor-grab touch-none px-0.5 text-slate-400 hover:text-slate-600 active:cursor-grabbing"
+      >
+        ⠿
+      </span>
+      <button
+        type="button"
+        {...pointerListeners}
+        onClick={() => onTap(p.id)}
+        className="flex min-w-0 flex-1 cursor-grab items-center gap-1 text-left active:cursor-grabbing"
+        aria-pressed={isSel}
+      >
+        <span className="truncate">{p.name}</span>
+        {p.shirtNumber !== null && <span className="text-xs text-slate-400">#{p.shirtNumber}</span>}
+        {p.isLead && <span className="rounded bg-pitch-100 px-1 text-[10px] font-semibold text-pitch-700">LEAD</span>}
+        {p.isGuest && <span className="rounded bg-sky-100 px-1 text-[10px] text-sky-800">{tw("guest")}</span>}
+      </button>
+      <button
+        type="button"
+        onClick={() => teamIdx >= 0 && p.positions.length > 1 && onToggle(p.id)}
+        disabled={teamIdx < 0 || p.positions.length < 2}
+        title={p.positions.length > 1 ? t("switchPosition") : undefined}
+        className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${secondary ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"} ${p.positions.length > 1 && teamIdx >= 0 ? "hover:bg-slate-200" : ""}`}
+      >
+        {POSITION_LABEL[a.position]}
+        {p.positions.length > 1 && <span aria-hidden> ⇄</span>}
+      </button>
+      <span className="w-8 shrink-0 text-right text-sm tabular-nums text-slate-600">{score !== undefined ? fmt(score) : "–"}</span>
+      {teamIdx >= 0 && isSel && (
+        <button type="button" onClick={() => onUnassign(p.id)} className="shrink-0 text-xs text-slate-500 underline" title={t("unassign")}>
+          ✕
+        </button>
+      )}
+    </li>
   );
 }
