@@ -43,7 +43,7 @@ export function TeamMetrics({
   power: Metric;
   defense?: Metric | null;
   offense?: Metric | null;
-  /** Pass only for admins. `null` = team too small to show it. */
+  /** Team spirit (shown to everyone). `null` = team too small to show it; omit to hide the tile. */
   morale?: number | null;
   labels: MetricLabels;
 }) {

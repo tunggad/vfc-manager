@@ -85,6 +85,14 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
     offense: t("teams.offense"),
     defenseShort: t("teams.defenseShort"),
     offenseShort: t("teams.offenseShort"),
+    morale: {
+      title: t("teams.morale"),
+      short: t("teams.moraleShort"),
+      good: t("teams.moraleGood"),
+      ok: t("teams.moraleOk"),
+      low: t("teams.moraleLow"),
+      none: t("teams.moraleNone"),
+    },
   };
   const myTeam = teams.find((team) => team.players.some((p) => p.memberId === me.id));
 
@@ -267,6 +275,8 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                     <div className="px-3 pt-2">
                       <TeamMetrics
                         power={{ value: per8(team), avg: avgPower }}
+                        // Shown to everyone (decided): rounded, and only for teams of 4+ (null otherwise).
+                        morale={team.morale === null ? null : Math.round(team.morale * 10) / 10}
                         defense={team.defense !== null ? { value: team.defense, avg: avgDef } : null}
                         offense={team.offense !== null ? { value: team.offense, avg: avgOff } : null}
                         labels={metricLabels}

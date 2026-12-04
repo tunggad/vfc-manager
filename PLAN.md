@@ -92,7 +92,7 @@ The card shows the **primary position score** in large type and the secondary po
 - A player's social score = average of the ratings received, or **3** if there are none.
 - **Visibility (decided): nobody sees any social score** — not the player, not admins, not on cards, not in any API. Social ratings are used **only** to calculate team morale.
 - A member only sees which value *they themselves* gave someone, so they can change it.
-- Team morale is a blend of many pairs (56 for a team of 8), so it does not reveal any single rating. It is shown to admins in the team generator as part of each team's power. Members see only the team power. Teams with fewer than 4 players show no morale value, so single ratings cannot be worked out.
+- Team morale is a blend of many pairs (56 for a team of 8), so it does not reveal any single rating. **It is shown to everyone (decided, changed from admin-only):** in the team generator and on the weekly page's team cards, rounded to one decimal and only for teams of 4 or more. Individual social scores stay hidden.
 
 ### 3.5 Team morale & team power
 Only ratings **between members of the same team** count:
@@ -345,7 +345,7 @@ Face photos, height and weight are personal data. Each member gives consent at s
 | 2 | Self vs peer weight | Self-evaluation counts ×2. ADMIN ratings are normal peer ratings. |
 | 3 | Old jury scores | Not imported. Everyone starts from their self-evaluation. |
 | 4 | Ties for 1st/2nd | Admin decides and must add a note. |
-| 5 | Social score | Hidden from everyone; used only for team morale. |
+| 5 | Social score | Hidden from everyone; used only for team morale. Team morale (rounded, teams of 4+) is visible to all members. |
 | 6 | Hosting | Own server (Docker Compose + Caddy + SQLite + Litestream). |
 
 ### Still open (defaults in brackets)
