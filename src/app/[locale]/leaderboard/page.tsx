@@ -4,6 +4,7 @@ import { getCurrentMember } from "@/server/auth";
 import { getActiveSeason, listSeasons } from "@/server/tournaments";
 import { closedTournaments, getSeason, seasonLeaderboard } from "@/server/matches";
 import { TeamDot } from "@/components/TeamDot";
+import { PlayerFlyInProvider, PlayerFlyInTrigger } from "@/components/PlayerFlyIn";
 
 const PODIUM = ["bg-amber-50 ring-1 ring-amber-300", "bg-slate-50 ring-1 ring-slate-300", "bg-orange-50 ring-1 ring-orange-200"];
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -28,6 +29,7 @@ export default async function LeaderboardPage({
   const tournaments = season ? closedTournaments(season.id) : [];
 
   return (
+    <PlayerFlyInProvider meId={me?.id ?? null}>
     <div className="space-y-4">
       <section className="card space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -79,7 +81,7 @@ export default async function LeaderboardPage({
                 >
                   <td className="py-2 pl-1 tabular-nums">{r.rank <= 3 && r.points > 0 ? MEDAL[r.rank - 1] : r.rank}</td>
                   <td className="py-2">
-                    {r.name}
+                    <PlayerFlyInTrigger id={r.memberId} name={r.name} />
                     {r.shirtNumber !== null && <span className="ml-1 text-xs text-slate-400">#{r.shirtNumber}</span>}
                     {me?.id === r.memberId && <span className="ml-1 text-xs font-normal text-slate-500">({t("admin.you")})</span>}
                   </td>
@@ -100,13 +102,9 @@ export default async function LeaderboardPage({
           <ul className="divide-y divide-slate-100 text-sm">
             {tournaments.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                {me ? (
-                  <Link href={`/tournaments/${x.id}`} className="font-medium text-pitch-700 hover:underline">
-                    {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric" })}
-                  </Link>
-                ) : (
-                  <span className="font-medium">{format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric" })}</span>
-                )}
+                <Link href={`/tournaments/${x.id}`} className="font-medium text-pitch-700 hover:underline">
+                  {format.dateTime(x.startsAt, { weekday: "short", day: "numeric", month: "numeric" })}
+                </Link>
                 <span className="flex items-center gap-3 text-slate-700">
                   {x.winner && (
                     <span className="flex items-center gap-1">
@@ -125,5 +123,6 @@ export default async function LeaderboardPage({
         </section>
       )}
     </div>
+    </PlayerFlyInProvider>
   );
 }

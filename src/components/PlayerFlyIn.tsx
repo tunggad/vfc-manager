@@ -105,7 +105,7 @@ export function PlayerFlyInProvider({ meId, children }: { meId: number | null; c
             {player && (
               <footer className="border-t border-slate-200 p-4">
                 <Link href={`/players/${player.id}`} className="btn w-full">
-                  {player.id === meId ? t("players.openMine") : t("players.openFull")}
+                  {player.id === meId ? t("players.openMine") : meId === null ? t("players.openPublic") : t("players.openFull")}
                 </Link>
               </footer>
             )}

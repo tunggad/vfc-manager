@@ -195,7 +195,8 @@
     "you": "Du",
     "loading": "Lädt …",
     "openFull": "Spielerseite öffnen und bewerten",
-    "openMine": "Deine Seite öffnen"
+    "openMine": "Deine Seite öffnen",
+    "openPublic": "Spielerseite öffnen"
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht.",
