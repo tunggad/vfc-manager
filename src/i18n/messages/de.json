@@ -203,7 +203,7 @@
   },
   "rate": {
     "ratedBy": "{count, plural, =0 {noch von niemandem bewertet} one {von # Person bewertet} other {von # Personen bewertet}}",
-    "skillTitle": "Deine Bewertung der Fähigkeiten",
+    "skillTitle": "Fähigkeiten von {name} bewerten",
     "skillIntro": "Anonym: Niemand sieht, welche Werte du vergeben hast. Du hast genau eine Bewertung pro Spieler und kannst sie jederzeit ändern.",
     "save": "Bewertung speichern",
     "update": "Bewertung aktualisieren",

@@ -9,9 +9,9 @@ import { FormError } from "@/components/FormError";
 import { RatingScale } from "@/components/RatingScale";
 import { useSubmitWithoutReset } from "@/components/useSubmitWithoutReset";
 
-type Props = { rateeId: number; sets: AttrSet[]; initial: Partial<Record<AttrSet, AttrValues>> };
+type Props = { rateeId: number; name: string; sets: AttrSet[]; initial: Partial<Record<AttrSet, AttrValues>> };
 
-export function SkillRatingForm({ rateeId, sets, initial }: Props) {
+export function SkillRatingForm({ rateeId, name, sets, initial }: Props) {
   const t = useTranslations();
   const [state, action, pending] = useActionState(saveSkillRating.bind(null, rateeId), {});
   const onSubmit = useSubmitWithoutReset(action);
@@ -22,7 +22,7 @@ export function SkillRatingForm({ rateeId, sets, initial }: Props) {
   return (
     <form onSubmit={onSubmit} className="card space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">{t("rate.skillTitle")}</h2>
+        <h2 className="text-lg font-semibold">{t("rate.skillTitle", { name })}</h2>
         <p className="text-sm text-slate-600">{t("rate.skillIntro")}</p>
       </div>
       <FormError code={state.error} />

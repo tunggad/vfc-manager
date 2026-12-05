@@ -203,7 +203,7 @@
   },
   "rate": {
     "ratedBy": "{count, plural, =0 {chưa có ai đánh giá} other {# người đã đánh giá}}",
-    "skillTitle": "Đánh giá kỹ năng của bạn",
+    "skillTitle": "Đánh giá kỹ năng của {name}",
     "skillIntro": "Ẩn danh: không ai biết bạn đã cho điểm gì. Mỗi người chỉ có một đánh giá cho mỗi cầu thủ, bạn có thể sửa lại bất cứ lúc nào.",
     "save": "Lưu đánh giá",
     "update": "Cập nhật đánh giá",

@@ -38,7 +38,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ locale:
 
       {mine && sets.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <SkillRatingForm rateeId={player.id} sets={sets} initial={mine.skill} />
+          <SkillRatingForm rateeId={player.id} name={player.displayName} sets={sets} initial={mine.skill} />
           <SocialRating rateeId={player.id} name={player.displayName} initial={mine.social} />
         </div>
       )}
