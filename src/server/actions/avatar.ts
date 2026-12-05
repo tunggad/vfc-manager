@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { auditLog, members } from "@/db/schema";
-import { matchCatalog, VFC_KITS, type Jersey, type VfcKit } from "@/domain/jersey";
+import { matchCatalog, VFC_KITS, type Jersey } from "@/domain/jersey";
 import { aiStatus, drawPortrait, readLoveWithAi } from "../ai";
 import { requireMember } from "../auth";
 import { readMedia, removeMedia, saveMedia, squareJpeg } from "../media";
@@ -52,20 +52,19 @@ export async function removeAvatar(): Promise<AvatarResult> {
   return { ok: true };
 }
 
-/** Saves "who I love" and the VFC kit; finds the jersey (built-in list first, then the AI). */
-export async function saveLove(input: { text: string; kit: VfcKit }): Promise<LoveResult> {
+/** Saves "who I love" and finds the jersey (built-in list first, then the AI); otherwise the member's VFC kit. */
+export async function saveLove(input: { text: string }): Promise<LoveResult> {
   const me = await requireMember();
   const text = typeof input?.text === "string" ? input.text.trim().replace(/\s+/g, " ") : "";
   if (text.length > 120) return { error: "loveTooLong" };
-  const kit: VfcKit = input?.kit === "red" ? "red" : "white";
   const jersey: Jersey | null = text ? (matchCatalog(text) ?? (await readLoveWithAi(text))) : null;
   const before = JSON.stringify(me.jersey ?? VFC_KITS[me.vfcKit]);
-  const after = JSON.stringify(jersey ?? VFC_KITS[kit]);
+  const after = JSON.stringify(jersey ?? VFC_KITS[me.vfcKit]);
   const old = files(me.id);
   const changed = before !== after;
   getDb()
     .update(members)
-    .set({ loveText: text || null, jersey, vfcKit: kit, ...(changed ? { cardArtFile: null, cardArtAt: null } : {}) })
+    .set({ loveText: text || null, jersey, ...(changed ? { cardArtFile: null, cardArtAt: null } : {}) })
     .where(eq(members.id, me.id))
     .run();
   if (changed) await removeMedia(old?.art ?? null);

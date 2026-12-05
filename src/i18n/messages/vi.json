@@ -583,11 +583,8 @@
     "photoSaved": "Đã lưu ảnh.",
     "photoPrivacy": "Ảnh được cắt vuông 1024 px, xoá thông tin vị trí, và chỉ thành viên đã đăng nhập xem được.",
     "loveTitle": "Bạn yêu ai?",
-    "loveHint": "Cầu thủ, câu lạc bộ hoặc đội tuyển bạn yêu thích. Để trống để mặc áo VFC.",
+    "loveHint": "Cầu thủ, câu lạc bộ hoặc đội tuyển bạn yêu thích. Để trống thì thẻ mặc áo VFC.",
     "lovePlaceholder": "Ví dụ: Messi, Barca, đội tuyển Việt Nam…",
-    "kitHint": "Áo VFC (khi để trống hoặc không nhận ra):",
-    "kit_white": "VFC trắng/đen",
-    "kit_red": "VFC đỏ/đen",
     "saveLove": "Lưu",
     "kitSaved": "Đã lưu: bạn mặc áo VFC.",
     "loveFound": "Đã nhận ra: {label}.",
@@ -602,6 +599,8 @@
     "artNeedsPhoto": "Cần ảnh khuôn mặt trước.",
     "artOff": "Chưa bật AI trên máy chủ này: thẻ dùng ảnh của bạn trên chiếc áo vẽ sẵn.",
     "artLeft": "Còn {left}/{limit} lần vẽ AI tuần này (lượt mới vào thứ Hai). Đổi ảnh hoặc áo sẽ xoá thẻ AI hiện tại.",
-    "artNoneLeft": "Bạn đã dùng hết {limit} lần vẽ AI tuần này. Lượt mới vào thứ Hai."
+    "artNoneLeft": "Bạn đã dùng hết {limit} lần vẽ AI tuần này. Lượt mới vào thứ Hai.",
+    "kit_white": "VFC trắng/đen",
+    "kit_red": "VFC đỏ/đen"
   }
 }

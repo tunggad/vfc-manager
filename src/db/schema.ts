@@ -32,8 +32,11 @@ export const members = sqliteTable("members", {
   loveText: text("love_text"),
   /** Jersey found for loveText (JSON of domain/jersey Jersey), null = VFC kit. */
   jersey: text("jersey", { mode: "json" }).$type<Jersey>(),
-  /** VFC kit used without a jersey: white/black or red/black. */
-  vfcKit: text("vfc_kit", { enum: ["white", "red"] }).notNull().default("white"),
+  /** VFC kit used without a jersey: white/black or red/black, picked at random for each member. */
+  vfcKit: text("vfc_kit", { enum: ["white", "red"] })
+    .notNull()
+    .default("white")
+    .$defaultFn(() => (Math.random() < 0.5 ? "white" : "red")),
   /** AI-drawn card portrait (file name), null = drawn by the app. */
   cardArtFile: text("card_art_file"),
   cardArtAt: integer("card_art_at", { mode: "timestamp" }),

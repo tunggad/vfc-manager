@@ -173,7 +173,7 @@ export function AvatarEditor({
   hasPhoto,
   hasArt,
   loveText,
-  kit: initialKit,
+  kit,
   jerseyLabel,
   aiImage,
   artQuota,
@@ -183,6 +183,7 @@ export function AvatarEditor({
   hasPhoto: boolean;
   hasArt: boolean;
   loveText: string;
+  /** The member's VFC kit (picked at random), used when no jersey was found. */
   kit: VfcKit;
   /** Label of the jersey found for loveText, null = VFC kit. */
   jerseyLabel: string | null;
@@ -195,7 +196,6 @@ export function AvatarEditor({
   const [mode, setMode] = useState<"idle" | "camera" | "crop">("idle");
   const [src, setSrc] = useState<Source | null>(null);
   const [text, setText] = useState(loveText);
-  const [kit, setKit] = useState<VfcKit>(initialKit);
   const [pending, start] = useTransition();
   const [drawingArt, setDrawingArt] = useState(false);
   const [error, setError] = useState<string>();
@@ -292,50 +292,37 @@ export function AvatarEditor({
         <p className="text-xs text-slate-500">{t("photoPrivacy")}</p>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="text-lg font-semibold">{t("loveTitle")}</h2>
-        <label className="block space-y-1">
-          <span className="text-sm text-slate-600">{t("loveHint")}</span>
-          <input className="input" value={text} maxLength={120} placeholder={t("lovePlaceholder")} onChange={(e) => setText(e.target.value)} />
-        </label>
-        <fieldset className="space-y-1">
-          <legend className="text-sm text-slate-600">{t("kitHint")}</legend>
-          <div className="flex gap-2">
-            {(["white", "red"] as const).map((k) => (
-              <label key={k} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${kit === k ? "border-pitch-700 bg-pitch-50" : "border-slate-200"}`}>
-                <input type="radio" name="kit" className="accent-pitch-700" checked={kit === k} onChange={() => setKit(k)} />
-                <span className="flex h-5 w-5 overflow-hidden rounded-full ring-1 ring-black/20" aria-hidden>
-                  <span className="w-1/2" style={{ background: k === "white" ? "#ffffff" : "#d7141a" }} />
-                  <span className="w-1/2 bg-[#111]" />
-                </span>
-                {t(`kit_${k}`)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className="btn"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                setNote(undefined);
-                const res = await saveLove({ text, kit });
-                setError(res.error);
-                if (res.ok) {
-                  setNote(
-                    res.recognized === undefined ? t("kitSaved") : res.recognized ? t("loveFound", { label: res.label ?? "" }) : t("loveUnknown"),
-                  );
-                  router.refresh();
-                }
-              })
-            }
-          >
+        <p className="text-sm text-slate-600">{t("loveHint")}</p>
+        <form
+          className="flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            start(async () => {
+              setNote(undefined);
+              const res = await saveLove({ text });
+              setError(res.error);
+              if (res.ok) {
+                setNote(res.recognized === undefined ? t("kitSaved") : res.recognized ? t("loveFound", { label: res.label ?? "" }) : t("loveUnknown"));
+                router.refresh();
+              }
+            });
+          }}
+        >
+          <input
+            className="input min-w-0 flex-1"
+            value={text}
+            maxLength={120}
+            placeholder={t("lovePlaceholder")}
+            aria-label={t("loveTitle")}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" className="btn" disabled={pending}>
             {t("saveLove")}
           </button>
-          <span className="text-sm text-slate-600">{t("jerseyNow", { label: jerseyLabel ?? t(`kit_${initialKit}`) })}</span>
-        </div>
+        </form>
+        <p className="text-sm text-slate-600">{t("jerseyNow", { label: jerseyLabel ?? t(`kit_${kit}`) })}</p>
       </section>
 
       <section className="space-y-2">
