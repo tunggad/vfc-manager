@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { hash, verify } from "@node-rs/argon2";
 import { and, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db/client";
@@ -16,6 +16,21 @@ export const verifyPassword = (pwHash: string, pw: string) =>
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
+/**
+ * Whether the browser reached us over HTTPS (directly or through a reverse proxy).
+ * A Secure cookie sent over plain http is dropped by the browser, so login would silently fail.
+ * COOKIE_SECURE=true/false overrides the guess.
+ */
+async function overHttps(): Promise<boolean> {
+  const forced = process.env.COOKIE_SECURE;
+  if (forced === "true" || forced === "false") return forced === "true";
+  const h = await headers();
+  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim();
+  if (proto) return proto === "https";
+  const origin = h.get("origin") ?? h.get("referer");
+  return origin ? origin.startsWith("https://") : process.env.NODE_ENV === "production";
+}
+
 export async function createSession(memberId: number) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000);
@@ -23,7 +38,7 @@ export async function createSession(memberId: number) {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: await overHttps(),
     path: "/",
     expires: expiresAt,
   });
