@@ -1,31 +1,31 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { POSITION_LABEL } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
-import { listPlayers } from "@/server/players";
+import { listPlayers, publicPlayer } from "@/server/players";
 import { getMyRatedIds } from "@/server/ratings";
 import { CompactCard } from "@/components/PlayerCard";
 
 export default async function PlayersPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Public page; visitors who are not signed in see no height, weight or photos.
   const me = await getCurrentMember();
-  if (!me) return redirect({ href: "/login", locale });
   const t = await getTranslations("players");
-  const players = listPlayers();
-  const rated = getMyRatedIds(me.id);
-  const others = players.filter((p) => p.id !== me.id && p.positions.length > 0);
-  const done = others.filter((p) => rated.skill.has(p.id)).length;
+  const players = me ? listPlayers() : listPlayers().map(publicPlayer);
+  const rated = me ? getMyRatedIds(me.id) : null;
+  const others = players.filter((p) => p.id !== me?.id && p.positions.length > 0);
+  const done = rated ? others.filter((p) => rated.skill.has(p.id)).length : 0;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <span className="text-sm text-slate-600">{t("progress", { done, total: others.length })}</span>
+        {rated && <span className="text-sm text-slate-600">{t("progress", { done, total: others.length })}</span>}
       </div>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {players.map((p) => {
-          const isMe = p.id === me.id;
+          const isMe = p.id === me?.id;
           return (
             <li key={p.id}>
               <Link
@@ -41,7 +41,7 @@ export default async function PlayersPage({ params }: { params: Promise<{ locale
                       : p.scores.map((s) => `${POSITION_LABEL[s.position]} ${s.total?.toFixed(1) ?? "–"}`).join(" · ")}
                   </p>
                 </div>
-                {!isMe && p.positions.length > 0 && (
+                {rated && !isMe && p.positions.length > 0 && (
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                       rated.skill.has(p.id) ? "bg-pitch-100 text-pitch-700" : "bg-amber-100 text-amber-800"

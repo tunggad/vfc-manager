@@ -315,7 +315,8 @@
     "adminTogetherOther": "Người chơi cùng…",
     "adminTogetherWith": "chơi cùng",
     "adminTogetherJoin": "Ghép",
-    "lastResults": "Kết quả giải {date}"
+    "lastResults": "Kết quả giải {date}",
+    "publicHint": "Bạn đang xem công khai. Đăng nhập để đăng ký, chọn người đá cùng hoặc mời khách."
   },
   "season": {
     "title": "Mùa giải",

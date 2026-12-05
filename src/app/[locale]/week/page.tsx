@@ -1,5 +1,5 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { getDb } from "@/db/client";
 import { members } from "@/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -28,11 +28,11 @@ import { StandingsTable } from "@/components/StandingsTable";
 export default async function WeekPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Public page: visitors who are not signed in see everything but cannot act; removal reasons stay members-only.
   const me = await getCurrentMember();
-  if (!me) return redirect({ href: "/login", locale });
   const t = await getTranslations();
   const format = await getFormatter();
-  const isAdmin = me.role === "ADMIN";
+  const isAdmin = me?.role === "ADMIN";
 
   const tournament = getCurrentTournament();
   if (!tournament) {
@@ -60,7 +60,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const inList = entries.filter((e) => e.status === "IN");
   const waitList = entries.filter((e) => e.status === "WAITLIST");
   const removedList = entries.filter((e) => e.removed).sort((a, b) => b.removed!.at - a.removed!.at);
-  const mine = entries.find((e) => e.memberId === me.id);
+  const mine = me ? entries.find((e) => e.memberId === me.id) : undefined;
   // "Play together" groups among the players still on the list.
   const listed = entries.filter((e) => e.status !== "OUT");
   const labels = groupLabels(listed);
@@ -94,7 +94,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
       none: t("teams.moraleNone"),
     },
   };
-  const myTeam = teams.find((team) => team.players.some((p) => p.memberId === me.id));
+  const myTeam = me ? teams.find((team) => team.players.some((p) => p.memberId === me.id)) : undefined;
 
   const byPosition = POSITIONS.map((p) => [p, inList.filter((e) => e.positions[0] === p).length] as const);
   const registeredIds = new Set(entries.filter((e) => e.memberId && e.status !== "OUT").map((e) => e.memberId));
@@ -116,7 +116,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   const deadline = format.dateTime(tournament.regDeadline, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const row = (e: Entry, i: number) => {
-    const canRemove = adminEdit || (e.isGuest && e.invitedBy === me.id && open);
+    const canRemove = !!me && (adminEdit || (e.isGuest && e.invitedBy === me.id && open));
     return (
       <li key={e.id} className={`flex items-center gap-3 border-l-4 py-2 pl-1 ${groupOf(e) ? groupStyle(groupOf(e)!.color).border : "border-l-transparent"}`}>
         <span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-400">{i + 1}</span>
@@ -124,7 +124,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           <p className="flex min-w-0 items-baseline font-medium">
             {e.memberId ? <PlayerFlyInTrigger id={e.memberId} name={e.name} /> : <span className="truncate">{e.name}</span>}
             {e.shirtNumber !== null && <span className="ml-1 text-sm text-slate-500">#{e.shirtNumber}</span>}
-            {e.memberId === me.id && <span className="ml-1 text-sm text-slate-500">({t("admin.you")})</span>}
+            {me && e.memberId === me.id && <span className="ml-1 text-sm text-slate-500">({t("admin.you")})</span>}
             {groupOf(e) && (
               <GroupChip
                 label={groupOf(e)!.label}
@@ -164,7 +164,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             <RemoveEntryButton
               entryId={e.id}
               name={e.name}
-              needsReason={!(e.memberId === me.id || (e.isGuest && e.invitedBy === me.id))}
+              needsReason={!(e.memberId === me?.id || (e.isGuest && e.invitedBy === me?.id))}
             />
           )}
         </div>
@@ -173,7 +173,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
   };
 
   return (
-    <PlayerFlyInProvider meId={me.id}>
+    <PlayerFlyInProvider meId={me?.id ?? null}>
       <div className="space-y-4">
         <section className="card space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -199,6 +199,12 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
             {t("week.counts", { in: inList.length, max: tournament.maxPlayers, wait: waitList.length })}
           </p>
 
+          {!me ? (
+            <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+              {t("week.publicHint")}{" "}
+              <Link href="/login" className="font-medium text-pitch-700 hover:underline">{t("login.title")} →</Link>
+            </p>
+          ) : (
           <div className="rounded-lg bg-slate-50 p-3">
             <p className="font-medium">
               {mine?.status === "IN"
@@ -249,6 +255,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
               <p className="mt-1 text-sm text-slate-500">{t("week.closedHint")}</p>
             )}
           </div>
+          )}
         </section>
 
         {published && teams.length > 0 && (
@@ -385,7 +392,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
                     {e.memberId ? <PlayerFlyInTrigger id={e.memberId} name={e.name} /> : e.name}
                     {e.isGuest && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-800">{t("week.guest")}</span>}
                   </p>
-                  <p className="text-sm text-slate-700">{t("week.removedReason", { reason: e.removed!.reason })}</p>
+                  {me && <p className="text-sm text-slate-700">{t("week.removedReason", { reason: e.removed!.reason })}</p>}
                   <p className="text-xs text-slate-500">
                     {t("week.removedBy", {
                       name: e.removed!.byName ?? "Admin",
@@ -398,7 +405,7 @@ export default async function WeekPage({ params }: { params: Promise<{ locale: s
           </section>
         )}
 
-        {(open || adminEdit) && (
+        {me && (open || adminEdit) && (
           <section className="card space-y-3">
             <div>
               <h2 className="text-lg font-semibold">{t("week.addGuestTitle")}</h2>

@@ -39,7 +39,7 @@ All football logic (scoring, morale, balancing, scheduling, standings, formation
 | Start/end a season; add members; create invite codes; grant roles | | | ✓ |
 | Edit scoring weights and settings | | | ✓ |
 
-Public without login: the **season leaderboard**, shared **player cards** and shared **formations**.
+Public without login: the **season leaderboard**, the **weekly page** (list, teams, matches, table), **team formations**, **closed tournaments**, the **player list and player pages** (names, numbers, positions, scores, attributes), shared **player cards** and shared **formations**. Visitors cannot act (register, rate, edit) and never see **height, weight, the face photo or the AI portrait** (`publicPlayer` in `server/players.ts`; `/api/media` refuses them too); the drawn card shows initials in the jersey. Removal reasons on the weekly page are members-only.
 
 **Decided:** LEAD is a permanent role. A weekly team can have one or several LEAD players, and **every LEAD on a team can edit that team's formation** that week. The balancer tries to give each team at least one LEAD (a soft goal, see Section 4). If a team ends up with no LEAD, only admins can edit its formation. Formation saves use a version number, so if two LEADs edit at the same time, the second save is told to reload instead of silently overwriting.
 
@@ -289,7 +289,7 @@ audit_log          id, actor_id, action, payload_json, at
 
 | Area | Screens |
 |---|---|
-| Public | Season leaderboard · shared card · shared formation · login · redeem invite code |
+| Public | Season leaderboard · weekly page · players (no height/weight/photo) · team formations · closed tournaments · shared card · shared formation · login · redeem invite code |
 | Me | My card · edit profile (positions, number, height, weight) · self-evaluation (one tab per attribute set) · avatar & card style · language |
 | Players | Player list (search and filter by position) · player detail → "Rate skills", "Rate social" |
 | This week | Register / withdraw · participant list · teams & colors · formations · fixtures with times · live standings |

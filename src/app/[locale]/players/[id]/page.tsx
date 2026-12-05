@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { requiredSets } from "@/domain/positions";
 import { getCurrentMember } from "@/server/auth";
-import { getPlayer } from "@/server/players";
+import { getPlayer, publicPlayer } from "@/server/players";
 import { getMyRatingsFor } from "@/server/ratings";
 import { PlayerCard } from "@/components/PlayerCard";
 import { AttributeRadars } from "@/components/AttributeRadars";
@@ -13,15 +13,16 @@ import { SocialRating } from "./SocialRating";
 export default async function PlayerPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
+  // Public page; visitors who are not signed in see no height, weight or photos and cannot rate.
   const me = await getCurrentMember();
-  if (!me) return redirect({ href: "/login", locale });
   if (!/^\d+$/.test(id)) notFound();
-  const player = getPlayer(Number(id));
-  if (!player) notFound();
+  const found = getPlayer(Number(id));
+  if (!found) notFound();
+  const player = me ? found : publicPlayer(found);
   const t = await getTranslations();
-  const isMe = player.id === me.id;
+  const isMe = player.id === me?.id;
   const sets = requiredSets(player.positions);
-  const mine = isMe ? null : getMyRatingsFor(me.id, player.id);
+  const mine = !me || isMe ? null : getMyRatingsFor(me.id, player.id);
 
   return (
     <div className="space-y-6">

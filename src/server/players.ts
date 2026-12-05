@@ -72,6 +72,14 @@ function toView(m: Member, ratings: Partial<Record<AttrSet, SetRatings>> = {}): 
   };
 }
 
+/**
+ * What visitors who are not signed in may see: name, number, positions, scores and the drawn card,
+ * but no height, weight, face photo or AI portrait (the portrait shows the face).
+ */
+export function publicPlayer(p: PlayerView): PlayerView {
+  return { ...p, heightCm: null, weightKg: null, avatarUrl: null, artUrl: null };
+}
+
 export function getPlayer(memberId: number): PlayerView | null {
   const db = getDb();
   const m = db.select().from(members).where(eq(members.id, memberId)).get();

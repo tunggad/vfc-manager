@@ -16,8 +16,7 @@ import { COLOR_STYLE } from "@/components/teamColors";
 export default async function TournamentPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const me = await getCurrentMember();
-  if (!me) return redirect({ href: "/login", locale });
+  const me = await getCurrentMember(); // public page; null for visitors
   const tournament = getTournament(Number(id));
   if (!tournament) notFound();
   // Running tournaments are shown on the weekly page.
@@ -31,14 +30,14 @@ export default async function TournamentPage({ params }: { params: Promise<{ loc
   const info = scheduleInfo(tournament, matches);
   const colors = new Map(teams.map((x) => [x.id, x.color]));
   const ranks = new Map(teams.map((x) => [x.id, x.finalRank]));
-  const myTeam = teams.find((x) => x.players.some((p) => p.memberId === me.id));
+  const myTeam = me ? teams.find((x) => x.players.some((p) => p.memberId === me.id)) : undefined;
   const byRank = [...teams].sort((a, b) => (a.finalRank ?? 99) - (b.finalRank ?? 99));
   const winner = byRank.find((x) => x.finalRank === 1);
   const runnerUp = byRank.find((x) => x.finalRank === 2);
   const rule = pointsRule(teams.length);
 
   return (
-    <PlayerFlyInProvider meId={me.id}>
+    <PlayerFlyInProvider meId={me?.id ?? null}>
       <div className="space-y-4">
         <section className="card space-y-3">
           <div>

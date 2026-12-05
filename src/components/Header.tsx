@@ -16,7 +16,11 @@ export async function Header() {
         { href: "/players", label: t("nav.players") },
         { href: "/leaderboard", label: t("nav.leaderboard") },
       ]
-    : [{ href: "/leaderboard", label: t("nav.leaderboard") }];
+    : [
+        { href: "/week", label: t("nav.week") },
+        { href: "/players", label: t("nav.players") },
+        { href: "/leaderboard", label: t("nav.leaderboard") },
+      ];
   const adminItems: NavItem[] =
     me?.role === "ADMIN"
       ? [
@@ -44,10 +48,14 @@ export async function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-2 text-sm lg:gap-3">
           <LanguageSwitcher />
-          {me && (
+          {me ? (
             <form action={logout}>
               <button className="whitespace-nowrap rounded-md px-2 py-1 hover:bg-white/10">{t("common.logout")}</button>
             </form>
+          ) : (
+            <Link href="/login" className="whitespace-nowrap rounded-md px-2 py-1 hover:bg-white/10">
+              {t("login.title")}
+            </Link>
           )}
         </div>
       </div>

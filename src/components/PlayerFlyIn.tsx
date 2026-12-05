@@ -16,7 +16,8 @@ const FlyInContext = createContext<Ctx | null>(null);
  * Wrap a list with this, then use <PlayerFlyInTrigger> on names: clicking one slides in
  * a panel with the player's card and attributes (from the right; full width on phones).
  */
-export function PlayerFlyInProvider({ meId, children }: { meId: number; children: React.ReactNode }) {
+/** meId null = a visitor who is not signed in (public view). */
+export function PlayerFlyInProvider({ meId, children }: { meId: number | null; children: React.ReactNode }) {
   const t = useTranslations();
   const [state, setState] = useState<{ id: number; name: string } | null>(null);
   const [player, setPlayer] = useState<PlayerView | null | undefined>(undefined);
@@ -83,11 +84,13 @@ export function PlayerFlyInProvider({ meId, children }: { meId: number; children
               {player && (
                 <>
                   <PlayerCard player={player} className="mx-auto" />
-                  <dl className="grid grid-cols-3 gap-2 text-center text-sm">
-                    <Fact label={t("profile.shirtNumber")} value={player.shirtNumber} />
-                    <Fact label={t("profile.heightCm")} value={player.heightCm} />
-                    <Fact label={t("profile.weightKg")} value={player.weightKg} />
-                  </dl>
+                  {meId !== null && (
+                    <dl className="grid grid-cols-3 gap-2 text-center text-sm">
+                      <Fact label={t("profile.shirtNumber")} value={player.shirtNumber} />
+                      <Fact label={t("profile.heightCm")} value={player.heightCm} />
+                      <Fact label={t("profile.weightKg")} value={player.weightKg} />
+                    </dl>
+                  )}
                   {player.scores.length > 0 ? (
                     <p className="text-center text-sm text-slate-600">
                       {player.scores.map((s) => `${POSITION_LABEL[s.position]} ${s.total?.toFixed(1) ?? "–"}`).join(" · ")}

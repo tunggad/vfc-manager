@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/auth";
 import { canEditFormation, FORMATION_VISIBLE, getTeamFormation } from "@/server/formations";
 import { FormationBoard } from "@/components/FormationBoard";
@@ -16,16 +16,17 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const { locale, id } = await params;
   setRequestLocale(locale);
   const me = await getCurrentMember();
-  if (!me) return redirect({ href: "/login", locale });
+  // Visitors who are not signed in may look but not edit.
+  const viewer = me ?? { id: -1, role: "STANDARD" as const };
   const f = getTeamFormation(Number(id));
-  if (!f || (!FORMATION_VISIBLE.includes(f.status) && me.role !== "ADMIN")) notFound();
+  if (!f || (!FORMATION_VISIBLE.includes(f.status) && viewer.role !== "ADMIN")) notFound();
   const t = await getTranslations();
   const format = await getFormatter();
   const teamName = t("teams.teamName", { color: t(`colors.${f.color}`) });
   const style = COLOR_STYLE[f.color];
-  const mine = f.players.some((p) => p.memberId === me.id);
-  const canEdit = canEditFormation(me, f);
-  const attendance = f.status === "LIVE" || f.status === "CLOSED" ? getAttendance(f.teamId, me) : null;
+  const mine = f.players.some((p) => p.memberId === viewer.id);
+  const canEdit = canEditFormation(viewer, f);
+  const attendance = f.status === "LIVE" || f.status === "CLOSED" ? getAttendance(f.teamId, viewer) : null;
   const absentNames = attendance?.roster.filter((r) => r.absent).map((r) => r.name) ?? [];
 
   return (
@@ -66,7 +67,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
                   when: f.updatedAt ? format.dateTime(f.updatedAt, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "",
                 })}
           </p>
-          <PlayerFlyInProvider meId={me.id}>
+          <PlayerFlyInProvider meId={me?.id ?? null}>
             <FormationBoard teamId={f.teamId} players={f.players} lineup={f.lineup} version={f.version} isProposal={f.isProposal} canEdit={canEdit} />
           </PlayerFlyInProvider>
           <p className="text-xs text-slate-500">{t("formation.viewHint")}</p>

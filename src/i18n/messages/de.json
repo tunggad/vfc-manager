@@ -315,7 +315,8 @@
     "adminTogetherOther": "Spielt zusammen mit…",
     "adminTogetherWith": "zusammen mit",
     "adminTogetherJoin": "Verbinden",
-    "lastResults": "Ergebnisse vom {date}"
+    "lastResults": "Ergebnisse vom {date}",
+    "publicHint": "Öffentliche Ansicht. Melde dich an, um dich anzumelden, Mitspieler zu wählen oder Gäste einzuladen."
   },
   "season": {
     "title": "Saison",
