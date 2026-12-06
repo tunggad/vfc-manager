@@ -18,6 +18,15 @@ describe("card art prompts", () => {
     expect(artPrompt({ kind: "nation", label: "Việt Nam", primary: "#da251d", secondary: "#ffcd00", pattern: "solid", number: null })).toContain("Việt Nam national football team");
     expect(artPrompt({ ...VFC_KITS.red })).toContain("amateur club VFC");
   });
+  it("passes the member's wish to the image model, but never over the face", () => {
+    const j = { ...VFC_KITS.white };
+    expect(artPrompt(j)).not.toContain("wish");
+    const p = artPrompt(j, "  phong cách anime, nền sân Mỹ Đình ban đêm  ");
+    expect(p).toContain("«phong cách anime, nền sân Mỹ Đình ban đêm»");
+    expect(p).toMatch(/the wish wins/);
+    expect(p).toMatch(/face must stay recognisably this person/);
+    expect(artPrompt(j, "x".repeat(500))).toContain(`«${"x".repeat(200)}»`);
+  });
   it("parses a text model's JSON answer, also inside fences", () => {
     expect(parseLoveAnswer('```json\n{"kind":"club","label":"Sevilla","primary":"#ffffff","secondary":"#d4021d","pattern":"solid","number":null}\n```')).toMatchObject({
       label: "Sevilla",

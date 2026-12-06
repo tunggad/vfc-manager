@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { FormError } from "@/components/FormError";
 import { drawCardArt, removeAvatar, saveLove, uploadAvatar } from "@/server/actions/avatar";
 import type { VfcKit } from "@/domain/jersey";
+import { WISH_MAX } from "@/domain/cardArt";
 
 const VIEW = 288; // cropper size in CSS px
 const OUT = 1024; // uploaded JPEG size (the AI keeps a face better with more pixels)
@@ -233,10 +234,22 @@ export function AvatarEditor({
       }
     });
 
+  const saveWish = async () => {
+    const res = await saveLove({ text });
+    setError(res.error);
+    if (res.ok) {
+      setNote(res.recognized === undefined ? t("kitSaved") : res.recognized ? t("loveFound", { label: res.label ?? "" }) : t("loveUnknown"));
+      router.refresh();
+    }
+    return !!res.ok;
+  };
+
   const draw = async () => {
     setError(undefined);
     setNote(undefined);
     setDrawingArt(true);
+    // draw with what is in the box, even if "Save" was not pressed
+    if (text.trim() !== loveText.trim() && !(await saveWish())) return setDrawingArt(false);
     const res = await drawCardArt();
     setDrawingArt(false);
     setError(res.error);
@@ -296,31 +309,32 @@ export function AvatarEditor({
         <h2 className="text-lg font-semibold">{t("loveTitle")}</h2>
         <p className="text-sm text-slate-600">{t("loveHint")}</p>
         <form
-          className="flex flex-wrap gap-2"
+          className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
               setNote(undefined);
-              const res = await saveLove({ text });
-              setError(res.error);
-              if (res.ok) {
-                setNote(res.recognized === undefined ? t("kitSaved") : res.recognized ? t("loveFound", { label: res.label ?? "" }) : t("loveUnknown"));
-                router.refresh();
-              }
+              await saveWish();
             });
           }}
         >
-          <input
-            className="input min-w-0 flex-1"
+          <textarea
+            className="input min-h-[4.5rem] w-full resize-y"
+            rows={2}
             value={text}
-            maxLength={120}
+            maxLength={WISH_MAX}
             placeholder={t("lovePlaceholder")}
             aria-label={t("loveTitle")}
             onChange={(e) => setText(e.target.value)}
           />
-          <button type="submit" className="btn" disabled={pending}>
-            {t("saveLove")}
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <button type="submit" className="btn-secondary" disabled={pending || drawingArt}>
+              {t("saveLove")}
+            </button>
+            <span className="text-xs tabular-nums text-slate-400">
+              {text.length}/{WISH_MAX}
+            </span>
+          </div>
         </form>
         <p className="text-sm text-slate-600">{t("jerseyNow", { label: jerseyLabel ?? t(`kit_${kit}`) })}</p>
       </section>

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { auditLog, members } from "@/db/schema";
 import { matchCatalog, VFC_KITS, type Jersey } from "@/domain/jersey";
+import { WISH_MAX } from "@/domain/cardArt";
 import { aiStatus, drawPortrait, readLoveWithAi } from "../ai";
 import { requireMember } from "../auth";
 import { readMedia, removeMedia, saveMedia, squareJpeg } from "../media";
@@ -52,22 +53,17 @@ export async function removeAvatar(): Promise<AvatarResult> {
   return { ok: true };
 }
 
-/** Saves "who I love" and finds the jersey (built-in list first, then the AI); otherwise the member's VFC kit. */
+/**
+ * Saves the member's wish for the AI card (free text: clothing, background, style …) and the
+ * jersey it names, if any (built-in list first, then the AI); otherwise the member's VFC kit.
+ * The current AI card stays until the member draws a new one.
+ */
 export async function saveLove(input: { text: string }): Promise<LoveResult> {
   const me = await requireMember();
   const text = typeof input?.text === "string" ? input.text.trim().replace(/\s+/g, " ") : "";
-  if (text.length > 120) return { error: "loveTooLong" };
+  if (text.length > WISH_MAX) return { error: "loveTooLong" };
   const jersey: Jersey | null = text ? (matchCatalog(text) ?? (await readLoveWithAi(text))) : null;
-  const before = JSON.stringify(me.jersey ?? VFC_KITS[me.vfcKit]);
-  const after = JSON.stringify(jersey ?? VFC_KITS[me.vfcKit]);
-  const old = files(me.id);
-  const changed = before !== after;
-  getDb()
-    .update(members)
-    .set({ loveText: text || null, jersey, ...(changed ? { cardArtFile: null, cardArtAt: null } : {}) })
-    .where(eq(members.id, me.id))
-    .run();
-  if (changed) await removeMedia(old?.art ?? null);
+  getDb().update(members).set({ loveText: text || null, jersey }).where(eq(members.id, me.id)).run();
   return { ok: true, label: jersey?.label, recognized: text ? !!jersey : undefined };
 }
 
@@ -83,14 +79,14 @@ export async function drawCardArt(): Promise<AvatarResult> {
   try {
     const photo = await readMedia(me.avatarFile);
     if (!photo) return { error: "noPhoto" };
-    const art = await squareJpeg(await drawPortrait(photo, me.jersey ?? VFC_KITS[me.vfcKit]), 1024);
+    const art = await squareJpeg(await drawPortrait(photo, me.jersey ?? VFC_KITS[me.vfcKit], me.loveText), 1024);
     const now = files(me.id);
     // the photo may have changed meanwhile: then this portrait is outdated
     if (now?.avatar !== me.avatarFile) return { error: "aiFailed" };
     const name = await saveMedia("art", me.id, art);
     getDb().transaction((tx) => {
       tx.update(members).set({ cardArtFile: name, cardArtAt: new Date() }).where(eq(members.id, me.id)).run();
-      tx.insert(auditLog).values({ actorId: me.id, action: ART_ACTION, payload: { jersey: (me.jersey ?? VFC_KITS[me.vfcKit]).label } }).run();
+      tx.insert(auditLog).values({ actorId: me.id, action: ART_ACTION, payload: { jersey: (me.jersey ?? VFC_KITS[me.vfcKit]).label, wish: me.loveText } }).run();
     });
     await removeMedia(now?.art ?? null);
     return { ok: true };

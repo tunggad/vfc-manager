@@ -75,7 +75,7 @@ export async function readLoveWithAi(text: string): Promise<Jersey | null> {
 }
 
 /** Draws the card portrait from the face photo (JPEG) in the jersey. Throws when it fails. */
-export async function drawPortrait(photo: Buffer, jersey: Jersey): Promise<Buffer> {
+export async function drawPortrait(photo: Buffer, jersey: Jersey, wish?: string | null): Promise<Buffer> {
   const model = config().imageModel;
   if (!model) throw new Error("AI image model not configured");
   const json = await complete(
@@ -87,7 +87,7 @@ export async function drawPortrait(photo: Buffer, jersey: Jersey): Promise<Buffe
         {
           role: "user",
           content: [
-            { type: "text", text: artPrompt(jersey) },
+            { type: "text", text: artPrompt(jersey, wish) },
             { type: "image_url", image_url: { url: `data:image/jpeg;base64,${photo.toString("base64")}` } },
           ],
         },
