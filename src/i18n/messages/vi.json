@@ -65,9 +65,13 @@
     "deactivate": "Khóa",
     "activate": "Mở khóa",
     "codeFor": "Mã truy cập cho {name}",
-    "codeHint": "Gửi mã này cho thành viên. Mã chỉ hiển thị một lần và hết hạn vào {date}. Thành viên mở trang “Kích hoạt tài khoản” để dùng mã.",
+    "codeHint": "Gửi mã hoặc link cho thành viên. Mã chỉ hiển thị một lần và hết hạn vào {date}.",
     "you": "bạn",
-    "count": "{count} thành viên"
+    "count": "{count} thành viên",
+    "codeLinkHint": "Hoặc gửi link này: bấm vào là mở trang kích hoạt tài khoản / đặt lại mật khẩu với mã đã điền sẵn.",
+    "copyLink": "Sao chép link",
+    "shareLink": "Chia sẻ",
+    "codeShareText": "{name} ơi, bấm link này để kích hoạt tài khoản VFC (hoặc đặt lại mật khẩu):"
   },
   "roles": {
     "ADMIN": "ADMIN",

@@ -65,9 +65,13 @@
     "deactivate": "Sperren",
     "activate": "Entsperren",
     "codeFor": "Zugangscode für {name}",
-    "codeHint": "Schicke diesen Code an das Mitglied. Er wird nur einmal angezeigt und läuft am {date} ab. Das Mitglied löst ihn auf der Seite „Konto aktivieren“ ein.",
+    "codeHint": "Schicke den Code oder den Link an das Mitglied. Der Code wird nur einmal angezeigt und läuft am {date} ab.",
     "you": "du",
-    "count": "{count} Mitglieder"
+    "count": "{count} Mitglieder",
+    "codeLinkHint": "Oder diesen Link schicken: Er öffnet die Seite zum Aktivieren des Kontos / Zurücksetzen des Passworts mit dem Code schon eingetragen.",
+    "copyLink": "Link kopieren",
+    "shareLink": "Teilen",
+    "codeShareText": "Hallo {name}, über diesen Link aktivierst du dein VFC-Konto (oder setzt dein Passwort zurück):"
   },
   "roles": {
     "ADMIN": "ADMIN",
